@@ -28,6 +28,7 @@ const switchLabel = document.getElementById("switch-label");
 const switchButton = document.getElementById("switch-mode");
 
 let isSignUp = false;
+let isRedirecting = false;
 
 // ==========================================
 // COUNTRY AND CURRENCY SETTINGS
@@ -59,6 +60,17 @@ function getCurrency(country) {
 function showMessage(text, type = "") {
   message.textContent = text;
   message.className = type;
+}
+
+// ==========================================
+// REDIRECT TO DASHBOARD
+// ==========================================
+
+function goToDashboard() {
+  if (isRedirecting) return;
+
+  isRedirecting = true;
+  window.location.replace("./dashboard.html");
 }
 
 // ==========================================
@@ -130,7 +142,6 @@ function setMode(signUp) {
   isSignUp = signUp;
 
   showMessage("");
-
   form.reset();
 
   if (isSignUp) {
@@ -259,6 +270,8 @@ function friendlyError(error) {
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
 
+  if (isRedirecting) return;
+
   const email = emailInput.value.trim().toLowerCase();
   const password = passwordInput.value;
 
@@ -291,7 +304,6 @@ form.addEventListener("submit", async (event) => {
       const country = countryInput.value;
       const currency = getCurrency(country);
 
-      // Capture an optional referral code from ?ref=CODE
       const referralCode = new URLSearchParams(
         window.location.search
       ).get("ref");
@@ -319,6 +331,8 @@ form.addEventListener("submit", async (event) => {
         );
 
         celebrateSuccess();
+
+        setTimeout(goToDashboard, 1200);
       } else {
         showMessage(
           "Your account has been created. Please check your email to confirm your account before signing in.",
@@ -337,11 +351,13 @@ form.addEventListener("submit", async (event) => {
 
       if (data.session) {
         showMessage(
-          "Welcome back! You are successfully signed in.",
+          "Welcome back! Opening your dashboard...",
           "success"
         );
 
         celebrateSuccess();
+
+        setTimeout(goToDashboard, 900);
       }
     }
 
@@ -354,11 +370,13 @@ form.addEventListener("submit", async (event) => {
     );
 
   } finally {
-    submitButton.disabled = false;
+    if (!isRedirecting) {
+      submitButton.disabled = false;
 
-    submitButton.textContent = isSignUp
-      ? "Create account"
-      : "Sign in";
+      submitButton.textContent = isSignUp
+        ? "Create account"
+        : "Sign in";
+    }
   }
 });
 
@@ -367,3 +385,23 @@ form.addEventListener("submit", async (event) => {
 // ==========================================
 
 setMode(false);
+
+// ==========================================
+// CHECK EXISTING SESSION
+// ==========================================
+
+async function checkExistingSession() {
+  try {
+    const { data, error } = await supabase.auth.getSession();
+
+    if (error) throw error;
+
+    if (data.session) {
+      goToDashboard();
+    }
+  } catch (error) {
+    console.error("Session check error:", error);
+  }
+}
+
+checkExistingSession();
