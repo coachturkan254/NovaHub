@@ -23,8 +23,8 @@ Deno.serve(async (req) => {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const openAiKey = Deno.env.get("OPENAI_API_KEY");
-    if (!openAiKey) return reply({ error: "The AI service is not configured yet." }, 503);
+    const groqKey = Deno.env.get("GROQ_API_KEY");
+    if (!groqKey) return reply({ error: "The AI service is not configured yet. Add GROQ_API_KEY to Supabase Edge Function secrets." }, 503);
 
     const userClient = createClient(supabaseUrl, anonKey, {
       global: { headers: { Authorization: authHeader } },
@@ -66,11 +66,11 @@ Deno.serve(async (req) => {
       .filter((item: any) => item && ["user", "assistant"].includes(item.role) && typeof item.content === "string")
       .map((item: any) => ({ role: item.role, content: item.content.slice(0, 2000) }));
 
-    const aiResponse = await fetch("https://api.openai.com/v1/chat/completions", {
+    const aiResponse = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
-      headers: { "Authorization": `Bearer ${openAiKey}`, "Content-Type": "application/json" },
+      headers: { "Authorization": `Bearer ${groqKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: "gpt-4o-mini",
+        model: "llama-3.3-70b-versatile",
         temperature: 0.8,
         max_tokens: 180,
         messages: [{ role: "system", content: systemPrompt }, ...safeHistory, { role: "user", content: message }],
@@ -79,7 +79,7 @@ Deno.serve(async (req) => {
 
     const aiData = await aiResponse.json();
     if (!aiResponse.ok) {
-      console.error("OpenAI request failed", aiData);
+      console.error("Groq request failed", aiData);
       return reply({ error: "The conversation service could not reply just now. Please try again." }, 502);
     }
 
