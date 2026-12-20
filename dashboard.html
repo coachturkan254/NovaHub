@@ -343,6 +343,95 @@ button:focus-visible{outline:2px solid #d9c28a;outline-offset:3px}
  .practice-claim{width:100%;margin-top:10px;background:linear-gradient(120deg,#2d7958,#1f6245)}
 
 @media(max-width:700px){.people-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.person-photo{height:145px}.person-info{padding:10px}.person-bio{min-height:64px;font-size:10px}}
+
+/* NOVAHUB VIBRANT PRISM THEME */
+:root{
+ --bg:#0b1024;--surface:#151c38;--surface2:#222c50;
+ --text:#f8f7ff;--muted:#b5bdd8;
+ --blue:#4b8cff;--cyan:#36e0e8;
+ --border:rgba(170,174,255,.22);
+ --panel:linear-gradient(135deg,rgba(37,45,86,.97),rgba(24,31,62,.98));
+}
+body{
+ background:
+  radial-gradient(ellipse at 8% 5%,rgba(0,213,255,.19),transparent 31%),
+  radial-gradient(ellipse at 92% 8%,rgba(164,76,255,.20),transparent 32%),
+  radial-gradient(ellipse at 80% 88%,rgba(255,74,142,.12),transparent 30%),
+  radial-gradient(ellipse at 12% 90%,rgba(255,190,65,.09),transparent 28%),var(--bg);
+}
+body.light{
+ --bg:#f4f5ff;--surface:#fff;--surface2:#e9eaff;
+ --text:#202344;--muted:#687092;
+ --border:rgba(93,86,190,.18);
+ --panel:linear-gradient(135deg,#fff,#f0f1ff);
+}
+.sidebar{background:linear-gradient(180deg,#171d3c,#11172f);border-right-color:rgba(91,190,255,.25)}
+body.light .sidebar{background:linear-gradient(180deg,#fff,#f0f2ff)}
+.orbit{border-color:#39e5e6;box-shadow:0 0 0 4px #39e5e622,0 0 20px #39e5e655}
+.orbit:before{background:linear-gradient(135deg,#39e5e6,#628cff);box-shadow:0 0 12px #39e5e6}
+.orbit:after{border-color:#b36bff}
+.brand-name span{color:#43dfe9}
+.heading-wallet{color:#40dce8!important}.heading-tasks{color:#b78aff!important}
+.heading-account{color:#ffbd63!important}.heading-settings{color:#ff80b5!important}
+.nav-item:hover,.nav-item.active{background:linear-gradient(100deg,#3b83ff2b,#b05cff24)}
+.nav-item.active{box-shadow:inset 3px 0 #45dce9}
+.welcome{
+ border:1px solid #6a8dff66;
+ border-radius:25px 10px 25px 10px;
+ background:linear-gradient(112deg,#164b72 0%,#37306f 52%,#652e70 100%);
+ box-shadow:0 15px 38px #101a493d;
+}
+.welcome:after{color:#ffffff22}
+.welcome .eyebrow{color:#8ff4f1}
+.welcome h2 span{color:#ffd16f}
+.member-banner{border-radius:13px 6px 13px 6px;border-color:#45e3dc66;background:#32d7d01c}
+.member-icon{color:#48e5dc}
+.referral-panel{
+ border:1px solid #b36bff66;border-radius:24px 10px 24px 10px;
+ background:linear-gradient(120deg,#263f79,#512f79 58%,#71345f);
+ box-shadow:0 14px 34px #10132d66;
+}
+.referral-eyebrow,.referral-symbol{color:#ffe08a}
+.referral-symbol{background:linear-gradient(135deg,#ffbd5933,#ff69a833);border-radius:17px 7px 17px 7px}
+.referral-link-box button,.primary-button{background:linear-gradient(115deg,#347cff,#8a4dff 58%,#d84fa5);border-radius:14px 6px 14px 6px;box-shadow:0 7px 18px #5739c044}
+.share-btn{border-radius:13px 6px 13px 6px}
+.wallet-card{border-radius:25px 10px 25px 10px;box-shadow:0 13px 30px #080d2580;border:1px solid #ffffff24}
+.wallet-card.total{background:linear-gradient(125deg,#08a88d,#087d9c 52%,#3157c8)}
+.wallet-card.available{background:linear-gradient(125deg,#2676e8,#6249d8 60%,#963fc0)}
+.wallet-card.weekly{background:linear-gradient(125deg,#e18a37,#d64e79 58%,#9c43a5)}
+.wallet-card.expenses{background:linear-gradient(125deg,#d64d66,#a63e86 55%,#6546a9)}
+.task-grid .task-card{border-radius:17px 7px 17px 7px;border-color:#8b8cff4d;background:linear-gradient(140deg,#242d55,#1b2345);box-shadow:0 7px 17px #080d2538}
+body.light .task-grid .task-card{background:linear-gradient(140deg,#fff,#f0efff)}
+.task-grid .task-card:nth-child(5n+1){border-top:2px solid #3de0df}
+.task-grid .task-card:nth-child(5n+2){border-top:2px solid #a77bff}
+.task-grid .task-card:nth-child(5n+3){border-top:2px solid #ff8caa}
+.task-grid .task-card:nth-child(5n+4){border-top:2px solid #ffc66d}
+.task-grid .task-card:nth-child(5n){border-top:2px solid #72d99b}
+.task-icon{color:#68e8ec}
+.task-reward{color:#f3e8ff}
+.panel,.quick-action,.empty-panel{border-radius:23px 9px 23px 9px;border-color:#8c91e844;box-shadow:0 10px 26px #080d252b}
+.panel{background:var(--panel)}
+.quick-action{background:linear-gradient(140deg,#26345f,#302653);border-color:#8b8cff55}
+body.light .quick-action{background:linear-gradient(140deg,#fff,#f0efff)}
+.quick-action span{color:#ffd16f}
+.quick-action.primary{background:linear-gradient(120deg,#087f86,#3569d7 55%,#8849c6);border:1px solid #70e6e5}
+.section-heading h3{background:linear-gradient(90deg,#48dfe8,#a889ff 52%,#ff91b5);background-clip:text;-webkit-background-clip:text;color:transparent}
+.graph-panel,.timetable{border-color:#7b82e955}
+.schedule-row{border-radius:15px 6px 15px 6px;border-color:#7f8be044;background:linear-gradient(110deg,#28345a55,#5b326b22)}
+.schedule-day{color:#66e2e6}
+.profile-item,.team-table th,.team-table td{border-color:var(--border)}
+.toast{border-radius:15px 6px 15px 6px;border-color:#55dfe6;background:linear-gradient(120deg,#1c4771,#50316f)}
+.menu-button,.top-action,.profile-button,.theme-switch{border-radius:15px 6px 15px 6px}
+.person-card,.practice-dialog,.practice-note,.practice-messages{border-radius:20px 8px 20px 8px}
+.person-place{color:#5ee3e4}
+.person-tag{background:#9b65ff2c;color:#c6a8ff}
+.person-action,.task-submit button{background:linear-gradient(115deg,#287cf0,#8750e8,#d44e9b);border-radius:13px 6px 13px 6px}
+button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
+@media(max-width:700px){
+ .welcome{border-radius:22px 9px 22px 9px}
+ .wallet-card,.panel,.referral-panel{border-radius:20px 8px 20px 8px}
+}
+
 </style>
 </head>
 
