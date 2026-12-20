@@ -596,6 +596,29 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
 .hotel-review-empty{padding:22px;text-align:center;color:var(--muted);font-size:13px}
 @media(max-width:700px){.hotel-review-list{grid-template-columns:1fr;gap:13px}.hotel-review-photo{height:185px}.hotel-review-body{padding:14px}}
 
+/* APP REVIEWS */
+.app-review-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.app-review-card{overflow:hidden;border:1px solid var(--border);border-radius:22px;background:var(--panel);box-shadow:0 12px 28px #00000016}
+.app-review-head{display:flex;align-items:center;gap:13px;padding:17px 16px 12px}
+.app-review-icon{width:62px;height:62px;flex:none;display:grid;place-items:center;border-radius:17px;background:#fff;box-shadow:0 5px 16px #0002;overflow:hidden}
+.app-review-icon img{width:100%;height:100%;object-fit:contain;padding:8px}
+.app-review-body{padding:0 16px 16px}
+.app-review-body h3{font-size:17px;font-weight:800;margin-bottom:5px}
+.app-review-description{font-size:13px;line-height:1.6;color:var(--muted);margin:0 0 13px}
+.app-review-note{font-size:11px;line-height:1.55;color:var(--muted);margin-top:10px}
+.app-stars{display:flex;gap:7px;margin:7px 0 13px}
+.app-star{border:0;background:transparent;color:#66738b;font-size:28px;line-height:1;padding:2px}
+.app-star.selected{color:#f5bd45}
+.app-review-label{font-size:12px;font-weight:700;margin:10px 0 7px;display:block}
+.app-review-text{width:100%;min-height:120px;resize:vertical;border:1px solid var(--border);border-radius:15px;background:var(--surface);color:var(--text);padding:12px;font:inherit;font-size:13px;line-height:1.55;outline:none}
+.app-review-text:focus{border-color:var(--cyan)}
+.app-review-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;color:var(--muted);font-size:11px}
+.app-claim{width:100%;border:0;border-radius:14px;padding:13px 16px;margin-top:13px;background:linear-gradient(135deg,#19b987,#0b9c75);color:white;font-weight:800;font-size:13px}
+.app-claim:disabled{opacity:.55;cursor:not-allowed}
+.app-claimed{margin-top:12px;padding:11px;border-radius:13px;background:#19b98718;color:#39d7a4;font-size:12px;font-weight:700;text-align:center}
+.app-review-empty{padding:22px;text-align:center;color:var(--muted);font-size:13px}
+@media(max-width:700px){.app-review-list{grid-template-columns:1fr;gap:13px}.app-review-head{padding:14px 14px 10px}.app-review-body{padding:0 14px 14px}}
+
 </style>
 </head>
 
@@ -840,7 +863,15 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
   <section class="view" id="view-tiktok"><div class="welcome"><h2><span>TikTok Videos</span></h2><p>TikTok video activities.</p></div><div class="panel"><h3>TikTok tasks</h3><div class="empty-panel">Your available TikTok activities will appear here when the task system is connected.</div></div></section>
   <section class="view" id="view-ai"><div class="welcome"><h2><span>AI Training</span></h2><p>AI training activities.</p></div><div class="panel"><h3>AI tasks</h3><div class="empty-panel">Your available AI training activities will appear here when the task system is connected.</div></div></section>
   <section class="view" id="view-writing"><div class="welcome"><h2><span>Writing &amp; Blogging</span></h2><p>Writing opportunities.</p></div><div class="panel"><h3>Writing tasks</h3><div class="empty-panel">Your available writing activities will appear here when the task system is connected.</div></div></section>
-  <section class="view" id="view-apps"><div class="welcome"><h2><span>App Reviews</span></h2><p>Smartphone app review activities.</p></div><div class="panel"><h3>App review tasks</h3><div class="empty-panel">Your available app reviews will appear here when the task system is connected.</div></div></section>
+  <section class="view" id="view-apps">
+   <div class="welcome"><h2><span>App Reviews</span></h2><p>Explore popular apps, share honest feedback and earn rewards.</p></div>
+   <div class="panel">
+    <h3>How to earn</h3>
+    <p class="panel-subtitle">Choose an optional star rating and write at least 30 words about the app. Your Claim Reward button appears when your review reaches 30 words. Each eligible app review pays KES 50.</p>
+    <p class="app-review-note">Write honest feedback based on your own use or clearly describe your impression of the app. Do not claim experiences you have not had or post paid feedback as an independent app-store review.</p>
+   </div>
+   <div id="app-review-list" class="app-review-list"><div class="app-review-empty">Loading apps…</div></div>
+  </section>
   <section class="view" id="view-games"><div class="welcome"><h2><span>Games</span></h2><p>Games and challenges.</p></div><div class="panel"><h3>Game activities</h3><div class="empty-panel">Your available games will appear here when the task system is connected.</div></div></section>
   <section class="view" id="view-loans"><div class="welcome"><h2><span>Loans</span></h2><p>Loan services and application information.</p></div><div class="panel"><h3>Loan services</h3><div class="empty-panel">Loan eligibility, application requirements and available offers will be displayed here when the loan service is configured.</div></div></section>
   <section class="view" id="view-spin"><div class="welcome"><h2><span>Spin &amp; Win</span></h2><p>Explore the Spin &amp; Win activity.</p></div><div class="panel"><h3>Spin &amp; Win</h3><div class="empty-panel">The spin game, rules and any available rewards will appear here when this feature is built.</div></div></section>
@@ -1118,6 +1149,7 @@ function showView(name){
  window.scrollTo({top:0,behavior:"smooth"});
  if(name==="chatting"||name==="teaching")renderPeople();
  if(name==="hotel")loadHotelReviews();
+ if(name==="apps")loadAppReviews();
 }
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
 
@@ -1224,6 +1256,108 @@ async function loadHotelReviews(force=false){
   list.innerHTML='<div class="hotel-review-empty">'+taskEscape(error.message||"Could not load hotel listings.")+'</div>';
  }
 }
+
+let appReviewsLoaded=false;
+async function loadAppReviews(force=false){
+ const list=$("app-review-list");
+ if(!list||(!force&&appReviewsLoaded))return;
+ list.innerHTML='<div class="app-review-empty">Loading apps…</div>';
+ try{
+  const {data:{session},error:sessionError}=await supabase.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!session)throw new Error("Please sign in again.");
+  if(!currentMemberProfile){
+   const {data:profile,error:profileError}=await supabase.from("profiles").select("country,account_status").eq("id",session.user.id).single();
+   if(profileError)throw profileError;
+   currentMemberProfile=profile;
+  }
+  if(currentMemberProfile.account_status!=="active"){
+   list.innerHTML='<div class="app-review-empty">Your account must be active before you can earn from App Reviews.</div>';
+   return;
+  }
+  const [{data:apps,error:appsError},{data:submissions,error:submissionError}]=await Promise.all([
+   supabase.from("app_review_apps").select("id,app_name,description,icon_url").eq("is_active",true).order("display_order").order("app_name"),
+   supabase.from("app_review_submissions").select("id,app_id,rating,review_text,claimed_at").eq("user_id",session.user.id)
+  ]);
+  if(appsError)throw appsError;
+  if(submissionError)throw submissionError;
+  const completed=new Map((submissions||[]).map(row=>[row.app_id,row]));
+  if(!apps?.length){
+   list.innerHTML='<div class="app-review-empty">App listings are being prepared. Please check again soon.</div>';
+   appReviewsLoaded=true;return;
+  }
+  list.innerHTML=apps.map(app=>{
+   const previous=completed.get(app.id);
+   const done=previous?.claimed_at;
+   const icon=app.icon_url?'<img src="'+taskEscape(app.icon_url)+'" alt="" loading="lazy" onerror="this.style.display=\'none\';this.parentElement.textContent=\'📱\'">':'📱';
+   return '<article class="app-review-card" data-app-card="'+taskEscape(app.id)+'">'+
+    '<div class="app-review-head"><div class="app-review-icon">'+icon+'</div><div><h3>'+taskEscape(app.app_name)+'</h3><div class="app-review-note">App review · KES 50 reward</div></div></div>'+
+    '<div class="app-review-body"><p class="app-review-description">'+taskEscape(app.description)+'</p>'+
+    (done?'<div class="app-claimed">✓ Review reward already claimed</div>':
+    '<label class="app-review-label">Your star rating (optional)</label><div class="app-stars" role="group" aria-label="Choose a star rating">'+[1,2,3,4,5].map(n=>'<button class="app-star" type="button" data-rating="'+n+'" aria-label="'+n+' star'+(n===1?'':'s')+'" aria-pressed="false">★</button>').join('')+'</div>'+
+    '<label class="app-review-label" for="app-text-'+taskEscape(app.id)+'">Write your honest review</label><textarea class="app-review-text" id="app-text-'+taskEscape(app.id)+'" placeholder="Share what you found useful, confusing, enjoyable or worth improving…">'+taskEscape(previous?.review_text||"")+'</textarea>'+
+    '<div class="app-review-meta"><span class="app-word-count">0 / 30 words</span><span>Minimum 30 words</span></div><button class="app-claim" type="button" hidden disabled>Claim KES 50</button>')+
+    '</div></article>';
+  }).join("");
+  list.querySelectorAll(".app-review-card").forEach(card=>{
+   let rating=Number(completed.get(card.dataset.appCard)?.rating||0);
+   const stars=card.querySelectorAll(".app-star");
+   stars.forEach(star=>star.addEventListener("click",()=>{
+    rating=Number(star.dataset.rating);
+    stars.forEach(item=>{const active=Number(item.dataset.rating)<=rating;item.classList.toggle("selected",active);item.setAttribute("aria-pressed",String(Number(item.dataset.rating)===rating));});
+   }));
+   const textarea=card.querySelector(".app-review-text");
+   if(!textarea)return;
+   const countNode=card.querySelector(".app-word-count");
+   const claim=card.querySelector(".app-claim");
+   const wordCount=()=>textarea.value.trim()?textarea.value.trim().split(/\s+/).length:0;
+   if(rating)stars.forEach(item=>{const active=Number(item.dataset.rating)<=rating;item.classList.toggle("selected",active);item.setAttribute("aria-pressed",String(Number(item.dataset.rating)===rating));});
+   countNode.textContent=wordCount()+" / 30 words";
+   if(wordCount()>=30){claim.hidden=false;claim.disabled=false;}
+   textarea.addEventListener("input",()=>{
+    const count=wordCount();
+    countNode.textContent=count+" / 30 words";
+    claim.hidden=count<30;
+    claim.disabled=count<30;
+   });
+   claim.addEventListener("click",async()=>{
+    const count=wordCount();
+    if(count<30)return;
+    claim.disabled=true;claim.textContent="Claiming…";
+    try{
+     const {data:{session:activeSession},error:activeSessionError}=await supabase.auth.getSession();
+     if(activeSessionError)throw activeSessionError;
+     if(!activeSession)throw new Error("Please sign in again.");
+     let submissionId=completed.get(card.dataset.appCard)?.id;
+     if(!submissionId){
+      const {data:submission,error:insertError}=await supabase.from("app_review_submissions").insert({
+       user_id:activeSession.user.id,app_id:card.dataset.appCard,rating:rating||null,review_text:textarea.value.trim()
+      }).select("id").single();
+      if(insertError)throw insertError;
+      submissionId=submission.id;
+     }else{
+      const {error:updateError}=await supabase.from("app_review_submissions").update({rating:rating||null,review_text:textarea.value.trim()}).eq("id",submissionId).eq("user_id",activeSession.user.id);
+      if(updateError)throw updateError;
+     }
+     const {data:reward,error:rewardError}=await supabase.rpc("claim_app_review_reward",{p_submission_id:submissionId});
+     if(rewardError)throw rewardError;
+     const result=Array.isArray(reward)?reward[0]:reward;
+     card.querySelector(".app-review-body").innerHTML='<h3>'+taskEscape(card.querySelector("h3").textContent)+'</h3><div class="app-claimed">✓ Reward claimed: '+taskEscape(result.currency)+' '+Number(result.reward_amount).toFixed(2)+' added to your App Reviews balance and Total Earnings.</div>';
+     toast("App Reviews reward credited: "+result.currency+" "+Number(result.reward_amount).toFixed(2));
+     await loadDashboard();
+     await loadAppReviews(true);
+    }catch(error){
+     claim.disabled=false;claim.textContent="Claim KES 50";
+     toast(error.message||"Could not claim your App Reviews reward.");
+    }
+   });
+  });
+  appReviewsLoaded=true;
+ }catch(error){
+  list.innerHTML='<div class="app-review-empty">'+taskEscape(error.message||"Could not load app listings.")+'</div>';
+ }
+}
+
 async function loadChattingTasks(){
  const list=$("chatting-task-list");
  if(!list)return;
