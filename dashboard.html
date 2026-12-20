@@ -171,12 +171,12 @@ input{font:inherit}
 .wallet-icon{font-size:21px}
 .wallet-value{margin-top:17px;font-size:clamp(25px,3vw,37px);font-weight:850;letter-spacing:-1px;overflow-wrap:anywhere}
 .wallet-note{margin-top:8px;font-size:12px;color:#ffffffcc}
-.task-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-.task-card{min-width:0;padding:10px 12px;border:1px solid var(--border);border-radius:13px;background:var(--panel)}
-.task-name{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;line-height:1.4}
-.task-icon{color:#91b9ff;font-size:15px}
-.task-reward{margin-top:8px;font-size:18px;font-weight:850}
-.task-note{margin-top:4px;color:var(--muted);font-size:9px}
+.task-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.task-card{min-width:0;padding:7px 8px;border:1px solid var(--border);border-radius:10px;background:var(--panel)}
+.task-name{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:700;line-height:1.3}
+.task-icon{color:#91b9ff;font-size:13px}
+.task-reward{margin-top:5px;font-size:15px;font-weight:850}
+.task-note{margin-top:3px;color:var(--muted);font-size:8px}
 .panel{padding:22px;border:1px solid var(--border);border-radius:19px;background:var(--panel)}
 .panel h3{font-size:17px;font-weight:800}
 .panel-subtitle{color:var(--muted);font-size:10px;margin-top:6px}
@@ -237,9 +237,10 @@ input{font:inherit}
  .wallet-card.expenses{min-height:115px}
  .wallet-value{font-size:clamp(22px,6vw,31px)}
  .wallet-note{font-size:11px}
- .task-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
- .task-card{padding:13px 12px}
- .task-name{font-size:11px}
+ .task-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .task-card{padding:7px 8px}
+ .task-name{font-size:10px}
+ .task-reward{font-size:14px;margin-top:4px}
  .panel{padding:17px}
  .schedule-row{grid-template-columns:76px 1fr;padding:12px 10px;gap:8px}
  .schedule-day{font-size:11px}
@@ -492,7 +493,7 @@ button:focus-visible{outline:2px solid #d9c28a;outline-offset:3px}
      <div class="wallet-value" id="weekly-earnings">—</div>
     </article>
     <article class="wallet-card expenses">
-     <div class="wallet-label"><span class="wallet-icon">▤</span>Activation Fee Expenses</div>
+     <div class="wallet-label"><span class="wallet-icon">▤</span>Expense</div>
      <div class="wallet-value" id="activation-expenses">—</div>
      <div class="wallet-note">Total activation fees recorded as paid on your account. Country fee details will be added when provided.</div>
     </article>
