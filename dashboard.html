@@ -497,6 +497,9 @@ button:focus-visible{outline:2px solid #d9c28a;outline-offset:3px}
     <article class="task-card"><div class="task-name"><span class="task-icon">▯</span>App Reviews</div><div class="task-reward" id="task-balance-app_reviews">KES 0.00</div></article>
     <article class="task-card"><div class="task-name"><span class="task-icon">✎</span>Writing &amp; Blogging</div><div class="task-reward" id="task-balance-writing_blogging">KES 0.00</div></article>
     <article class="task-card"><div class="task-name"><span class="task-icon">▤</span>Surveys</div><div class="task-reward" id="task-balance-surveys">KES 0.00</div></article>
+    <article class="task-card"><div class="task-name"><span class="task-icon">♧</span>Referral Balance</div><div class="task-reward" id="task-balance-affiliate">KES 0.00</div></article>
+    <article class="task-card"><div class="task-name"><span class="task-icon">⌂</span>Hotel Reviews</div><div class="task-reward" id="task-balance-hotel_reviews">KES 0.00</div></article>
+    <article class="task-card"><div class="task-name"><span class="task-icon">♟</span>Games</div><div class="task-reward" id="task-balance-games">KES 0.00</div></article>
    </div>
 
    <div class="section-heading"><h3>Earnings Graph</h3></div>
@@ -1136,7 +1139,7 @@ async function loadDashboardBalances(userId,currency){
  $("total-earnings").textContent=formatDashboardMoney(total,currencyCode);
  $("weekly-earnings").textContent=formatDashboardMoney(weekly,currencyCode);
  $("activation-expenses").textContent=formatDashboardMoney(expenses,currencyCode);
- ["chatting","teaching","youtube","tiktok","ai_training","app_reviews","writing_blogging","surveys"].forEach(type=>{
+ ["affiliate","chatting","teaching","youtube","tiktok","ai_training","app_reviews","writing_blogging","surveys","hotel_reviews","games"].forEach(type=>{
   const node=$("task-balance-"+type);
   if(node)node.textContent=formatDashboardMoney(balanceByType[type]||0,currencyCode);
  });
