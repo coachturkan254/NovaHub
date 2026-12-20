@@ -304,7 +304,12 @@ button:focus-visible{outline:2px solid #d9c28a;outline-offset:3px}
    <div class="nav-heading">MAIN</div>
    <nav class="nav-list">
     <button class="nav-item active" data-view="overview"><span class="nav-ico">⌂</span>Dashboard</button>
-    <button class="nav-item" data-view="team"><span class="nav-ico">♧</span>Team</button>
+    <button class="nav-item team-menu-toggle" id="team-menu-toggle" type="button" aria-expanded="false" aria-controls="team-submenu"><span class="nav-ico">♧</span>Team <span class="menu-chevron" aria-hidden="true">⌄</span></button>
+     <div class="nav-submenu" id="team-submenu" hidden>
+      <button class="nav-subitem" type="button" data-view="team-level-1">Level 1</button>
+      <button class="nav-subitem" type="button" data-view="team-level-2">Level 2</button>
+      <button class="nav-subitem" type="button" data-view="team-level-3">Level 3</button>
+     </div>
    </nav>
   </div>
 
@@ -522,6 +527,9 @@ button:focus-visible{outline:2px solid #d9c28a;outline-offset:3px}
   <section class="view" id="view-download"><div class="welcome"><h2><span>Download App</span></h2><p>Access NovaHub on your device.</p></div><div class="panel"><h3>NovaHub Download</h3><div class="empty-panel">The official app or installation link will be added here when available.</div></div></section>
 
   <section class="view" id="view-team"><div class="welcome"><h2>My <span>Team</span></h2><p>Your referral network.</p></div><div class="panel"><h3>Your referral link</h3><div class="referral-link"><input id="referral-link" readonly value="Loading referral link"><button class="primary-button" id="copy-link">Copy link</button></div><div class="empty-panel">Your team network details will appear here.</div></div></section>
+   <section class="view" id="view-team-level-1"><div class="welcome"><h2>Team <span>Level 1</span></h2><p>Members you personally invited.</p></div><div class="panel"><h3>Level 1 Members</h3><div class="empty-panel">Your directly invited members will appear here.</div></div></section>
+   <section class="view" id="view-team-level-2"><div class="welcome"><h2>Team <span>Level 2</span></h2><p>Members invited by your Level 1 team.</p></div><div class="panel"><h3>Level 2 Members</h3><div class="empty-panel">Members invited by your Level 1 team will appear here.</div></div></section>
+   <section class="view" id="view-team-level-3"><div class="welcome"><h2>Team <span>Level 3</span></h2><p>Members invited by your Level 2 team.</p></div><div class="panel"><h3>Level 3 Members</h3><div class="empty-panel">Members invited by your Level 2 team will appear here.</div></div></section>
 
   <!-- PROFILE AND SETTINGS -->
   <section class="view" id="view-profile">
@@ -572,7 +580,7 @@ backdrop.addEventListener("click",closeMenu);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});
 
 const titles={
- overview:"Dashboard",team:"Team",chatting:"Chatting",teaching:"Teaching",
+ overview:"Dashboard",team:"Team","team-level-1":"Team Level 1","team-level-2":"Team Level 2","team-level-3":"Team Level 3",chatting:"Chatting",teaching:"Teaching",
  surveys:"Surveys",hotel:"Hotel Reviews",youtube:"YouTube Videos",
  tiktok:"TikTok Videos",ai:"AI Training",writing:"Writing & Blogging",
  apps:"App Reviews",games:"Games",loans:"Loans",spin:"Spin & Win",
@@ -591,6 +599,14 @@ function showView(name){
  window.scrollTo({top:0,behavior:"smooth"});
 }
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
+const teamToggle=$("team-menu-toggle");
+const teamSubmenu=$("team-submenu");
+teamToggle.addEventListener("click",()=>{
+ const expanded=teamToggle.getAttribute("aria-expanded")==="true";
+ teamToggle.setAttribute("aria-expanded",String(!expanded));
+ teamSubmenu.hidden=expanded;
+});
+
 const withdrawToggle=$("withdraw-menu-toggle");
 const withdrawSubmenu=$("withdraw-submenu");
 withdrawToggle.addEventListener("click",()=>{
