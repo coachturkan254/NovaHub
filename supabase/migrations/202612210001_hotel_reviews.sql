@@ -152,3 +152,34 @@ $$;
 
 revoke all on function public.claim_hotel_review_reward(uuid) from public, anon;
 grant execute on function public.claim_hotel_review_reward(uuid) to authenticated;
+
+-- Allow members to correct an unclaimed draft if reward configuration needs attention.
+drop policy if exists "Members can update their unclaimed hotel submissions" on public.hotel_review_submissions;
+create policy "Members can update their unclaimed hotel submissions"
+  on public.hotel_review_submissions for update to authenticated
+  using (user_id = auth.uid() and claimed_at is null)
+  with check (user_id = auth.uid() and claimed_at is null);
+
+-- Initial hotel catalogue. Images are representative property/hospitality photos.
+insert into public.hotel_review_hotels(hotel_name,location,description,image_url,display_order)
+select v.hotel_name,v.location,v.description,v.image_url,v.display_order
+from (values
+ ('Sarova Stanley','Nairobi, Kenya','A historic luxury hotel in the heart of Nairobi, known for its classic city-centre setting. It offers dining, meeting facilities and convenient access to central business and cultural attractions.','https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200',1),
+ ('Villa Rosa Kempinski','Westlands, Nairobi, Kenya','A luxury hotel in the Westlands area with elegant rooms, restaurants and wellness facilities. Its location makes it convenient for business visits, shopping and exploring Nairobi.','https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=1200',2),
+ ('Fairmont The Norfolk','Nairobi, Kenya','A landmark Nairobi hotel with a long history and landscaped gardens. The property combines heritage character with restaurants, event spaces and access to the city centre.','https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=1200',3),
+ ('Nairobi Serena Hotel','Nairobi, Kenya','A well-known upscale hotel near central Nairobi, featuring gardens, restaurants and conference facilities. It is positioned for both city stays and business travel.','https://images.unsplash.com/photo-1564501049412-61c2a3083791?w=1200',4),
+ ('Radisson Blu Hotel Nairobi','Upper Hill, Nairobi, Kenya','A contemporary hotel in Nairobi’s Upper Hill business district. It offers guest rooms, dining, meeting facilities and access to major corporate offices.','https://images.unsplash.com/photo-1582719508461-905c673771fd?w=1200',5),
+ ('Eka Hotel Nairobi','Mombasa Road, Nairobi, Kenya','A modern hotel along Mombasa Road, convenient for access between the airport and Nairobi city. Facilities include dining, meeting spaces and accommodation for business and leisure visitors.','https://images.unsplash.com/photo-1566665797739-1674de7a421a?w=1200',6),
+ ('Ole-Sereni Hotel','Near Nairobi National Park, Nairobi, Kenya','A city hotel overlooking the Nairobi National Park area. Its setting offers a distinctive blend of urban convenience and views towards the park landscape.','https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=1200',7),
+ ('Trademark Hotel','Village Market, Gigiri, Nairobi, Kenya','A stylish hotel located within the Village Market complex in Gigiri. Guests have convenient access to shops, restaurants and nearby diplomatic and business districts.','https://images.unsplash.com/photo-1590490360182-c33d57733427?w=1200',8),
+ ('PrideInn Azure Hotel','Westlands, Nairobi, Kenya','A contemporary hotel in Westlands with accommodation, dining and event facilities. Its location provides access to Nairobi’s shopping, restaurants and business areas.','https://images.unsplash.com/photo-1596436889106-be35e843f974?w=1200',9),
+ ('Giraffe Manor','Langata, Nairobi, Kenya','A distinctive boutique property in a leafy Nairobi suburb, widely known for its giraffe conservation setting. The experience is closely associated with the surrounding sanctuary and heritage-style house.','https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=1200',10),
+ ('Sarova Whitesands Beach Resort & Spa','Bamburi Beach, Mombasa, Kenya','A beachfront resort on the Kenyan coast with pools, restaurants and leisure facilities. It is positioned for beach holidays and coastal activities near Mombasa.','https://images.unsplash.com/photo-1575429198097-0414ec08e8cd?w=1200',11),
+ ('Leopard Beach Resort & Spa','Diani Beach, Kwale, Kenya','A resort set along Diani Beach on Kenya’s south coast. The property offers beach access, gardens, dining and facilities suited to relaxed coastal stays.','https://images.unsplash.com/photo-1573843981267-be1999ff37cd?w=1200',12),
+ ('Diani Reef Beach Resort & Spa','Diani Beach, Kwale, Kenya','A coastal resort on Diani Beach with ocean-facing accommodation, swimming pools and dining options. Its location provides access to the area’s white-sand shoreline.','https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=1200',13),
+ ('Voyager Beach Resort','Nyali, Mombasa, Kenya','A themed beachfront resort in Nyali, Mombasa, known for its family-friendly atmosphere and ocean setting. It offers pools, dining and access to the north coast beach area.','https://images.unsplash.com/photo-1540541338287-41700207dee6?w=1200',14),
+ ('The Great Rift Valley Lodge & Golf Resort','Naivasha, Nakuru County, Kenya','A resort overlooking the Great Rift Valley near Lake Naivasha. The property is associated with scenic views, golf, outdoor activities and a quieter getaway setting.','https://images.unsplash.com/photo-1519821172141-b5d8d2d4f1d2?w=1200',15)
+) as v(hotel_name,location,description,image_url,display_order)
+where not exists (
+  select 1 from public.hotel_review_hotels h where lower(h.hotel_name)=lower(v.hotel_name)
+);
