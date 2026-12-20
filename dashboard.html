@@ -52,13 +52,17 @@ input{font:inherit}
 }
 .sidebar.open{transform:translateX(0)}
 .brand{display:flex;align-items:center;gap:12px;padding:8px 10px 24px}
-.orbit{width:37px;height:37px;border:2px solid var(--cyan);border-radius:50%;position:relative;display:grid;place-items:center}
-.orbit:before{content:"";width:11px;height:11px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--blue))}
-.orbit:after{content:"";position:absolute;width:48px;height:17px;border:1.5px solid var(--blue);border-radius:50%;transform:rotate(-35deg)}
-.brand-name{font-size:21px;font-weight:900;letter-spacing:-1px}
-.brand-name span{color:var(--cyan)}
+.orbit{width:37px;height:37px;flex:none;border:2px solid #39d7f4;border-radius:50%;position:relative;display:grid;place-items:center;box-shadow:0 0 0 3px rgba(57,215,244,.13),0 0 14px rgba(57,215,244,.28)}
+.orbit:before{content:"";width:11px;height:11px;border-radius:50%;background:linear-gradient(135deg,#39d7f4,#247bfa);box-shadow:0 0 10px #39d7f4}
+.orbit:after{content:"";position:absolute;width:48px;height:17px;border:1.5px solid #398dff;border-radius:50%;transform:rotate(-35deg)}
+.brand-name{font-size:21px;font-weight:900;letter-spacing:-1px;color:#f4f8ff;text-shadow:0 1px 8px rgba(57,215,244,.18)}
+.brand-name span{color:#39d7f4}
 .nav-group{margin:8px 0 13px}
-.nav-heading{padding:9px 12px;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:1.6px}
+.nav-heading{padding:9px 12px;color:var(--muted);font-size:10px;font-weight:900;letter-spacing:1.7px;text-shadow:0 0 12px currentColor}
+.heading-wallet{color:#39d7f4!important}
+.heading-tasks{color:#6c9dff!important}
+.heading-account{color:#f2bd58!important}
+.heading-settings{color:#c18aff!important}
 .nav-list{display:grid;gap:3px}
 .nav-item{
  width:100%;display:flex;align-items:center;gap:12px;padding:11px 12px;
@@ -239,8 +243,18 @@ input{font:inherit}
    </nav>
   </div>
 
+  <div class="nav-group wallet-nav-group">
+   <div class="nav-heading heading-wallet">WALLET</div>
+   <nav class="nav-list">
+    <button class="nav-item" data-view="wallet"><span class="nav-ico">▣</span>Wallet</button>
+    <button class="nav-item" data-view="deposit"><span class="nav-ico">＋</span>Deposit</button>
+    <button class="nav-item" data-view="withdraw"><span class="nav-ico">↗</span>Withdraw</button>
+    <button class="nav-item" data-view="transactions"><span class="nav-ico">↔</span>Transactions</button>
+   </nav>
+  </div>
+
   <div class="nav-group">
-   <div class="nav-heading">TASKS</div>
+   <div class="nav-heading heading-tasks">TASKS</div>
    <nav class="nav-list">
     <button class="nav-item" data-view="chatting"><span class="nav-ico">♧</span>Chatting</button>
     <button class="nav-item" data-view="teaching"><span class="nav-ico">▣</span>Teaching</button>
@@ -260,12 +274,8 @@ input{font:inherit}
   </div>
 
   <div class="nav-group">
-   <div class="nav-heading">ACCOUNT</div>
+   <div class="nav-heading heading-account">ACCOUNT</div>
    <nav class="nav-list">
-    <button class="nav-item" data-view="wallet"><span class="nav-ico">▣</span>Wallet</button>
-    <button class="nav-item" data-view="deposit"><span class="nav-ico">＋</span>Deposit</button>
-    <button class="nav-item" data-view="withdraw"><span class="nav-ico">↗</span>Withdraw</button>
-    <button class="nav-item" data-view="transactions"><span class="nav-ico">↔</span>Transactions</button>
     <button class="nav-item" data-view="bonuses"><span class="nav-ico">✧</span>Bonuses</button>
     <button class="nav-item" data-view="commissions"><span class="nav-ico">♧</span>My Commissions</button>
     <button class="nav-item" data-view="membership"><span class="nav-ico">♛</span>Join Membership Group</button>
@@ -274,7 +284,7 @@ input{font:inherit}
   </div>
 
   <div class="nav-group">
-   <div class="nav-heading">ACCOUNT SETTINGS</div>
+   <div class="nav-heading heading-settings">ACCOUNT SETTINGS</div>
    <nav class="nav-list">
     <button class="nav-item" data-view="profile"><span class="nav-ico">◎</span>Profile</button>
     <button class="nav-item" data-view="settings"><span class="nav-ico">⚙</span>Settings</button>
@@ -323,29 +333,6 @@ input{font:inherit}
    <div class="member-banner">
     <div class="member-icon">♧</div>
     <div class="member-count"><span id="new-members">—</span> new members today</div>
-   </div>
-
-   <div class="referral-panel">
-    <div class="referral-top">
-     <div>
-      <div class="referral-eyebrow">GROW YOUR TEAM</div>
-      <h3>Invite &amp; Earn</h3>
-      <p>Share your referral link and invite new members to NovaHub.</p>
-     </div>
-     <div class="referral-symbol">♧</div>
-    </div>
-    <div class="referral-link-box">
-     <input id="dashboard-referral-link" readonly value="Loading your referral link...">
-     <button id="dashboard-copy-link">Copy</button>
-    </div>
-    <div class="share-heading">SHARE YOUR LINK</div>
-    <div class="share-buttons">
-     <button class="share-btn whatsapp" id="share-whatsapp">WhatsApp</button>
-     <button class="share-btn facebook" id="share-facebook">Facebook</button>
-     <button class="share-btn telegram" id="share-telegram">Telegram</button>
-     <button class="share-btn instagram" id="share-instagram">Instagram</button>
-     <button class="share-btn more" id="share-more">More ↗</button>
-    </div>
    </div>
 
    <div class="section-heading"><h3>My Wallet</h3></div>
@@ -414,7 +401,31 @@ input{font:inherit}
      <div class="schedule-row"><div class="schedule-day">Sunday</div><div class="schedule-activities">Language Activities · Reviews &amp; Testing</div></div>
     </div>
    </div>
-  </section>
+ 
+
+   <div class="referral-panel">
+    <div class="referral-top">
+     <div>
+      <div class="referral-eyebrow">GROW YOUR TEAM</div>
+      <h3>Invite &amp; Earn</h3>
+      <p>Share your referral link and invite new members to NovaHub.</p>
+     </div>
+     <div class="referral-symbol">♧</div>
+    </div>
+    <div class="referral-link-box">
+     <input id="dashboard-referral-link" readonly value="Loading your referral link...">
+     <button id="dashboard-copy-link">Copy</button>
+    </div>
+    <div class="share-heading">SHARE YOUR LINK</div>
+    <div class="share-buttons">
+     <button class="share-btn whatsapp" id="share-whatsapp">WhatsApp</button>
+     <button class="share-btn facebook" id="share-facebook">Facebook</button>
+     <button class="share-btn telegram" id="share-telegram">Telegram</button>
+     <button class="share-btn instagram" id="share-instagram">Instagram</button>
+     <button class="share-btn more" id="share-more">More ↗</button>
+    </div>
+   </div>
+ </section>
 
   <!-- TASK PAGES -->
   <section class="view" id="view-chatting"><div class="welcome"><h2><span>Chatting</span></h2><p>Chatting activities and opportunities.</p></div><div class="panel"><h3>Chatting tasks</h3><div class="empty-panel">Your available chatting activities will appear here when the task system is connected.</div></div></section>
