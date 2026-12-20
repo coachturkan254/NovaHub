@@ -27,6 +27,17 @@ h1{font-size:clamp(24px,4vw,34px);margin:0 0 8px}.intro{color:var(--muted);font-
 .reward-form .active-check{flex-direction:row;align-items:center;gap:8px;padding:10px 0}
 .reward-form .active-check input{width:auto}
 .reward-table{margin-top:16px;overflow-x:auto}.reward-table table{min-width:650px}
+.task-reward-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:14px 0}
+.task-reward-toolbar label{display:flex;flex-direction:column;gap:6px;font-size:10px;color:var(--muted);font-weight:700}
+.task-reward-toolbar input,.task-reward-toolbar select{padding:10px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);font-size:12px}
+.task-reward-toolbar input{width:160px}
+.task-reward-table{overflow-x:auto;border:1px solid var(--border);border-radius:12px}
+.task-reward-table table{min-width:850px}
+.task-reward-table input[type=number]{width:105px;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text)}
+.task-reward-table input[type=checkbox]{width:17px;height:17px;vertical-align:middle}
+.task-reward-table .btn{padding:8px 10px}
+.task-category{color:var(--muted);font-size:10px}
+
 @media(max-width:850px){.reward-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.reward-form{grid-template-columns:1fr}}
 
@@ -46,6 +57,16 @@ h1{font-size:clamp(24px,4vw,34px);margin:0 0 8px}.intro{color:var(--muted);font-
  <div class="stat"><small>Pending requests</small><strong id="pending-count">—</strong></div>
  <div class="stat"><small>Pending value</small><strong id="pending-value">—</strong></div>
  <div class="stat"><small>Completed payments</small><strong id="paid-count">—</strong></div>
+</section>
+<section class="reward-panel">
+ <h2>All task reward settings</h2>
+ <p>Manage rewards for every task in NovaHub, including AI Training, Chatting, Teaching, YouTube Videos, TikTok Videos, Surveys, Hotel Reviews, Learning, Writing &amp; Blogging, Data &amp; Document Work, App Reviews, Games and Team activities. Choose a country and currency, then edit each task amount and activation status.</p>
+ <div class="task-reward-toolbar">
+  <label>Country<input id="task-reward-country" value="Kenya" maxlength="80"></label>
+  <label>Currency<select id="task-reward-currency"><option>KES</option><option>UGX</option><option>TZS</option><option>RWF</option><option>NGN</option><option>GHS</option><option>USD</option></select></label>
+  <button class="btn" type="button" id="load-task-rewards">Load tasks</button>
+ </div>
+ <div class="task-reward-table"><table><thead><tr><th>Task</th><th>Category</th><th>Task status</th><th>Reward amount</th><th>Enabled</th><th>Action</th></tr></thead><tbody id="task-reward-rows"><tr><td colspan="6" class="empty">Loading all tasks…</td></tr></tbody></table></div>
 </section>
 <section class="reward-panel">
  <h2>Chatting &amp; Teaching reward settings</h2>
@@ -103,8 +124,40 @@ async function load(){
   for(const p of profiles||[])profileMap[p.id]=p;
  }
  render();
- await loadPracticeRewards();
+ await Promise.all([loadPracticeRewards(),loadTaskRewards()]);
 }
+async function loadTaskRewards(){
+ const body=$("task-reward-rows"),country=$("task-reward-country").value.trim(),currency=$("task-reward-currency").value;
+ if(!country){body.innerHTML='<tr><td colspan="6" class="empty">Enter a country first.</td></tr>';return}
+ body.innerHTML='<tr><td colspan="6" class="empty">Loading tasks and reward settings…</td></tr>';
+ const [{data:tasks,error:taskError},{data:rewards,error:rewardError}]=await Promise.all([
+  supabase.from("tasks").select("id,title,category,status").order("category").order("title"),
+  supabase.from("country_task_rewards").select("task_id,country,currency,reward_amount,is_active").ilike("country",country).eq("currency",currency)
+ ]);
+ if(taskError){body.innerHTML='<tr><td colspan="6" class="empty">Could not load tasks: '+escapeHtml(taskError.message)+'</td></tr>';return}
+ if(rewardError){body.innerHTML='<tr><td colspan="6" class="empty">Could not load task reward settings: '+escapeHtml(rewardError.message)+'</td></tr>';return}
+ const rewardMap=new Map((rewards||[]).map(r=>[r.task_id,r]));
+ if(!tasks?.length){body.innerHTML='<tr><td colspan="6" class="empty">No tasks have been created yet.</td></tr>';return}
+ body.innerHTML=tasks.map(t=>{
+  const r=rewardMap.get(t.id);
+  return '<tr><td><strong>'+escapeHtml(t.title)+'</strong></td><td class="task-category">'+escapeHtml(t.category||"Uncategorised")+'</td><td><span class="status '+(t.status==="active"?"paid":"rejected")+'">'+escapeHtml(t.status||"unknown")+'</span></td><td><input type="number" min="0" step="0.01" data-reward-amount value="'+(r?escapeHtml(r.reward_amount):"100")+'" aria-label="Reward amount for '+escapeHtml(t.title)+'"></td><td><input type="checkbox" data-reward-active '+(r?(r.is_active?"checked":""):"")+' aria-label="Enable reward for '+escapeHtml(t.title)+'"></td><td><button class="btn primary" type="button" data-save-task-reward="'+escapeHtml(t.id)+'">Save</button></td></tr>';
+ }).join("");
+}
+$("load-task-rewards").addEventListener("click",loadTaskRewards);
+$("task-reward-rows").addEventListener("click",async e=>{
+ const button=e.target.closest("[data-save-task-reward]");if(!button)return;
+ const row=button.closest("tr"),task_id=button.dataset.saveTaskReward;
+ const country=$("task-reward-country").value.trim(),currency=$("task-reward-currency").value;
+ const reward_amount=Number(row.querySelector("[data-reward-amount]").value),is_active=row.querySelector("[data-reward-active]").checked;
+ if(!country||!Number.isFinite(reward_amount)||reward_amount<0){show("Enter a valid country and reward amount.","error");return}
+ button.disabled=true;button.textContent="Saving…";
+ try{
+  const {error}=await supabase.from("country_task_rewards").upsert({task_id,country,currency,reward_amount,is_active},{onConflict:"task_id,country"});
+  if(error)throw error;
+  button.textContent="Saved";show("Task reward saved for "+country+".","success");
+ }catch(error){button.textContent="Save";show(error.message||"Could not save this task reward.","error");}
+ finally{button.disabled=false;}
+});
 async function loadPracticeRewards(){
  const body=$("practice-reward-rows");
  const {data,error}=await supabase.from("practice_session_rewards").select("*").order("country").order("activity_type");
