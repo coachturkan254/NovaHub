@@ -1,0 +1,60 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07152e">
+  <meta name="description" content="NovaHub — Connect, create and grow.">
+  <title>NovaHub | Welcome</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="app">
+    <section class="auth-shell">
+      <div class="brand">
+        <div class="orbit-mark">N</div>
+        <span>NOVA<span class="accent">HUB</span></span>
+      </div>
+
+      <div class="auth-content">
+        <p class="eyebrow">YOUR WORLD OF OPPORTUNITIES</p>
+        <h1 id="heading">Welcome back.</h1>
+        <p class="subtitle" id="subtitle">
+          Sign in and continue your journey with NovaHub.
+        </p>
+
+        <form id="auth-form">
+          <div id="name-field" class="field hidden">
+            <label for="full-name">Username</label>
+            <input id="full-name" type="text" placeholder="Choose a username">
+          </div>
+
+          <div class="field">
+            <label for="email">Email address</label>
+            <input id="email" type="email" placeholder="you@example.com" required>
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <input id="password" type="password" placeholder="Enter your password" required>
+          </div>
+
+          <p id="message" role="status"></p>
+
+          <button type="submit" id="submit-button">Sign in</button>
+        </form>
+
+        <p class="switch-text">
+          <span id="switch-label">New to NovaHub?</span>
+          <button type="button" id="switch-mode">Create account</button>
+        </p>
+      </div>
+
+      <p class="footer">© 2026 NovaHub. All rights reserved.</p>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
