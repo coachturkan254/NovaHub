@@ -11,13 +11,16 @@
 
 <style>
 :root{
- --bg:#080f22;--surface:#111c35;--surface2:#192744;--text:#f5f8ff;
- --muted:#9eacc5;--blue:#247bfa;--cyan:#39d7f4;--border:rgba(174,199,255,.11);
+ --bg:#080f22;--surface:#111c35;--surface2:#192744;
+ --text:#f5f8ff;--muted:#9eacc5;
+ --blue:#247bfa;--cyan:#39d7f4;
+ --border:rgba(174,199,255,.11);
  --panel:linear-gradient(145deg,#192844,#14213b);
 }
 body.light{
- --bg:#f1f5fc;--surface:#fff;--surface2:#e8eef9;--text:#14213a;
- --muted:#64748b;--border:rgba(35,65,110,.14);
+ --bg:#f1f5fc;--surface:#fff;--surface2:#e8eef9;
+ --text:#14213a;--muted:#64748b;
+ --border:rgba(35,65,110,.14);
  --panel:linear-gradient(145deg,#fff,#edf3fc);
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -27,14 +30,15 @@ body{
  transition:background .25s,color .25s;
 }
 button{font:inherit;cursor:pointer}
+input{font:inherit}
 [hidden]{display:none!important}
-.loading{min-height:100vh;display:grid;place-items:center;color:var(--cyan);font-size:13px}
+.loading{min-height:100vh;display:grid;place-items:center;color:var(--cyan);font-size:13px;text-align:center}
 .spinner{width:36px;height:36px;border:3px solid #ffffff20;border-top-color:var(--cyan);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 14px}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes appear{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 
 .drawer-backdrop{
- position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.56);
+ position:fixed;inset:0;z-index:80;background:#0009;
  opacity:0;visibility:hidden;transition:.25s;
 }
 .drawer-backdrop.open{opacity:1;visibility:visible}
@@ -64,6 +68,7 @@ button{font:inherit;cursor:pointer}
 .nav-item:hover,.nav-item.active{color:var(--text);background:rgba(36,123,250,.14)}
 .nav-item.active{box-shadow:inset 3px 0 var(--cyan)}
 .nav-ico{width:21px;text-align:center;font-size:17px}
+.nav-item.logout-item{color:#ff9baa}
 .upgrade-card{
  display:flex;align-items:center;gap:12px;margin:10px 3px 16px;padding:14px;
  border:1px solid rgba(244,198,106,.25);border-radius:14px;
@@ -80,7 +85,6 @@ button{font:inherit;cursor:pointer}
 .member-meta{min-width:0;flex:1}
 .member-meta strong{display:block;font-size:11px;overflow:hidden;text-overflow:ellipsis}
 .member-meta small{display:block;color:var(--muted);font-size:9px;margin-top:4px}
-.logout{width:100%;padding:11px;border:1px solid #ff839533;border-radius:10px;background:#ff839510;color:#ff9baa;font-size:11px;font-weight:700}
 
 .main{max-width:1700px;margin:auto;padding:24px 34px 65px}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:25px}
@@ -90,14 +94,13 @@ button{font:inherit;cursor:pointer}
  border-radius:12px;min-width:42px;height:42px;padding:0 12px;
  display:grid;place-items:center;font-size:19px;
 }
-.menu-button{display:grid}
 .page-eyebrow{font-size:9px;letter-spacing:1.4px;color:var(--muted);font-weight:800;margin-bottom:5px}
 .page-title{font-size:21px;font-weight:800}
 .top-actions{display:flex;align-items:center;gap:9px}
 .country-flag{font-size:23px;line-height:1}
-.top-action{font-size:18px}
-.profile-button{width:43px;height:43px;border:2px solid rgba(57,215,244,.5);border-radius:50%;overflow:hidden;background:linear-gradient(135deg,var(--blue),var(--cyan));color:white;display:grid;place-items:center;font-size:17px}
+.profile-button{width:43px;height:43px;border:2px solid #39d7f480;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,var(--blue),var(--cyan));color:white;display:grid;place-items:center;font-size:17px}
 .profile-button img{width:100%;height:100%;object-fit:cover}
+.photo-input{display:none}
 .account-notice{display:none;margin-bottom:16px;padding:12px 15px;border-radius:12px;background:#f4bd4b14;border:1px solid #f4bd4b35;color:#e9b95d;font-size:11px;line-height:1.6}
 
 .view{display:none;animation:appear .3s ease}
@@ -108,9 +111,32 @@ button{font:inherit;cursor:pointer}
 .welcome h2{font-size:clamp(24px,3vw,32px);font-weight:850;letter-spacing:-1px;margin:8px 0}
 .welcome h2 span{color:#39d7f4}
 .welcome p{font-size:12px;color:#b1c3de}
-.member-banner{display:flex;align-items:center;gap:13px;min-height:80px;padding:18px 22px;margin-bottom:27px;border:1px solid #39d7f422;border-radius:17px;background:linear-gradient(105deg,#123b55,#16435c)}
+.member-banner{display:flex;align-items:center;gap:13px;min-height:80px;padding:18px 22px;margin-bottom:20px;border:1px solid #39d7f422;border-radius:17px;background:linear-gradient(105deg,#123b55,#16435c)}
 .member-icon{font-size:25px;color:#39d7f4}
 .member-count{font-size:clamp(19px,2.5vw,27px);font-weight:800}
+
+.referral-panel{
+ padding:22px;margin-bottom:27px;border:1px solid #39d7f433;
+ border-radius:19px;background:linear-gradient(125deg,rgba(27,83,148,.35),rgba(17,28,53,.96));
+ box-shadow:0 10px 30px #0002;
+}
+.referral-top{display:flex;justify-content:space-between;align-items:center;gap:15px}
+.referral-eyebrow{color:#39d7f4;font-size:9px;font-weight:800;letter-spacing:1.5px}
+.referral-top h3{font-size:21px;margin:7px 0}
+.referral-top p{color:#b1c3de;font-size:11px;line-height:1.6}
+.referral-symbol{width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:15px;background:#39d7f420;color:#39d7f4;font-size:27px}
+.referral-link-box{display:flex;gap:9px;margin-top:19px}
+.referral-link-box input{width:100%;min-width:0;padding:13px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font-size:11px}
+.referral-link-box button,.primary-button{padding:12px 17px;border:0;border-radius:10px;background:linear-gradient(120deg,#247bfa,#1464d9);color:white;font-size:11px;font-weight:800}
+.share-heading{margin:19px 0 10px;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:1.3px}
+.share-buttons{display:flex;flex-wrap:wrap;gap:9px}
+.share-btn{padding:10px 13px;border:1px solid var(--border);border-radius:10px;color:white;font-size:10px;font-weight:700;background:#ffffff12}
+.share-btn.whatsapp{background:#168b54}
+.share-btn.facebook{background:#2365bd}
+.share-btn.telegram{background:#168dbb}
+.share-btn.instagram{background:linear-gradient(120deg,#833ab4,#e1306c,#f77737)}
+.share-btn.more{background:#344766}
+
 .section-heading{display:flex;align-items:center;justify-content:space-between;margin:29px 0 17px}
 .section-heading h3{font-size:21px;font-weight:800;letter-spacing:-.5px}
 .wallet-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
@@ -154,19 +180,13 @@ button{font:inherit;cursor:pointer}
 .profile-item strong{text-align:right;overflow-wrap:anywhere}
 .referral-link{display:flex;gap:10px;margin-top:15px}
 .referral-link input{flex:1;min-width:0;padding:13px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-size:11px}
-.primary-button{padding:12px 17px;border:0;border-radius:10px;background:linear-gradient(120deg,#247bfa,#1464d9);color:white;font-size:11px;font-weight:800}
 .setting-row{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:15px 0;border-bottom:1px solid var(--border);font-size:12px}
 .theme-switch{border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:20px;padding:8px 13px;font-size:11px}
-.photo-input{display:none}
 .toast{position:fixed;z-index:120;right:18px;bottom:18px;padding:13px 18px;border:1px solid #39d7f444;border-radius:12px;background:#142f50;color:white;font-size:12px;opacity:0;transform:translateY(10px);pointer-events:none;transition:.25s}
 .toast.show{opacity:1;transform:translateY(0)}
 
 @media(max-width:1000px){.task-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.main{padding-left:25px;padding-right:25px}}
-@media(min-width:701px){
- .sidebar{width:270px;transform:translateX(-105%)}
- .sidebar.open{transform:translateX(0)}
- .main{padding-left:34px;padding-right:34px}
-}
+@media(min-width:701px){.sidebar{width:270px}.main{padding-left:34px;padding-right:34px}}
 @media(max-width:700px){
  .main{padding:17px 14px 45px}
  .page-title{font-size:19px}
@@ -174,7 +194,7 @@ button{font:inherit;cursor:pointer}
  .welcome{padding:22px 19px}
  .welcome h2{font-size:25px}
  .welcome:after{right:12px;font-size:75px}
- .member-banner{min-height:76px;padding:16px 17px;margin-bottom:24px}
+ .member-banner{min-height:76px;padding:16px 17px}
  .member-count{font-size:21px}
  .section-heading{margin:25px 0 14px}
  .section-heading h3{font-size:20px}
@@ -192,14 +212,18 @@ button{font:inherit;cursor:pointer}
  .schedule-row{grid-template-columns:76px 1fr;padding:12px 10px;gap:8px}
  .schedule-day{font-size:11px}
  .schedule-activities{font-size:10px}
- .referral-link{flex-direction:column}
+ .referral-link,.referral-link-box{flex-direction:column}
+ .share-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .share-btn{padding:12px 8px}
 }
 @media(max-width:360px){.main{padding-left:10px;padding-right:10px}.wallet-card{padding:14px 10px}.wallet-value{font-size:22px}}
 </style>
 </head>
-<body>
 
-<div id="loading" class="loading"><div><div class="spinner"></div>Loading your NovaHub dashboard...</div></div>
+<body>
+<div id="loading" class="loading">
+ <div><div class="spinner"></div>Loading your NovaHub dashboard...</div>
+</div>
 
 <div id="app" hidden>
  <div class="drawer-backdrop" id="backdrop"></div>
@@ -228,6 +252,10 @@ button{font:inherit;cursor:pointer}
     <button class="nav-item" data-view="writing"><span class="nav-ico">✎</span>Writing &amp; Blogging</button>
     <button class="nav-item" data-view="apps"><span class="nav-ico">▯</span>App Reviews</button>
     <button class="nav-item" data-view="games"><span class="nav-ico">♜</span>Games</button>
+    <button class="nav-item" data-view="loans"><span class="nav-ico">▤</span>Loans</button>
+    <button class="nav-item" data-view="spin"><span class="nav-ico">◎</span>Spin &amp; Win</button>
+    <button class="nav-item" data-view="fixed-odds"><span class="nav-ico">▦</span>Fixed Odds</button>
+    <button class="nav-item" data-view="dating"><span class="nav-ico">♡</span>Dating Site</button>
    </nav>
   </div>
 
@@ -240,6 +268,8 @@ button{font:inherit;cursor:pointer}
     <button class="nav-item" data-view="transactions"><span class="nav-ico">↔</span>Transactions</button>
     <button class="nav-item" data-view="bonuses"><span class="nav-ico">✧</span>Bonuses</button>
     <button class="nav-item" data-view="commissions"><span class="nav-ico">♧</span>My Commissions</button>
+    <button class="nav-item" data-view="membership"><span class="nav-ico">♛</span>Join Membership Group</button>
+    <button class="nav-item" data-view="download"><span class="nav-ico">⇩</span>Download App</button>
    </nav>
   </div>
 
@@ -249,6 +279,7 @@ button{font:inherit;cursor:pointer}
     <button class="nav-item" data-view="profile"><span class="nav-ico">◎</span>Profile</button>
     <button class="nav-item" data-view="settings"><span class="nav-ico">⚙</span>Settings</button>
     <button class="nav-item" data-view="support"><span class="nav-ico">?</span>Support</button>
+    <button class="nav-item logout-item" id="menu-logout"><span class="nav-ico">↪</span>Logout</button>
    </nav>
   </div>
 
@@ -262,7 +293,6 @@ button{font:inherit;cursor:pointer}
     <div class="member-avatar" id="side-avatar">N</div>
     <div class="member-meta"><strong id="side-username">Member</strong><small id="side-country">NovaHub member</small></div>
    </div>
-   <button class="logout" id="logout">↪ &nbsp; Sign out</button>
   </div>
  </aside>
 
@@ -275,16 +305,14 @@ button{font:inherit;cursor:pointer}
    <div class="top-actions">
     <button class="top-action" id="theme-toggle" aria-label="Switch theme" title="Switch dark or light mode">☼</button>
     <span class="country-flag" id="country-flag" title="Your country">🌍</span>
-    <button class="profile-button" id="profile-button" aria-label="Open profile" title="Your profile">
-     <span id="top-avatar-letter">N</span>
-    </button>
+    <button class="profile-button" id="profile-button" aria-label="Open profile" title="Your profile"><span id="top-avatar-letter">N</span></button>
     <input class="photo-input" id="photo-input" type="file" accept="image/*">
    </div>
   </header>
 
   <div class="account-notice" id="account-notice"></div>
 
-  <!-- DASHBOARD -->
+  <!-- MAIN DASHBOARD -->
   <section class="view active" id="view-overview">
    <div class="welcome">
     <div class="page-eyebrow">NOVAHUB MEMBER SPACE</div>
@@ -295,6 +323,29 @@ button{font:inherit;cursor:pointer}
    <div class="member-banner">
     <div class="member-icon">♧</div>
     <div class="member-count"><span id="new-members">—</span> new members today</div>
+   </div>
+
+   <div class="referral-panel">
+    <div class="referral-top">
+     <div>
+      <div class="referral-eyebrow">GROW YOUR TEAM</div>
+      <h3>Invite &amp; Earn</h3>
+      <p>Share your referral link and invite new members to NovaHub.</p>
+     </div>
+     <div class="referral-symbol">♧</div>
+    </div>
+    <div class="referral-link-box">
+     <input id="dashboard-referral-link" readonly value="Loading your referral link...">
+     <button id="dashboard-copy-link">Copy</button>
+    </div>
+    <div class="share-heading">SHARE YOUR LINK</div>
+    <div class="share-buttons">
+     <button class="share-btn whatsapp" id="share-whatsapp">WhatsApp</button>
+     <button class="share-btn facebook" id="share-facebook">Facebook</button>
+     <button class="share-btn telegram" id="share-telegram">Telegram</button>
+     <button class="share-btn instagram" id="share-instagram">Instagram</button>
+     <button class="share-btn more" id="share-more">More ↗</button>
+    </div>
    </div>
 
    <div class="section-heading"><h3>My Wallet</h3></div>
@@ -337,7 +388,11 @@ button{font:inherit;cursor:pointer}
     <div class="chart-wrap">
      <svg viewBox="0 0 650 300" role="img" aria-label="Weekly earnings graph">
       <defs><linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#80a9ff" stop-opacity=".2"/><stop offset="100%" stop-color="#80a9ff" stop-opacity="0"/></linearGradient></defs>
-      <line class="chart-grid" x1="50" y1="35" x2="625" y2="35"/><line class="chart-grid" x1="50" y1="95" x2="625" y2="95"/><line class="chart-grid" x1="50" y1="155" x2="625" y2="155"/><line class="chart-grid" x1="50" y1="215" x2="625" y2="215"/><line class="chart-grid" x1="50" y1="265" x2="625" y2="265"/>
+      <line class="chart-grid" x1="50" y1="35" x2="625" y2="35"/>
+      <line class="chart-grid" x1="50" y1="95" x2="625" y2="95"/>
+      <line class="chart-grid" x1="50" y1="155" x2="625" y2="155"/>
+      <line class="chart-grid" x1="50" y1="215" x2="625" y2="215"/>
+      <line class="chart-grid" x1="50" y1="265" x2="625" y2="265"/>
       <path class="chart-area" d="M50 245 C95 232 110 215 145 207 S210 190 240 173 S300 115 335 137 S390 175 425 151 S480 95 510 105 S570 63 625 35 L625 265 L50 265 Z"/>
       <path class="chart-line" opacity=".35" stroke-dasharray="7 7" d="M50 245 C95 232 110 215 145 207 S210 190 240 173 S300 115 335 137 S390 175 425 151 S480 95 510 105 S570 63 625 35"/>
       <text class="chart-label" x="50" y="288">Mon</text><text class="chart-label" x="140" y="288">Tue</text><text class="chart-label" x="230" y="288">Wed</text><text class="chart-label" x="320" y="288">Thu</text><text class="chart-label" x="410" y="288">Fri</text><text class="chart-label" x="500" y="288">Sat</text><text class="chart-label" x="585" y="288">Sun</text>
@@ -361,7 +416,7 @@ button{font:inherit;cursor:pointer}
    </div>
   </section>
 
-  <!-- TASK DESTINATIONS -->
+  <!-- TASK PAGES -->
   <section class="view" id="view-chatting"><div class="welcome"><h2><span>Chatting</span></h2><p>Chatting activities and opportunities.</p></div><div class="panel"><h3>Chatting tasks</h3><div class="empty-panel">Your available chatting activities will appear here when the task system is connected.</div></div></section>
   <section class="view" id="view-teaching"><div class="welcome"><h2><span>Teaching</span></h2><p>Language teaching activities.</p></div><div class="panel"><h3>Teaching tasks</h3><div class="empty-panel">Your available teaching activities will appear here when the task system is connected.</div></div></section>
   <section class="view" id="view-surveys"><div class="welcome"><h2><span>Surveys</span></h2><p>Survey opportunities.</p></div><div class="panel"><h3>Available surveys</h3><div class="empty-panel">Your available surveys will appear here when the task system is connected.</div></div></section>
@@ -372,28 +427,44 @@ button{font:inherit;cursor:pointer}
   <section class="view" id="view-writing"><div class="welcome"><h2><span>Writing &amp; Blogging</span></h2><p>Writing opportunities.</p></div><div class="panel"><h3>Writing tasks</h3><div class="empty-panel">Your available writing activities will appear here when the task system is connected.</div></div></section>
   <section class="view" id="view-apps"><div class="welcome"><h2><span>App Reviews</span></h2><p>Smartphone app review activities.</p></div><div class="panel"><h3>App review tasks</h3><div class="empty-panel">Your available app reviews will appear here when the task system is connected.</div></div></section>
   <section class="view" id="view-games"><div class="welcome"><h2><span>Games</span></h2><p>Games and challenges.</p></div><div class="panel"><h3>Game activities</h3><div class="empty-panel">Your available games will appear here when the task system is connected.</div></div></section>
+  <section class="view" id="view-loans"><div class="welcome"><h2><span>Loans</span></h2><p>Loan services and application information.</p></div><div class="panel"><h3>Loan services</h3><div class="empty-panel">Loan eligibility, application requirements and available offers will be displayed here when the loan service is configured.</div></div></section>
+  <section class="view" id="view-spin"><div class="welcome"><h2><span>Spin &amp; Win</span></h2><p>Explore the Spin &amp; Win activity.</p></div><div class="panel"><h3>Spin &amp; Win</h3><div class="empty-panel">The spin game, rules and any available rewards will appear here when this feature is built.</div></div></section>
+  <section class="view" id="view-fixed-odds"><div class="welcome"><h2><span>Fixed Odds</span></h2><p>Fixed odds information and activities.</p></div><div class="panel"><h3>Fixed Odds</h3><div class="empty-panel">Fixed odds content will appear here when this feature is configured.</div></div></section>
+  <section class="view" id="view-dating"><div class="welcome"><h2><span>Dating Site</span></h2><p>Discover the NovaHub dating section.</p></div><div class="panel"><h3>Dating Site</h3><div class="empty-panel">Dating site features will appear here when this section is developed.</div></div></section>
 
-  <!-- ACCOUNT DESTINATIONS -->
+  <!-- ACCOUNT PAGES -->
   <section class="view" id="view-wallet"><div class="welcome"><h2>My <span>Wallet</span></h2><p>Your wallet overview.</p></div><div class="panel"><h3>Wallet activity</h3><div class="empty-panel">Your wallet transactions and balances will be connected here.</div></div></section>
   <section class="view" id="view-deposit"><div class="welcome"><h2><span>Deposit</span></h2><p>Fund your NovaHub account.</p></div><div class="panel"><h3>Deposit funds</h3><div class="empty-panel">Deposit instructions and payment verification will be connected here.</div></div></section>
   <section class="view" id="view-withdraw"><div class="welcome"><h2><span>Withdraw</span></h2><p>Withdraw your available earnings.</p></div><div class="panel"><h3>Withdraw funds</h3><div class="empty-panel">Withdrawal requests and payment processing will be connected here.</div></div></section>
   <section class="view" id="view-transactions"><div class="welcome"><h2><span>Transactions</span></h2><p>Your account transaction history.</p></div><div class="panel"><h3>Recent transactions</h3><div class="empty-panel">Your transaction history will appear here.</div></div></section>
   <section class="view" id="view-bonuses"><div class="welcome"><h2><span>Bonuses</span></h2><p>Your available bonuses.</p></div><div class="panel"><div class="empty-panel">Your eligible bonuses will appear here.</div></div></section>
   <section class="view" id="view-commissions"><div class="welcome"><h2>My <span>Commissions</span></h2><p>Your team commissions.</p></div><div class="panel"><div class="empty-panel">Your commission records will appear here.</div></div></section>
+  <section class="view" id="view-membership"><div class="welcome"><h2>Join <span>Membership Group</span></h2><p>Connect with the NovaHub membership community.</p></div><div class="panel"><h3>Membership Group</h3><div class="empty-panel">The official membership group link will be added here.</div></div></section>
+  <section class="view" id="view-download"><div class="welcome"><h2><span>Download App</span></h2><p>Access NovaHub on your device.</p></div><div class="panel"><h3>NovaHub Download</h3><div class="empty-panel">The official app or installation link will be added here when available.</div></div></section>
+
   <section class="view" id="view-team"><div class="welcome"><h2>My <span>Team</span></h2><p>Your referral network.</p></div><div class="panel"><h3>Your referral link</h3><div class="referral-link"><input id="referral-link" readonly value="Loading referral link"><button class="primary-button" id="copy-link">Copy link</button></div><div class="empty-panel">Your team network details will appear here.</div></div></section>
 
-  <!-- SETTINGS -->
-  <section class="view" id="view-profile"><div class="welcome"><h2>My <span>Profile</span></h2><p>Your registered information.</p></div><div class="panel"><h3>Personal information</h3><div class="profile-list">
-   <div class="profile-item"><span>Username</span><strong id="profile-username">—</strong></div>
-   <div class="profile-item"><span>Email</span><strong id="profile-email">—</strong></div>
-   <div class="profile-item"><span>Phone</span><strong id="profile-phone">—</strong></div>
-   <div class="profile-item"><span>Country</span><strong id="profile-country">—</strong></div>
-   <div class="profile-item"><span>Currency</span><strong id="profile-currency">—</strong></div>
-   <div class="profile-item"><span>Account status</span><strong id="profile-status">—</strong></div>
-   <div class="profile-item"><span>Member since</span><strong id="profile-created">—</strong></div>
-  </div><div style="margin-top:17px"><button class="primary-button" id="change-photo">Choose profile photo</button></div></div></section>
+  <!-- PROFILE AND SETTINGS -->
+  <section class="view" id="view-profile">
+   <div class="welcome"><h2>My <span>Profile</span></h2><p>Your registered information.</p></div>
+   <div class="panel"><h3>Personal information</h3><div class="profile-list">
+    <div class="profile-item"><span>Username</span><strong id="profile-username">—</strong></div>
+    <div class="profile-item"><span>Email</span><strong id="profile-email">—</strong></div>
+    <div class="profile-item"><span>Phone</span><strong id="profile-phone">—</strong></div>
+    <div class="profile-item"><span>Country</span><strong id="profile-country">—</strong></div>
+    <div class="profile-item"><span>Currency</span><strong id="profile-currency">—</strong></div>
+    <div class="profile-item"><span>Account status</span><strong id="profile-status">—</strong></div>
+    <div class="profile-item"><span>Member since</span><strong id="profile-created">—</strong></div>
+   </div><div style="margin-top:17px"><button class="primary-button" id="change-photo">Choose profile photo</button></div></div>
+  </section>
 
-  <section class="view" id="view-settings"><div class="welcome"><h2>Account <span>Settings</span></h2><p>Personalise your NovaHub experience.</p></div><div class="panel"><div class="setting-row"><span>Appearance</span><button class="theme-switch" id="settings-theme">Switch theme</button></div><div class="setting-row"><span>Profile photo</span><button class="theme-switch" id="settings-photo">Choose photo</button></div></div></section>
+  <section class="view" id="view-settings">
+   <div class="welcome"><h2>Account <span>Settings</span></h2><p>Personalise your NovaHub experience.</p></div>
+   <div class="panel">
+    <div class="setting-row"><span>Appearance</span><button class="theme-switch" id="settings-theme">Switch theme</button></div>
+    <div class="setting-row"><span>Profile photo</span><button class="theme-switch" id="settings-photo">Choose photo</button></div>
+   </div>
+  </section>
   <section class="view" id="view-support"><div class="welcome"><h2><span>Support</span></h2><p>Help and assistance.</p></div><div class="panel"><div class="empty-panel">Support options will be added here.</div></div></section>
   <section class="view" id="view-upgrade"><div class="welcome"><h2>NovaHub <span>Upgrade</span></h2><p>Explore membership upgrade options.</p></div><div class="panel"><h3>Upgrade your account</h3><div class="empty-panel">Upgrade plans, prices and payment instructions will be added here.</div></div></section>
  </main>
@@ -406,7 +477,7 @@ import {supabase} from "./supabase.js";
 
 const $=id=>document.getElementById(id);
 const sidebar=$("sidebar"),backdrop=$("backdrop");
-let toastTimer=null,profilePhoto=null;
+let toastTimer=null;
 
 function toast(message){
  $("toast").textContent=message;
@@ -425,10 +496,12 @@ const titles={
  overview:"Dashboard",team:"Team",chatting:"Chatting",teaching:"Teaching",
  surveys:"Surveys",hotel:"Hotel Reviews",youtube:"YouTube Videos",
  tiktok:"TikTok Videos",ai:"AI Training",writing:"Writing & Blogging",
- apps:"App Reviews",games:"Games",wallet:"Wallet",deposit:"Deposit",
- withdraw:"Withdraw",transactions:"Transactions",bonuses:"Bonuses",
- commissions:"My Commissions",profile:"My Profile",settings:"Settings",
- support:"Support",upgrade:"Upgrade"
+ apps:"App Reviews",games:"Games",loans:"Loans",spin:"Spin & Win",
+ "fixed-odds":"Fixed Odds",dating:"Dating Site",
+ wallet:"Wallet",deposit:"Deposit",withdraw:"Withdraw",
+ transactions:"Transactions",bonuses:"Bonuses",commissions:"My Commissions",
+ membership:"Join Membership Group",download:"Download App",
+ profile:"My Profile",settings:"Settings",support:"Support",upgrade:"Upgrade"
 };
 
 function showView(name){
@@ -460,12 +533,14 @@ const countryFlags={
 };
 
 function setProfilePhoto(src){
- profilePhoto=src;
- $("profile-button").innerHTML=src?`<img src="${src}" alt="Profile photo">`:`<span id="top-avatar-letter">${($("side-username").textContent||"N").charAt(0).toUpperCase()}</span>`;
- $("side-avatar").innerHTML=src?`<img src="${src}" alt="Profile photo">`:($("side-username").textContent||"N").charAt(0).toUpperCase();
+ $("profile-button").innerHTML=src
+  ?`<img src="${src}" alt="Profile photo">`
+  :`<span>${($("side-username").textContent||"N").charAt(0).toUpperCase()}</span>`;
+ $("side-avatar").innerHTML=src
+  ?`<img src="${src}" alt="Profile photo">`
+  :($("side-username").textContent||"N").charAt(0).toUpperCase();
 }
-
-function choosePhoto(){ $("photo-input").click() }
+function choosePhoto(){$("photo-input").click()}
 $("profile-button").addEventListener("click",()=>showView("profile"));
 $("change-photo").addEventListener("click",choosePhoto);
 $("settings-photo").addEventListener("click",choosePhoto);
@@ -475,7 +550,7 @@ $("photo-input").addEventListener("change",()=>{
  if(!file.type.startsWith("image/")){toast("Please choose an image.");return}
  if(file.size>4*1024*1024){toast("Please choose an image under 4 MB.");return}
  const reader=new FileReader();
- reader.onload=()=>{setProfilePhoto(reader.result);toast("Photo preview updated. Saving it permanently will require profile storage setup.")};
+ reader.onload=()=>{setProfilePhoto(reader.result);toast("Photo preview updated. Permanent photo storage is not yet connected.")};
  reader.readAsDataURL(file);
 });
 
@@ -497,6 +572,60 @@ async function loadNewMembers(userId){
  }
 }
 
+function getReferralLink(){
+ return $("dashboard-referral-link").value;
+}
+function getShareMessage(){
+ return "Join me on NovaHub! Sign up using my referral link: "+getReferralLink();
+}
+function referralReady(){
+ const link=getReferralLink();
+ if(!link||link.includes("Loading")||link.includes("unavailable")){
+  toast("Your referral link is not ready yet.");
+  return false;
+ }
+ return true;
+}
+async function copyReferralLink(){
+ if(!referralReady())return;
+ try{
+  await navigator.clipboard.writeText(getReferralLink());
+  toast("Referral link copied successfully!");
+ }catch{
+  $("dashboard-referral-link").select();
+  toast("Select and copy your referral link.");
+ }
+}
+$("dashboard-copy-link").addEventListener("click",copyReferralLink);
+
+$("share-whatsapp").addEventListener("click",()=>{
+ if(!referralReady())return;
+ window.open("https://wa.me/?text="+encodeURIComponent(getShareMessage()),"_blank","noopener,noreferrer");
+});
+$("share-facebook").addEventListener("click",()=>{
+ if(!referralReady())return;
+ window.open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(getReferralLink()),"_blank","noopener,noreferrer");
+});
+$("share-telegram").addEventListener("click",()=>{
+ if(!referralReady())return;
+ window.open("https://t.me/share/url?url="+encodeURIComponent(getReferralLink())+"&text="+encodeURIComponent("Join me on NovaHub!"),"_blank","noopener,noreferrer");
+});
+async function shareReferral(){
+ if(!referralReady())return;
+ try{
+  if(navigator.share){
+   await navigator.share({title:"Join NovaHub",text:"Join me on NovaHub!",url:getReferralLink()});
+  }else{
+   await navigator.clipboard.writeText(getReferralLink());
+   toast("Referral link copied. You can now share it.");
+  }
+ }catch(error){
+  if(error.name!=="AbortError")toast("Unable to open sharing options.");
+ }
+}
+$("share-instagram").addEventListener("click",shareReferral);
+$("share-more").addEventListener("click",shareReferral);
+
 async function loadDashboard(){
  try{
   const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
@@ -509,7 +638,6 @@ async function loadDashboard(){
 
   const username=profile.username||"Member";
   const country=profile.country||"";
-  const currency=profile.currency||"KES";
   const status=profile.account_status||"pending";
 
   $("welcome-name").textContent=username;
@@ -528,9 +656,12 @@ async function loadDashboard(){
   $("profile-status").textContent=status;
   $("profile-created").textContent=profile.created_at?new Date(profile.created_at).toLocaleDateString():"—";
 
-  $("referral-link").value=profile.referral_code
+  const referral=profile.referral_code
    ?`${location.origin}/?ref=${encodeURIComponent(profile.referral_code)}`
    :"Referral link unavailable";
+
+  $("referral-link").value=referral;
+  $("dashboard-referral-link").value=referral;
 
   if(status!=="active"){
    $("account-notice").style.display="block";
@@ -556,11 +687,12 @@ $("copy-link").addEventListener("click",async()=>{
  catch{input.select();toast("Select and copy your link.")}
 });
 
-$("logout").addEventListener("click",async()=>{
+async function logout(){
  const {error}=await supabase.auth.signOut();
  if(error){toast("Could not sign out. Try again.");return}
  location.replace("./index.html");
-});
+}
+$("menu-logout").addEventListener("click",logout);
 
 supabase.auth.onAuthStateChange((event,session)=>{
  if(event==="SIGNED_OUT"||!session)location.replace("./index.html");
