@@ -741,7 +741,7 @@ function renderPeople(){
 }
 function personCard(p,i,kind){
  const image="https://randomuser.me/api/portraits/"+p[3+(kind==="teach"?1:0)]+".jpg";
- const name=p[0],place=p[1],bio=p[2],tag=kind==="teach"?"Teach "+p[3]:"Conversation partner";
+ const name=p[0],place=p[1],bio=p[2],tag=kind==="teach"?"Virtual language learner · "+p[3]:"Virtual conversation partner";
  return '<article class="person-card"><img class="person-photo" loading="lazy" src="'+image+'" alt="Portrait of '+taskEscape(name)+'"><div class="person-info"><div class="person-name">'+taskEscape(name)+'</div><div class="person-place">'+taskEscape(place)+'</div><div class="person-bio">'+taskEscape(bio)+'</div><span class="person-tag">'+taskEscape(tag)+'</span><button class="person-action" type="button" data-practice="1" data-kind="'+kind+'" data-index="'+i+'">'+(kind==="teach"?"Teach "+taskEscape(p[3]):"Chat with "+taskEscape(name))+'</button></div></article>';
 }
 function openPractice(kind,index){
