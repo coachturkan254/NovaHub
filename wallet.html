@@ -24,31 +24,35 @@
   <div id="notice" class="notice" role="status"></div>
   <h2 class="section-title">Your balances</h2>
   <section id="walletGrid" class="grid"><div class="loading">Loading your wallets…</div></section>
-  <section class="columns">
-    <div class="panel">
-      <h2 class="section-title" style="margin-top:0">Request a withdrawal</h2>
-      <p class="sub">Withdrawals are sent to the phone number registered on your account.</p>
-      <div class="phone"><span class="muted">Registered phone:</span> <strong id="phoneValue">Loading…</strong></div>
-      <form id="withdrawForm">
-        <div class="field"><label for="walletOption">Wallet</label><select id="walletOption" required>
-          <option value="affiliate">Affiliate / Referral</option>
-          <option value="chatting">Chatting</option>
-          <option value="teaching">Teaching</option>
-          <option value="youtube">YouTube Videos</option>
-          <option value="surveys">Surveys</option>
-          <option value="tiktok">TikTok Videos</option>
-          <option value="other_tasks">Other Tasks (combined)</option>
-        </select></div>
-        <div class="field"><label for="amount">Amount</label><input id="amount" type="number" min="1" step="0.01" placeholder="Enter amount" required></div>
-        <p id="minimumHint" class="hint">Minimum withdrawal depends on the selected wallet and currency. The server will verify your balance and minimum.</p>
-        <button class="wide" id="requestBtn" type="submit">Submit withdrawal request</button>
-      </form>
-      <p class="hint" style="margin-top:12px">Submitting a request deducts the amount from your available wallet balance. If an administrator rejects it, the amount is refunded. Payment is recorded by the NovaHub admin after the M-Pesa transfer.</p>
+  <section class="panel" style="margin-top:20px">
+    <h2 class="section-title" style="margin-top:0">Withdraw</h2>
+    <p class="sub">Choose what you would like to do.</p>
+    <div class="grid" style="margin-top:16px">
+      <button class="wide" id="showWithdraw" type="button">Withdraw</button>
+      <button class="wide" id="showHistory" type="button" style="background:linear-gradient(120deg,#8b7445,#b99c5c)">Withdrawal History</button>
     </div>
-    <div class="panel">
-      <h2 class="section-title" style="margin-top:0">Recent withdrawals</h2>
-      <div id="withdrawalHistory" class="loading">Loading withdrawal history…</div>
-    </div>
+  </section>
+  <section class="panel" id="withdrawPanel" style="margin-top:14px" hidden>
+    <h2 class="section-title" style="margin-top:0">Withdraw</h2>
+    <form id="withdrawForm">
+      <div class="field"><label for="walletOption">Withdraw from</label><select id="walletOption" required>
+        <option value="affiliate">Balance</option>
+        <option value="chatting">Chatting</option>
+        <option value="teaching">Teaching</option>
+        <option value="youtube">YouTube Videos</option>
+        <option value="surveys">Surveys</option>
+        <option value="tiktok">TikTok Videos</option>
+        <option value="other_tasks">Other Tasks</option>
+      </select></div>
+      <div class="field"><label>Registered phone number</label><div class="phone" style="margin:0"><strong id="phoneValue">Loading…</strong></div></div>
+      <div class="field"><label for="amount">Amount</label><input id="amount" type="number" min="1" step="0.01" placeholder="Enter amount" required></div>
+      <p id="minimumHint" class="hint">Minimum withdrawal depends on the selected wallet and currency.</p>
+      <button class="wide" id="requestBtn" type="submit">Withdraw</button>
+    </form>
+  </section>
+  <section class="panel" id="historyPanel" style="margin-top:14px" hidden>
+    <h2 class="section-title" style="margin-top:0">Withdrawal History</h2>
+    <div id="withdrawalHistory" class="loading">Loading withdrawal history…</div>
   </section>
   <section class="panel" style="margin-top:14px">
     <h2 class="section-title" style="margin-top:0">Recent transactions</h2>
@@ -63,7 +67,7 @@ let walletRows = [];
 let rules = [];
 let profile = null;
 const labels = {
-  affiliate:"Affiliate / Referral",chatting:"Chatting",teaching:"Teaching",
+  affiliate:"Balance",chatting:"Chatting",teaching:"Teaching",
   youtube:"YouTube Videos",surveys:"Surveys",tiktok:"TikTok Videos",
   hotel_reviews:"Hotel Reviews",ai_training:"AI Training",
   writing_blogging:"Writing & Blogging",app_reviews:"App Reviews",games:"Games"
@@ -78,7 +82,7 @@ function renderWallets(){
 function statusClass(s){return ["pending","processing","paid","rejected"].includes(String(s).toLowerCase())?String(s).toLowerCase():"";}
 function renderWithdrawals(rows){
   if(!rows.length){$("withdrawalHistory").innerHTML='<div class="empty">You have not made any withdrawal requests yet.</div>';return;}
-  $("withdrawalHistory").innerHTML='<div class="table-wrap"><table><thead><tr><th>Date</th><th>Wallet</th><th>Amount</th><th>Status</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+escapeHtml(new Date(r.created_at).toLocaleString())+'</td><td>'+escapeHtml(r.wallet_option||"—")+'</td><td>'+escapeHtml(money(r.amount,r.currency))+'</td><td><span class="status '+statusClass(r.status)+'">'+escapeHtml(r.status)+'</span></td></tr>').join("")+'</tbody></table></div>';
+  $("withdrawalHistory").innerHTML='<div class="table-wrap"><table><thead><tr><th>Amount</th><th>Requested</th><th>Status</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+escapeHtml(money(r.amount,r.currency))+'</td><td>'+escapeHtml(new Date(r.created_at).toLocaleString())+'</td><td><span class="status '+statusClass(r.status)+'">'+escapeHtml(r.status)+'</span></td></tr>').join("")+'</tbody></table></div>';
 }
 function renderTransactions(rows){
   if(!rows.length){$("transactionHistory").innerHTML='<div class="empty">No transactions yet.</div>';return;}
@@ -120,6 +124,17 @@ async function init(){
   try{await loadAll(session.user);}catch(e){showNotice(e.message);$("walletGrid").innerHTML='<div class="empty">Wallet information could not be loaded.</div>';}
 }
 $("walletOption").addEventListener("change",updateMinimum);
+$("showWithdraw").addEventListener("click",()=>{
+  $("withdrawPanel").hidden=false;
+  $("historyPanel").hidden=true;
+  updateMinimum();
+  $("withdrawPanel").scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("showHistory").addEventListener("click",()=>{
+  $("historyPanel").hidden=false;
+  $("withdrawPanel").hidden=true;
+  $("historyPanel").scrollIntoView({behavior:"smooth",block:"start"});
+});
 $("withdrawForm").addEventListener("submit",async event=>{
   event.preventDefault();
   const amount=Number($("amount").value);
@@ -128,7 +143,7 @@ $("withdrawForm").addEventListener("submit",async event=>{
   const btn=$("requestBtn");btn.disabled=true;btn.textContent="Submitting…";
   const requestKey=crypto.randomUUID();
   const {data,error}=await supabase.rpc("request_wallet_withdrawal",{p_wallet_option:option,p_amount:amount,p_request_key:requestKey});
-  btn.disabled=false;btn.textContent="Submit withdrawal request";
+  btn.disabled=false;btn.textContent="Withdraw";
   if(error){showNotice("Withdrawal request failed: "+error.message);return;}
   $("amount").value="";
   $("notice").className="notice";
