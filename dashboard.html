@@ -1176,7 +1176,7 @@ async function loadHotelReviews(force=false){
    if(!textarea)return;
    const countNode=card.querySelector(".hotel-word-count");
    const claim=card.querySelector(".hotel-claim");
-   const wordCount=()=>textarea.value.trim()?textarea.value.trim().split(/\\s+/).length:0;
+   const wordCount=()=>textarea.value.trim()?textarea.value.trim().split(/\s+/).length:0;
    if(rating)stars.forEach(item=>{const active=Number(item.dataset.rating)<=rating;item.classList.toggle("selected",active);item.setAttribute("aria-pressed",String(Number(item.dataset.rating)===rating));});
    countNode.textContent=wordCount()+" / 50 words";
    if(wordCount()>=50){claim.hidden=false;claim.disabled=false;}
