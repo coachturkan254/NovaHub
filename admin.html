@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1713">
+<title>NovaHub — Admin Withdrawals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1713;--surface:#14271f;--surface2:#1e382c;--text:#f7f3e8;--muted:#b4c1b5;--green:#2d7958;--gold:#d9c28a;--border:rgba(217,194,138,.2);--red:#df7777}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 0%,rgba(45,121,88,.2),transparent 38%),var(--bg);font-family:Inter,sans-serif;color:var(--text)}
+button,input,select{font:inherit}.wrap{width:min(1200px,100%);margin:auto;padding:28px 20px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:28px}.brand{font-weight:900;font-size:23px;letter-spacing:-1px}.brand span{color:var(--gold)}.sub{color:var(--muted);font-size:12px;margin-top:5px}
+.header-actions{display:flex;gap:9px;align-items:center}.btn{border:1px solid var(--border);border-radius:10px;padding:10px 14px;background:var(--surface2);color:var(--text);font-weight:700;font-size:12px;cursor:pointer}.btn.primary{background:linear-gradient(120deg,#2d7958,#1f6245);border:0}.btn.danger{background:#6d3434;border-color:#a95b5b}.btn:disabled{opacity:.5;cursor:not-allowed}
+h1{font-size:clamp(24px,4vw,34px);margin:0 0 8px}.intro{color:var(--muted);font-size:13px;line-height:1.6;margin-bottom:22px}
+.notice{display:none;padding:13px 15px;border:1px solid var(--border);border-radius:12px;background:var(--surface);font-size:12px;margin:15px 0}.notice.error{border-color:#a95b5b;color:#ffc0c0}.notice.success{color:#b9e4c7}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}.stat{background:var(--surface);border:1px solid var(--border);border-radius:15px;padding:17px}.stat small{color:var(--muted);font-size:11px}.stat strong{display:block;font-size:25px;margin-top:8px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:22px 0 14px}.toolbar select,.toolbar input{background:var(--surface);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:11px 12px;font-size:12px}.toolbar input{flex:1;min-width:190px}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:15px;background:rgba(20,39,31,.85)}table{width:100%;border-collapse:collapse;min-width:850px}th,td{text-align:left;padding:14px 13px;border-bottom:1px solid var(--border);font-size:11px;vertical-align:middle}th{color:var(--gold);font-size:10px;letter-spacing:.8px;text-transform:uppercase;background:#ffffff05}td strong{font-size:12px}.muted{color:var(--muted)}.status{display:inline-block;padding:5px 8px;border-radius:20px;background:#d9c28a18;color:var(--gold);font-size:10px;font-weight:800;text-transform:capitalize}.status.paid{background:#2d795833;color:#a8dfb9}.status.rejected{background:#8b3e3e33;color:#ffaaaa}.actions{display:flex;gap:6px;flex-wrap:wrap}.actions .btn{padding:8px 10px;font-size:10px}
+.empty{text-align:center;padding:35px;color:var(--muted);font-size:12px}.phone{white-space:nowrap}.amount{font-weight:800;white-space:nowrap}.footnote{margin-top:15px;color:var(--muted);font-size:10px;line-height:1.6}
+@media(max-width:650px){.wrap{padding:20px 12px 40px}header{align-items:flex-start;flex-direction:column}.stats{grid-template-columns:1fr}.stat{padding:13px}.header-actions{width:100%}.header-actions .btn{flex:1}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header>
+ <div><div class="brand">NOVA<span>HUB</span> <span style="font-size:11px;letter-spacing:1px">ADMIN</span></div><div class="sub">Withdrawal management</div></div>
+ <div class="header-actions"><button class="btn" id="refresh">Refresh</button><button class="btn" id="back">Member dashboard</button><button class="btn" id="logout">Sign out</button></div>
+</header>
+<h1>Withdrawal requests</h1>
+<p class="intro">Review requests, send M-Pesa manually, then record the transaction code. Only authorized NovaHub administrators can access this page.</p>
+<div id="notice" class="notice" role="status"></div>
+<section class="stats">
+ <div class="stat"><small>Pending requests</small><strong id="pending-count">—</strong></div>
+ <div class="stat"><small>Pending value</small><strong id="pending-value">—</strong></div>
+ <div class="stat"><small>Completed payments</small><strong id="paid-count">—</strong></div>
+</section>
+<div class="toolbar">
+ <select id="status-filter" aria-label="Filter by status"><option value="all">All statuses</option><option value="pending">Pending</option><option value="processing">Processing</option><option value="paid">Paid</option><option value="rejected">Rejected</option></select>
+ <input id="search" type="search" placeholder="Search username, phone or request ID">
+</div>
+<div class="table-wrap">
+ <table>
+  <thead><tr><th>Member</th><th>Withdrawal</th><th>Amount</th><th>Pay to</th><th>Requested</th><th>Status</th><th>Payment reference</th><th>Actions</th></tr></thead>
+  <tbody id="requests"><tr><td colspan="8" class="empty">Checking administrator access…</td></tr></tbody>
+ </table>
+</div>
+<p class="footnote">Manual payment safety: send the M-Pesa payment first, verify the recipient and amount, then enter the M-Pesa transaction code and mark the request as paid. Rejection automatically restores the recorded wallet deductions.</p>
+</main>
+<script type="module">
+import { supabase } from "./supabase.js";
+const $=id=>document.getElementById(id);
+let rows=[];
+let profileMap={};
+function show(message,type=""){const el=$("notice");el.textContent=message;el.className="notice "+type;el.style.display="block"}
+function money(amount,currency){return new Intl.NumberFormat(undefined,{style:"currency",currency:currency||"KES",maximumFractionDigits:2}).format(Number(amount||0))}
+function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function label(option){return ({affiliate:"Affiliate Balance",chatting:"Chatting",teaching:"Teaching",youtube:"YouTube",surveys:"Surveys",tiktok:"TikTok","other_tasks":"Other Tasks"})[option]||option}
+async function guard(){
+ const {data:{session},error}=await supabase.auth.getSession();
+ if(error)throw error;
+ if(!session){location.replace("./index.html");return false}
+ const {data:admin,error:adminError}=await supabase.from("admin_users").select("user_id").eq("user_id",session.user.id).maybeSingle();
+ if(adminError)throw adminError;
+ if(!admin){document.body.innerHTML='<main style="font-family:Inter,sans-serif;color:#f7f3e8;background:#0b1713;min-height:100vh;display:grid;place-items:center;text-align:center;padding:25px"><div><h2>Administrator access required</h2><p style="color:#b4c1b5">This account is not listed as a NovaHub administrator.</p><a style="color:#d9c28a" href="./dashboard.html">Return to dashboard</a></div></main>';return false}
+ return true;
+}
+async function load(){
+ $("requests").innerHTML='<tr><td colspan="8" class="empty">Loading withdrawal requests…</td></tr>';
+ const {data,error}=await supabase.from("withdrawal_requests").select("*").order("created_at",{ascending:false}).limit(500);
+ if(error)throw error;
+ rows=data||[];
+ const ids=[...new Set(rows.map(r=>r.user_id))];
+ profileMap={};
+ if(ids.length){
+  const {data:profiles,error:profileError}=await supabase.from("profiles").select("id,username,phone,country,currency").in("id",ids);
+  if(profileError)throw profileError;
+  for(const p of profiles||[])profileMap[p.id]=p;
+ }
+ render();
+}
+function render(){
+ const pending=rows.filter(r=>["pending","processing"].includes(r.status));
+ $("pending-count").textContent=pending.length;
+ $("pending-value").textContent=pending.reduce((sum,r)=>sum+Number(r.amount||0),0).toLocaleString()+" (mixed currencies)";
+ $("paid-count").textContent=rows.filter(r=>r.status==="paid").length;
+ const filter=$("status-filter").value,term=$("search").value.trim().toLowerCase();
+ const filtered=rows.filter(r=>{
+  const p=profileMap[r.user_id]||{};
+  const hay=[p.username,p.phone,r.id,r.payment_reference,r.wallet_option].join(" ").toLowerCase();
+  return (filter==="all"||r.status===filter)&&(!term||hay.includes(term));
+ });
+ if(!filtered.length){$("requests").innerHTML='<tr><td colspan="8" class="empty">No withdrawal requests found.</td></tr>';return}
+ $("requests").innerHTML=filtered.map(r=>{
+  const p=profileMap[r.user_id]||{};
+  const actions=["pending","processing"].includes(r.status)
+   ?'<button class="btn primary" data-action="paid" data-id="'+r.id+'">Record M-Pesa paid</button><button class="btn danger" data-action="reject" data-id="'+r.id+'">Reject & refund</button>'
+   :'<span class="muted">No action</span>';
+  return '<tr><td><strong>'+escapeHtml(p.username||"Member")+'</strong><br><span class="muted">'+escapeHtml(p.country||"")+'</span></td><td>'+escapeHtml(label(r.wallet_option))+'</td><td class="amount">'+escapeHtml(money(r.amount,r.currency))+'</td><td class="phone">'+escapeHtml(r.payment_phone)+'</td><td>'+escapeHtml(new Date(r.created_at).toLocaleString())+'</td><td><span class="status '+escapeHtml(r.status)+'">'+escapeHtml(r.status)+'</span></td><td>'+escapeHtml(r.payment_reference||"—")+'</td><td><div class="actions">'+actions+'</div></td></tr>';
+ }).join("");
+}
+$("requests").addEventListener("click",async event=>{
+ const button=event.target.closest("button[data-action]");
+ if(!button)return;
+ const id=button.dataset.id,action=button.dataset.action;
+ try{
+  button.disabled=true;
+  if(action==="paid"){
+   const code=prompt("Enter the M-Pesa transaction code after you have successfully sent the exact amount to the registered phone number.");
+   if(!code||!code.trim()){button.disabled=false;return}
+   const note=prompt("Optional admin note (leave blank if none):")||null;
+   const {error}=await supabase.rpc("admin_mark_withdrawal_paid",{p_request_id:id,p_payment_reference:code.trim(),p_admin_note:note});
+   if(error)throw error;
+   show("Payment reference saved and withdrawal marked as paid.","success");
+  }else{
+   const reason=prompt("Enter the reason for rejecting this withdrawal. The member's original wallet deductions will be refunded.");
+   if(!reason||!reason.trim()){button.disabled=false;return}
+   if(!confirm("Reject this request and refund "+(rows.find(r=>r.id===id)?.amount||"")+" to the original wallet(s)?")){button.disabled=false;return}
+   const {error}=await supabase.rpc("admin_reject_withdrawal",{p_request_id:id,p_reason:reason.trim()});
+   if(error)throw error;
+   show("Withdrawal rejected and wallet refund completed.","success");
+  }
+  await load();
+ }catch(error){show(error.message||"Unable to process this request.","error");button.disabled=false}
+});
+$("refresh").addEventListener("click",()=>load().catch(e=>show(e.message,"error")));
+$("status-filter").addEventListener("change",render);
+$("search").addEventListener("input",render);
+$("back").addEventListener("click",()=>location.href="./dashboard.html");
+$("logout").addEventListener("click",async()=>{await supabase.auth.signOut();location.replace("./index.html")});
+try{if(await guard())await load()}catch(error){show(error.message||"Unable to load admin withdrawals.","error");$("requests").innerHTML='<tr><td colspan="8" class="empty">Could not load requests. Check administrator access and database policies.</td></tr>'}
+</script>
+</body>
+</html>
