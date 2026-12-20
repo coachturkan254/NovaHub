@@ -694,10 +694,20 @@ teamToggle.addEventListener("click",()=>{
 document.querySelectorAll(".team-level-toggle").forEach(toggle=>{
  toggle.addEventListener("click",()=>{
   const target=$(toggle.getAttribute("aria-controls"));
-  const expanded=toggle.getAttribute("aria-expanded")==="true";
-  toggle.setAttribute("aria-expanded",String(!expanded));
-  target.hidden=expanded;
- });
+  const wasExpanded=toggle.getAttribute("aria-expanded")==="true";
+
+  // Keep only one Team level expanded at a time.
+  document.querySelectorAll(".team-level-toggle").forEach(other=>{
+   const otherTarget=$(other.getAttribute("aria-controls"));
+   other.setAttribute("aria-expanded","false");
+   if(otherTarget)otherTarget.hidden=true;
+  });
+
+  if(!wasExpanded){
+   toggle.setAttribute("aria-expanded","true");
+   target.hidden=false;
+  }
+ }); 
 });
 
 
