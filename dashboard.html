@@ -153,6 +153,8 @@ input{font:inherit}
 .share-heading{margin:19px 0 10px;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:1.3px}
 .share-buttons{display:flex;flex-wrap:wrap;gap:9px}
 .share-btn{padding:10px 13px;border:1px solid var(--border);border-radius:10px;color:white;font-size:10px;font-weight:700;background:#ffffff12}
+.share-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.brand-icon{width:17px;height:17px;flex:none;display:block}
 .share-btn.whatsapp{background:#168b54}
 .share-btn.facebook{background:#2365bd}
 .share-btn.telegram{background:#168dbb}
@@ -553,7 +555,7 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
 
 /* CLARIFY FINAL: NARROW NAV DRAWER, FULL-WIDTH TASK EARNING GRID */
 @media(max-width:700px){
-  .sidebar{width:min(58vw,300px)}
+  .sidebar{width:min(65vw,320px)}
   .task-grid{
     width:100% !important;
     max-width:none !important;
@@ -713,17 +715,15 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
      <div class="wallet-value" id="total-earnings">—</div>
     </article>
     <article class="wallet-card available">
-     <div class="wallet-label"><span class="wallet-icon">▣</span>Available Balance</div>
+     <div class="wallet-label"><span class="wallet-icon">▣</span>Balance</div>
      <div class="wallet-value" id="available-balance">—</div>
-     <div class="wallet-note">Amount available for withdrawal</div>
     </article>
     <article class="wallet-card expenses">
      <div class="wallet-label"><span class="wallet-icon">▤</span>Expense</div>
      <div class="wallet-value" id="activation-expenses">—</div>
-     <div class="wallet-note">Total activation fees recorded as paid on your account. Country fee details will be added when provided.</div>
     </article>
     <article class="wallet-card weekly">
-     <div class="wallet-label"><span class="wallet-icon">▦</span>Weekly Earnings</div>
+     <div class="wallet-label"><span class="wallet-icon">▦</span>This Week's Earnings</div>
      <div class="wallet-value" id="weekly-earnings">—</div>
     </article>
    </div>
@@ -785,11 +785,11 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
     </div>
     <div class="share-heading">SHARE YOUR LINK</div>
     <div class="share-buttons">
-     <button class="share-btn whatsapp" id="share-whatsapp">WhatsApp</button>
-     <button class="share-btn facebook" id="share-facebook">Facebook</button>
-     <button class="share-btn telegram" id="share-telegram">Telegram</button>
-     <button class="share-btn instagram" id="share-instagram">Instagram</button>
-     <button class="share-btn more" id="share-more">More ↗</button>
+     <button class="share-btn whatsapp" id="share-whatsapp"><svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.52 3.48A11.8 11.8 0 0 0 12.12 0C5.58 0 .25 5.33.25 11.87c0 2.09.55 4.13 1.6 5.93L.15 24l6.35-1.67a11.9 11.9 0 0 0 5.62 1.43h.01c6.54 0 11.87-5.33 11.87-11.87 0-3.17-1.23-6.15-3.48-8.41ZM12.13 21.75a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.77.99 1.01-3.67-.24-.38a9.83 9.83 0 0 1-1.51-5.23c0-5.46 4.45-9.91 9.92-9.91a9.84 9.84 0 0 1 7.01 2.91 9.84 9.84 0 0 1 2.9 7.01c0 5.47-4.45 9.92-9.92 9.92Zm5.44-7.43c-.3-.15-1.77-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.47-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.79.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.5 1.7.64.71.23 1.36.2 1.87.12.57-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.08-.12-.27-.2-.57-.35Z"/></svg>WhatsApp</button>
+     <button class="share-btn facebook" id="share-facebook"><svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.4c0-3.03 1.79-4.72 4.55-4.72 1.32 0 2.7.24 2.7.24v2.98h-1.52c-1.5 0-1.97.94-1.97 1.9v2.27h3.35l-.54 3.49h-2.81V24C19.61 23.1 24 18.1 24 12.07Z"/></svg>Facebook</button>
+     <button class="share-btn telegram" id="share-telegram"><svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.94 4.66 18.8 19.47c-.24 1.05-.86 1.31-1.74.82l-4.8-3.54-2.32 2.23c-.26.26-.48.48-.98.48l.35-4.9 8.92-8.06c.39-.35-.09-.55-.6-.2L6.6 13.3l-4.7-1.47c-1.02-.32-1.04-1.02.21-1.51L20.5 3.17c.85-.31 1.6.2 1.44 1.49Z"/></svg>Telegram</button>
+     <button class="share-btn instagram" id="share-instagram"><svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="18" cy="6" r="1.3" fill="currentColor"/></svg>Instagram</button>
+     <button class="share-btn more" id="share-more"><svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>More</button>
     </div>
    </div>
  </section>
