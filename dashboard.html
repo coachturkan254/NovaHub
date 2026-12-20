@@ -489,14 +489,14 @@ button:focus-visible{outline:2px solid #d9c28a;outline-offset:3px}
 
    <div class="section-heading"><h3>Task Earnings</h3></div>
    <div class="task-grid">
-    <article class="task-card"><div class="task-name"><span class="task-icon">♧</span>Chatting</div><div class="task-reward">KES —</div></article>
-    <article class="task-card"><div class="task-name"><span class="task-icon">▣</span>Teaching</div><div class="task-reward">KES —</div></article>
-    <article class="task-card"><div class="task-name"><span class="task-icon">▶</span>YouTube Videos</div><div class="task-reward">KES —</div></article>
-    <article class="task-card"><div class="task-name"><span class="task-icon">♪</span>TikTok Videos</div><div class="task-reward">KES —</div></article>
-    <article class="task-card"><div class="task-name"><span class="task-icon">✧</span>AI Training</div><div class="task-reward">KES —</div></article>
-    <article class="task-card"><div class="task-name"><span class="task-icon">▯</span>App Reviews</div><div class="task-reward">KES —</div></article>
-    <article class="task-card"><div class="task-name"><span class="task-icon">✎</span>Writing &amp; Blogging</div><div class="task-reward">KES —</div></article>
-    <article class="task-card"><div class="task-name"><span class="task-icon">▤</span>Surveys</div><div class="task-reward">KES —</div></article>
+    <article class="task-card"><div class="task-name"><span class="task-icon">♧</span>Chatting</div><div class="task-reward" id="task-balance-chatting">KES 0.00</div></article>
+    <article class="task-card"><div class="task-name"><span class="task-icon">▣</span>Teaching</div><div class="task-reward" id="task-balance-teaching">KES 0.00</div></article>
+    <article class="task-card"><div class="task-name"><span class="task-icon">▶</span>YouTube Videos</div><div class="task-reward" id="task-balance-youtube">KES 0.00</div></article>
+    <article class="task-card"><div class="task-name"><span class="task-icon">♪</span>TikTok Videos</div><div class="task-reward" id="task-balance-tiktok">KES 0.00</div></article>
+    <article class="task-card"><div class="task-name"><span class="task-icon">✧</span>AI Training</div><div class="task-reward" id="task-balance-ai_training">KES 0.00</div></article>
+    <article class="task-card"><div class="task-name"><span class="task-icon">▯</span>App Reviews</div><div class="task-reward" id="task-balance-app_reviews">KES 0.00</div></article>
+    <article class="task-card"><div class="task-name"><span class="task-icon">✎</span>Writing &amp; Blogging</div><div class="task-reward" id="task-balance-writing_blogging">KES 0.00</div></article>
+    <article class="task-card"><div class="task-name"><span class="task-icon">▤</span>Surveys</div><div class="task-reward" id="task-balance-surveys">KES 0.00</div></article>
    </div>
 
    <div class="section-heading"><h3>Earnings Graph</h3></div>
@@ -1111,6 +1111,36 @@ async function shareReferral(){
 $("share-instagram").addEventListener("click",shareReferral);
 $("share-more").addEventListener("click",shareReferral);
 
+function formatDashboardMoney(amount,currency){
+ return (currency||"KES")+" "+Number(amount||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+async function loadDashboardBalances(userId,currency){
+ const [{data:wallets,error:walletError},{data:transactions,error:transactionError}]=await Promise.all([
+  supabase.from("wallet_accounts").select("wallet_type,balance,currency").eq("user_id",userId),
+  supabase.from("wallet_transactions").select("amount,currency,transaction_type,created_at,description").eq("user_id",userId).order("created_at",{ascending:false})
+ ]);
+ if(walletError)throw walletError;
+ if(transactionError)throw transactionError;
+ const currencyCode=String(currency||wallets?.[0]?.currency||"KES").toUpperCase();
+ const matchingWallets=(wallets||[]).filter(w=>String(w.currency||currencyCode).toUpperCase()===currencyCode);
+ const balanceByType={};
+ matchingWallets.forEach(w=>{balanceByType[w.wallet_type]=(balanceByType[w.wallet_type]||0)+Number(w.balance||0);});
+ const available=matchingWallets.reduce((sum,w)=>sum+Number(w.balance||0),0);
+ const earnedTypes=new Set(["practice_reward","task_reward","referral_reward"]);
+ const earned=(transactions||[]).filter(t=>earnedTypes.has(t.transaction_type)&&String(t.currency||currencyCode).toUpperCase()===currencyCode);
+ const total=earned.reduce((sum,t)=>sum+Number(t.amount||0),0);
+ const weekStart=Date.now()-7*24*60*60*1000;
+ const weekly=earned.filter(t=>new Date(t.created_at).getTime()>=weekStart).reduce((sum,t)=>sum+Number(t.amount||0),0);
+ const expenses=(transactions||[]).filter(t=>t.transaction_type==="debit"&&/activation/i.test(t.description||"")&&String(t.currency||currencyCode).toUpperCase()===currencyCode).reduce((sum,t)=>sum+Number(t.amount||0),0);
+ $("available-balance").textContent=formatDashboardMoney(available,currencyCode);
+ $("total-earnings").textContent=formatDashboardMoney(total,currencyCode);
+ $("weekly-earnings").textContent=formatDashboardMoney(weekly,currencyCode);
+ $("activation-expenses").textContent=formatDashboardMoney(expenses,currencyCode);
+ ["chatting","teaching","youtube","tiktok","ai_training","app_reviews","writing_blogging","surveys"].forEach(type=>{
+  const node=$("task-balance-"+type);
+  if(node)node.textContent=formatDashboardMoney(balanceByType[type]||0,currencyCode);
+ });
+}
 async function loadDashboard(){
  try{
   const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
@@ -1156,7 +1186,7 @@ async function loadDashboard(){
     :`Your account is currently ${status}. Please contact support for assistance.`;
   }
 
-  await loadNewMembers(user.id);
+  await Promise.all([loadNewMembers(user.id),loadDashboardBalances(user.id,profile.currency)]);
   $("loading").hidden=true;
   $("app").hidden=false;
  }catch(error){
