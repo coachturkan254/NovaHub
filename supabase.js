@@ -2,15 +2,11 @@
 import { createClient } from
   "https://esm.sh/@supabase/supabase-js@2";
 
-const SUPABASE_URL = "PASTE_YOUR_NOVAHUB_PROJECT_URL_HERE";
-const SUPABASE_PUBLISHABLE_KEY = "PASTE_YOUR_NOVAHUB_PUBLISHABLE_KEY_HERE";
+// NovaHub Supabase connection
+const SUPABASE_URL = "https://igdqufawrkgipyhyecyf.supabase.co";
 
-if (
-  SUPABASE_URL.includes("PASTE_") ||
-  SUPABASE_PUBLISHABLE_KEY.includes("PASTE_")
-) {
-  throw new Error("Add your NovaHub Supabase connection details.");
-}
+const SUPABASE_PUBLISHABLE_KEY =
+  "sb_publishable_x2FSf0hqWbYuffBJ_cGXog_dKePhYd4";
 
 export const supabase = createClient(
   SUPABASE_URL,
