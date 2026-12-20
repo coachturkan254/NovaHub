@@ -20,7 +20,7 @@
  <div class="top-actions"><button class="btn" id="dashboardBtn">Dashboard</button><button class="btn" id="refreshBtn">Refresh</button><button class="btn" id="logoutBtn">Log out</button></div>
 </header>
 <main id="adminApp" class="hidden">
- <section class="heading"><div class="eyebrow">MEMBER MANAGEMENT</div><h1>Accounts Centre</h1><p>Search member accounts, review their details and activate verified pending accounts.</p></section>
+ <section class="heading"><div class="eyebrow">MEMBER MANAGEMENT</div><h1>Accounts Centre</h1><p>Search member accounts, view their sponsors, activate verified accounts and remove inactive accounts.</p></section>
  <div id="notice" class="notice" role="status" aria-live="polite"></div>
  <section class="stats">
   <div class="stat"><small>Accounts loaded</small><strong id="totalCount">—</strong></div>
@@ -31,7 +31,7 @@
   <div class="search"><input id="searchInput" type="search" placeholder="Search username or phone number"><select id="statusSelect" aria-label="Filter by status"><option value="all">All statuses</option><option value="pending">Pending</option><option value="active">Active</option><option value="suspended">Suspended</option><option value="deleted">Deleted</option></select></div>
   <div class="tabs"><button class="tab active" data-filter="all">All accounts</button><button class="tab" data-filter="pending">Pending</button><button class="tab" data-filter="active">Active</button></div>
  </div>
- <div class="table-wrap"><table><thead><tr><th>No.</th><th>Username</th><th>Phone number</th><th>Country</th><th>Date joined</th><th>Status</th><th>Action</th></tr></thead><tbody id="accountRows"><tr><td colspan="7" class="loading">Loading accounts…</td></tr></tbody></table></div>
+ <div class="table-wrap"><table><thead><tr><th>No.</th><th>Username</th><th>Phone number</th><th>Country</th><th>Upline / Sponsor</th><th>Date joined</th><th>Status</th><th>Action</th></tr></thead><tbody id="accountRows"><tr><td colspan="8" class="loading">Loading accounts…</td></tr></tbody></table></div>
  <p class="small-note">Only activate an account after confirming payment. Activation may issue the sponsor's configured referral reward once.</p>
 </main>
 <section id="locked" class="locked hidden"><h2 id="lockedTitle">Checking administrator access…</h2><p id="lockedText" style="color:var(--muted);font-size:13px;line-height:1.7">Please wait.</p><button class="btn primary" id="signInBtn">Return to sign in</button></section>
@@ -50,15 +50,16 @@ function render(){
  $("activeCount").textContent=accounts.filter(a=>a.account_status==="active").length;
  const rows=filtered();
  if(!rows.length){$("accountRows").innerHTML='<tr><td colspan="7" class="empty">No matching accounts found.</td></tr>';return;}
- $("accountRows").innerHTML=rows.map((a,i)=>'<tr><td>'+ (i+1) +'</td><td><strong>'+esc(a.username||"—")+'</strong></td><td>'+esc(a.phone||"—")+'</td><td>'+esc(a.country||"—")+'</td><td>'+esc(joined(a.created_at))+'</td><td><span class="status '+esc(a.account_status)+'">'+esc(a.account_status)+'</span></td><td>'+(a.account_status==="pending"?'<button class="btn primary activate-btn" data-id="'+esc(a.id)+'" data-username="'+esc(a.username)+'">Activate</button>':'<span class="muted">—</span>')+'</td></tr>').join("");
+ $("accountRows").innerHTML=rows.map((a,i)=>'<tr><td>'+ (i+1) +'</td><td><strong>'+esc(a.username||"—")+'</strong></td><td>'+esc(a.phone||"—")+'</td><td>'+esc(a.country||"—")+'</td><td>'+esc(a.sponsor_username||"—")+'</td><td>'+esc(joined(a.created_at))+'</td><td><span class="status '+esc(a.account_status)+'">'+esc(a.account_status)+'</span></td><td><div class="row-actions">'+(a.account_status==="pending"?'<button class="btn primary activate-btn" data-id="'+esc(a.id)+'" data-username="'+esc(a.username)+'">Activate</button>':'')+(['pending','suspended'].includes(a.account_status)?'<button class="btn delete-btn" data-id="'+esc(a.id)+'" data-username="'+esc(a.username)+'" style="border-color:#e58b8277;color:#ffb9b1">Delete</button>':'<span class="muted">—</span>')+'</div></td></tr>').join("");
  document.querySelectorAll(".activate-btn").forEach(b=>b.addEventListener("click",()=>activate(b.dataset.id,b.dataset.username,b)));
+ document.querySelectorAll(".delete-btn").forEach(b=>b.addEventListener("click",()=>deleteInactive(b.dataset.id,b.dataset.username,b)));
 }
 async function loadAccounts(){
  $("refreshBtn").disabled=true;$("accountRows").innerHTML='<tr><td colspan="7" class="loading">Refreshing accounts…</td></tr>';
- const {data,error}=await supabase.from("profiles").select("id,username,phone,country,created_at,account_status").order("created_at",{ascending:false}).limit(1000);
+ const {data,error}=await supabase.from("profiles").select("id,username,phone,country,created_at,account_status,referred_by").order("created_at",{ascending:false}).limit(1000);
  $("refreshBtn").disabled=false;
  if(error){$("accountRows").innerHTML='<tr><td colspan="7" class="empty">Unable to load accounts. '+esc(error.message)+'</td></tr>';showNotice("Account loading failed: "+error.message,"error");return;}
- accounts=data||[];render();
+ accounts=data||[];const sponsorIds=[...new Set(accounts.map(a=>a.referred_by).filter(Boolean))];if(sponsorIds.length){const {data:sponsors,error:sponsorError}=await supabase.from("profiles").select("id,username").in("id",sponsorIds);if(sponsorError){showNotice("Sponsor names could not be loaded: "+sponsorError.message,"error");}const sponsorMap=new Map((sponsors||[]).map(s=>[s.id,s.username]));accounts=accounts.map(a=>({...a,sponsor_username:sponsorMap.get(a.referred_by)||"—"}));}else{accounts=accounts.map(a=>({...a,sponsor_username:"—"}));}render();
 }
 async function activate(id,username,button){
  if(!confirm("Activate "+username+"? Confirm that the member's payment has been verified. Any eligible referral reward will be credited by the database."))return;
@@ -67,6 +68,15 @@ async function activate(id,username,button){
  button.disabled=false;
  if(error){showNotice("Activation failed: "+error.message,"error");return;}
  showNotice("Activation completed for "+username+". Refreshing the account list…","success");
+ await loadAccounts();
+}
+async function deleteInactive(id,username,button){
+ if(!confirm("Delete "+username+"? Only pending or suspended accounts can be deleted. The account will be marked deleted and retained in records."))return;
+ button.disabled=true;
+ const {data,error}=await supabase.rpc("admin_delete_inactive_account",{p_user_id:id});
+ button.disabled=false;
+ if(error){showNotice("Delete failed: "+error.message,"error");return;}
+ showNotice("Account marked deleted: "+username+".","success");
  await loadAccounts();
 }
 async function init(){
