@@ -574,6 +574,28 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
   .task-note{font-size:8px}
 }
 
+
+/* HOTEL REVIEWS */
+.hotel-review-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.hotel-review-card{overflow:hidden;border:1px solid var(--border);border-radius:22px;background:var(--panel);box-shadow:0 12px 28px #00000016}
+.hotel-review-photo{width:100%;height:190px;object-fit:cover;display:block;background:var(--surface2)}
+.hotel-review-body{padding:16px}
+.hotel-review-body h3{font-size:17px;font-weight:800;margin-bottom:5px}
+.hotel-review-location{font-size:12px;color:var(--cyan);margin-bottom:10px}
+.hotel-review-description{font-size:13px;line-height:1.65;color:var(--muted);margin-bottom:14px}
+.hotel-stars{display:flex;gap:7px;margin:7px 0 13px}
+.hotel-star{border:0;background:transparent;color:#66738b;font-size:28px;line-height:1;padding:2px}
+.hotel-star.selected{color:#f5bd45}
+.hotel-review-label{font-size:12px;font-weight:700;margin:10px 0 7px;display:block}
+.hotel-review-text{width:100%;min-height:130px;resize:vertical;border:1px solid var(--border);border-radius:15px;background:var(--surface);color:var(--text);padding:12px;font:inherit;font-size:13px;line-height:1.55;outline:none}
+.hotel-review-text:focus{border-color:var(--cyan)}
+.hotel-review-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;color:var(--muted);font-size:11px}
+.hotel-claim{width:100%;border:0;border-radius:14px;padding:13px 16px;margin-top:13px;background:linear-gradient(135deg,#19b987,#0b9c75);color:white;font-weight:800;font-size:13px}
+.hotel-claim:disabled{opacity:.55;cursor:not-allowed}
+.hotel-claimed{margin-top:12px;padding:11px;border-radius:13px;background:#19b98718;color:#39d7a4;font-size:12px;font-weight:700;text-align:center}
+.hotel-review-empty{padding:22px;text-align:center;color:var(--muted);font-size:13px}
+@media(max-width:700px){.hotel-review-list{grid-template-columns:1fr;gap:13px}.hotel-review-photo{height:185px}.hotel-review-body{padding:14px}}
+
 </style>
 </head>
 
@@ -805,7 +827,15 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
    <div class="panel"><h3>Language teaching partners</h3><p class="panel-subtitle">Choose a learner and the language lesson you'd like to teach.</p><div id="teaching-profiles" class="people-grid"></div></div>
   </section>
   <section class="view" id="view-surveys"><div class="welcome"><h2><span>Surveys</span></h2><p>Survey opportunities.</p></div><div class="panel"><h3>Available surveys</h3><div class="empty-panel">Your available surveys will appear here when the task system is connected.</div></div></section>
-  <section class="view" id="view-hotel"><div class="welcome"><h2><span>Hotel Reviews</span></h2><p>Hotel and travel review activities.</p></div><div class="panel"><h3>Hotel review tasks</h3><div class="empty-panel">Your available hotel reviews will appear here when the task system is connected.</div></div></section>
+  <section class="view" id="view-hotel">
+   <div class="welcome"><h2><span>Hotel Reviews</span></h2><p>Explore hotel listings, share your impressions and earn rewards.</p></div>
+   <div class="panel">
+    <h3>How to earn</h3>
+    <p class="panel-subtitle">Choose a star rating if you wish, then write at least 50 words about the hotel. Your Claim Reward button appears automatically when your review reaches 50 words.</p>
+    <p class="panel-subtitle">These are paid listing impressions based on the information shown, not verified guest-stay testimonials.</p>
+   </div>
+   <div id="hotel-review-list" class="hotel-review-list"><div class="hotel-review-empty">Loading hotel listings…</div></div>
+  </section>
   <section class="view" id="view-youtube"><div class="welcome"><h2><span>YouTube Videos</span></h2><p>YouTube video activities.</p></div><div class="panel"><h3>YouTube tasks</h3><div class="empty-panel">Your available YouTube activities will appear here when the task system is connected.</div></div></section>
   <section class="view" id="view-tiktok"><div class="welcome"><h2><span>TikTok Videos</span></h2><p>TikTok video activities.</p></div><div class="panel"><h3>TikTok tasks</h3><div class="empty-panel">Your available TikTok activities will appear here when the task system is connected.</div></div></section>
   <section class="view" id="view-ai"><div class="welcome"><h2><span>AI Training</span></h2><p>AI training activities.</p></div><div class="panel"><h3>AI tasks</h3><div class="empty-panel">Your available AI training activities will appear here when the task system is connected.</div></div></section>
@@ -1087,11 +1117,100 @@ function showView(name){
  closeMenu();
  window.scrollTo({top:0,behavior:"smooth"});
  if(name==="chatting"||name==="teaching")renderPeople();
+ if(name==="hotel")loadHotelReviews();
 }
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
 
 function taskEscape(value){
  return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+let hotelReviewsLoaded=false;
+async function loadHotelReviews(force=false){
+ const list=$("hotel-review-list");
+ if(!list||(!force&&hotelReviewsLoaded))return;
+ list.innerHTML='<div class="hotel-review-empty">Loading hotel listings…</div>';
+ try{
+  const {data:{session},error:sessionError}=await supabase.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!session)throw new Error("Please sign in again.");
+  if(!currentMemberProfile){
+   const {data:profile,error:profileError}=await supabase.from("profiles").select("country,account_status").eq("id",session.user.id).single();
+   if(profileError)throw profileError;
+   currentMemberProfile=profile;
+  }
+  if(currentMemberProfile.account_status!=="active"){
+   list.innerHTML='<div class="hotel-review-empty">Your account must be active before you can earn from Hotel Reviews.</div>';
+   return;
+  }
+  const [{data:hotels,error:hotelError},{data:submissions,error:submissionError}]=await Promise.all([
+   supabase.from("hotel_review_hotels").select("id,hotel_name,location,description,image_url").eq("is_active",true).order("display_order").order("hotel_name"),
+   supabase.from("hotel_review_submissions").select("hotel_id,claimed_at").eq("user_id",session.user.id)
+  ]);
+  if(hotelError)throw hotelError;
+  if(submissionError)throw submissionError;
+  const completed=new Map((submissions||[]).map(row=>[row.hotel_id,row]));
+  if(!hotels?.length){
+   list.innerHTML='<div class="hotel-review-empty">Hotel listings are being prepared. Please check again soon.</div>';
+   hotelReviewsLoaded=true;return;
+  }
+  list.innerHTML=hotels.map(hotel=>{
+   const done=completed.get(hotel.id);
+   const image=hotel.image_url?'<img class="hotel-review-photo" src="'+taskEscape(hotel.image_url)+'" alt="'+taskEscape(hotel.hotel_name)+'" loading="lazy">':'<div class="hotel-review-photo"></div>';
+   return '<article class="hotel-review-card" data-hotel-card="'+taskEscape(hotel.id)+'">'+image+
+    '<div class="hotel-review-body"><h3>'+taskEscape(hotel.hotel_name)+'</h3><div class="hotel-review-location">⌖ '+taskEscape(hotel.location)+'</div><p class="hotel-review-description">'+taskEscape(hotel.description)+'</p>'+
+    (done?'<div class="hotel-claimed">✓ Review reward already claimed</div>':
+    '<label class="hotel-review-label">Your star rating</label><div class="hotel-stars" role="group" aria-label="Choose a star rating">'+[1,2,3,4,5].map(n=>'<button class="hotel-star" type="button" data-rating="'+n+'" aria-label="'+n+' star'+(n===1?'':'s')+'" aria-pressed="false">★</button>').join('')+'</div>'+
+    '<label class="hotel-review-label" for="hotel-text-'+taskEscape(hotel.id)+'">Write your review or impression</label><textarea class="hotel-review-text" id="hotel-text-'+taskEscape(hotel.id)+'" placeholder="Write your thoughts about this hotel…"></textarea>'+
+    '<div class="hotel-review-meta"><span class="hotel-word-count">0 / 50 words</span><span>Minimum 50 words</span></div><button class="hotel-claim" type="button" hidden disabled>Claim Reward</button>')+
+    '</div></article>';
+  }).join("");
+  list.querySelectorAll(".hotel-review-card").forEach(card=>{
+   let rating=0;
+   const stars=card.querySelectorAll(".hotel-star");
+   stars.forEach(star=>star.addEventListener("click",()=>{
+    rating=Number(star.dataset.rating);
+    stars.forEach(item=>{const active=Number(item.dataset.rating)<=rating;item.classList.toggle("selected",active);item.setAttribute("aria-pressed",String(Number(item.dataset.rating)===rating));});
+   }));
+   const textarea=card.querySelector(".hotel-review-text");
+   if(!textarea)return;
+   const countNode=card.querySelector(".hotel-word-count");
+   const claim=card.querySelector(".hotel-claim");
+   const wordCount=()=>textarea.value.trim()?textarea.value.trim().split(/\\s+/).length:0;
+   textarea.addEventListener("input",()=>{
+    const count=wordCount();
+    countNode.textContent=count+" / 50 words";
+    claim.hidden=count<50;
+    claim.disabled=count<50;
+   });
+   claim.addEventListener("click",async()=>{
+    const count=wordCount();
+    if(count<50)return;
+    claim.disabled=true;claim.textContent="Claiming…";
+    try{
+     const {data:{session:activeSession},error:activeSessionError}=await supabase.auth.getSession();
+     if(activeSessionError)throw activeSessionError;
+     if(!activeSession)throw new Error("Please sign in again.");
+     const {data:submission,error:insertError}=await supabase.from("hotel_review_submissions").insert({
+      user_id:activeSession.user.id,hotel_id:card.dataset.hotelCard,rating:rating||null,review_text:textarea.value.trim()
+     }).select("id").single();
+     if(insertError)throw insertError;
+     const {data:reward,error:rewardError}=await supabase.rpc("claim_hotel_review_reward",{p_submission_id:submission.id});
+     if(rewardError)throw rewardError;
+     const result=Array.isArray(reward)?reward[0]:reward;
+     card.querySelector(".hotel-review-body").innerHTML='<h3>'+taskEscape(card.querySelector("h3").textContent)+'</h3><div class="hotel-claimed">✓ Reward claimed: '+taskEscape(result.currency)+' '+Number(result.reward_amount).toFixed(2)+' added to your Hotel Reviews balance and Total Earnings.</div>';
+     toast("Hotel Reviews reward credited: "+result.currency+" "+Number(result.reward_amount).toFixed(2));
+     await loadDashboard();
+     await loadHotelReviews(true);
+    }catch(error){
+     claim.disabled=false;claim.textContent="Claim Reward";
+     toast(error.message||"Could not claim your Hotel Reviews reward.");
+    }
+   });
+  });
+  hotelReviewsLoaded=true;
+ }catch(error){
+  list.innerHTML='<div class="hotel-review-empty">'+taskEscape(error.message||"Could not load hotel listings.")+'</div>';
+ }
 }
 async function loadChattingTasks(){
  const list=$("chatting-task-list");
