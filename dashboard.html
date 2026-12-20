@@ -1154,7 +1154,8 @@ async function loadHotelReviews(force=false){
    hotelReviewsLoaded=true;return;
   }
   list.innerHTML=hotels.map(hotel=>{
-   const previous=completed.get(hotel.id);\n   const done=previous?.claimed_at;
+   const previous=completed.get(hotel.id);
+   const done=previous?.claimed_at;
    const image=hotel.image_url?'<img class="hotel-review-photo" src="'+taskEscape(hotel.image_url)+'" alt="'+taskEscape(hotel.hotel_name)+'" loading="lazy">':'<div class="hotel-review-photo"></div>';
    return '<article class="hotel-review-card" data-hotel-card="'+taskEscape(hotel.id)+'">'+image+
     '<div class="hotel-review-body"><h3>'+taskEscape(hotel.hotel_name)+'</h3><div class="hotel-review-location">⌖ '+taskEscape(hotel.location)+'</div><p class="hotel-review-description">'+taskEscape(hotel.description)+'</p>'+
@@ -1165,7 +1166,7 @@ async function loadHotelReviews(force=false){
     '</div></article>';
   }).join("");
   list.querySelectorAll(".hotel-review-card").forEach(card=>{
-   let rating=0;
+   let rating=Number(completed.get(card.dataset.hotelCard)?.rating||0);
    const stars=card.querySelectorAll(".hotel-star");
    stars.forEach(star=>star.addEventListener("click",()=>{
     rating=Number(star.dataset.rating);
@@ -1176,6 +1177,9 @@ async function loadHotelReviews(force=false){
    const countNode=card.querySelector(".hotel-word-count");
    const claim=card.querySelector(".hotel-claim");
    const wordCount=()=>textarea.value.trim()?textarea.value.trim().split(/\\s+/).length:0;
+   if(rating)stars.forEach(item=>{const active=Number(item.dataset.rating)<=rating;item.classList.toggle("selected",active);item.setAttribute("aria-pressed",String(Number(item.dataset.rating)===rating));});
+   countNode.textContent=wordCount()+" / 50 words";
+   if(wordCount()>=50){claim.hidden=false;claim.disabled=false;}
    textarea.addEventListener("input",()=>{
     const count=wordCount();
     countNode.textContent=count+" / 50 words";
