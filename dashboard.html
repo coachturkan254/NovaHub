@@ -73,6 +73,13 @@ input{font:inherit}
 .nav-item.active{box-shadow:inset 3px 0 var(--cyan)}
 .nav-ico{width:21px;text-align:center;font-size:17px}
 .nav-item.logout-item{color:#ff9baa}
+.nav-submenu{display:grid;gap:4px;padding:4px 0 8px 42px}
+.nav-submenu[hidden]{display:none}
+.nav-subitem{display:block;padding:9px 11px;border-radius:8px;color:var(--muted);font-size:12px;font-weight:600;text-decoration:none;transition:background .2s,color .2s}
+.nav-subitem:hover{background:rgba(45,121,88,.20);color:var(--text)}
+.menu-chevron{margin-left:auto;font-size:15px;transition:transform .2s}
+.withdraw-menu-toggle[aria-expanded="true"] .menu-chevron{transform:rotate(180deg)}
+
 .upgrade-card{
  display:flex;align-items:center;gap:12px;margin:10px 3px 16px;padding:14px;
  border:1px solid rgba(244,198,106,.25);border-radius:14px;
@@ -306,7 +313,11 @@ button:focus-visible{outline:2px solid #d9c28a;outline-offset:3px}
    <nav class="nav-list">
     <a class="nav-item" href="./wallet.html" style="text-decoration:none"><span class="nav-ico">▣</span>Wallet</a>
     <button class="nav-item" data-view="deposit"><span class="nav-ico">＋</span>Deposit</button>
-    <a class="nav-item" href="./withdraw.html" style="text-decoration:none"><span class="nav-ico">↗</span>Withdraw</a>
+    <button class="nav-item withdraw-menu-toggle" id="withdraw-menu-toggle" type="button" aria-expanded="false" aria-controls="withdraw-submenu"><span class="nav-ico">↗</span>Withdraw <span class="menu-chevron" aria-hidden="true">⌄</span></button>
+     <div class="nav-submenu" id="withdraw-submenu" hidden>
+      <a class="nav-subitem" href="./withdraw-request.html">Withdraw</a>
+      <a class="nav-subitem" href="./withdrawal-history.html">Withdrawal History</a>
+     </div>
     <button class="nav-item" data-view="transactions"><span class="nav-ico">↔</span>Transactions</button>
    </nav>
   </div>
@@ -580,6 +591,14 @@ function showView(name){
  window.scrollTo({top:0,behavior:"smooth"});
 }
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
+const withdrawToggle=$("withdraw-menu-toggle");
+const withdrawSubmenu=$("withdraw-submenu");
+withdrawToggle.addEventListener("click",()=>{
+ const expanded=withdrawToggle.getAttribute("aria-expanded")==="true";
+ withdrawToggle.setAttribute("aria-expanded",String(!expanded));
+ withdrawSubmenu.hidden=expanded;
+});
+
 
 function applyTheme(theme){
  document.body.classList.toggle("light",theme==="light");
