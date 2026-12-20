@@ -321,6 +321,16 @@ button:focus-visible{outline:2px solid #d9c28a;outline-offset:3px}
 .practice-head{display:flex;align-items:center;gap:12px}.practice-head img{width:54px;height:54px;border-radius:50%;object-fit:cover}.practice-head h3{font-size:16px}.practice-head p{margin-top:4px;color:var(--muted);font-size:11px}.practice-close{margin-left:auto;border:0;background:transparent;color:var(--text);font-size:24px}
 .practice-clock{margin:20px 0;padding:13px;border-radius:12px;background:var(--surface2);text-align:center;font-size:25px;font-weight:900;color:var(--cyan)}
 .practice-note{padding:12px;border:1px solid var(--border);border-radius:10px;color:var(--muted);font-size:12px;line-height:1.6}
+ .practice-messages{height:220px;overflow:auto;display:flex;flex-direction:column;gap:9px;margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--bg)}
+ .practice-message{max-width:88%;padding:10px 12px;border-radius:12px;font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+ .practice-message.member{align-self:flex-end;background:#247bfa;color:#fff;border-bottom-right-radius:4px}
+ .practice-message.partner{align-self:flex-start;background:var(--surface2);color:var(--text);border-bottom-left-radius:4px}
+ .practice-compose{display:flex;gap:8px;margin-top:10px}
+ .practice-compose input{min-width:0;flex:1;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface2);color:var(--text);outline:none}
+ .practice-compose button,.practice-claim{padding:11px 15px;border:0;border-radius:10px;background:var(--blue);color:#fff;font-size:12px;font-weight:800}
+ .practice-compose button:disabled,.practice-claim:disabled{opacity:.5;cursor:not-allowed}
+ .practice-claim{width:100%;margin-top:10px;background:linear-gradient(120deg,#2d7958,#1f6245)}
+
 @media(max-width:700px){.people-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.person-photo{height:145px}.person-info{padding:10px}.person-bio{min-height:64px;font-size:10px}}
 </style>
 </head>
@@ -649,7 +659,13 @@ button:focus-visible{outline:2px solid #d9c28a;outline-offset:3px}
  <div class="practice-dialog">
   <div class="practice-head"><img id="practice-photo" src="" alt=""><div><h3 id="practice-title">Conversation</h3><p id="practice-subtitle">Private practice session</p></div><button class="practice-close" id="practice-close" aria-label="Close">×</button></div>
   <div class="practice-clock" id="practice-clock">03:00</div>
-  <div class="practice-note" id="practice-note">Your conversation service is being connected. The profile directory is ready; sessions and rewards will be enabled after the secure AI and wallet connection is completed.</div>
+  <div class="practice-note" id="practice-note">Starting your private three-minute practice session…</div>
+  <div class="practice-messages" id="practice-messages" aria-live="polite"></div>
+  <form class="practice-compose" id="practice-form">
+   <input id="practice-input" type="text" maxlength="2000" placeholder="Write your message…" autocomplete="off" disabled required>
+   <button id="practice-send" type="submit" disabled>Send</button>
+  </form>
+  <button class="practice-claim" id="practice-claim" type="button" hidden>Claim reward</button>
  </div>
 </div>
 
@@ -744,16 +760,85 @@ function personCard(p,i,kind){
  const name=p[0],place=p[1],bio=p[2],tag=kind==="teach"?"Virtual language learner · "+p[3]:"Virtual conversation partner";
  return '<article class="person-card"><img class="person-photo" loading="lazy" src="'+image+'" alt="Portrait of '+taskEscape(name)+'"><div class="person-info"><div class="person-name">'+taskEscape(name)+'</div><div class="person-place">'+taskEscape(place)+'</div><div class="person-bio">'+taskEscape(bio)+'</div><span class="person-tag">'+taskEscape(tag)+'</span><button class="person-action" type="button" data-practice="1" data-kind="'+kind+'" data-index="'+i+'">'+(kind==="teach"?"Teach "+taskEscape(p[3]):"Chat with "+taskEscape(name))+'</button></div></article>';
 }
-function openPractice(kind,index){
+let practiceSessionId=null,practiceHistory=[],practiceTimer=null,practiceExpiresAt=null,practiceMessageCount=0,practiceSending=false;
+function addPracticeMessage(role,message){
+ const node=document.createElement("div");
+ node.className="practice-message "+(role==="user"?"member":"partner");
+ node.textContent=message;
+ $("practice-messages").appendChild(node);
+ $("practice-messages").scrollTop=$("practice-messages").scrollHeight;
+}
+function updatePracticeClock(){
+ if(!practiceExpiresAt)return;
+ const seconds=Math.max(0,Math.ceil((practiceExpiresAt-Date.now())/1000));
+ $("practice-clock").textContent=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");
+ if(seconds===0){
+  clearInterval(practiceTimer);practiceTimer=null;
+  $("practice-input").disabled=true;$("practice-send").disabled=true;
+  $("practice-note").textContent=practiceMessageCount>=3
+   ?"Your three-minute session is complete. You can now claim your reward."
+   :"Your three-minute session has ended. At least three successful messages are required before a reward can be claimed.";
+  $("practice-claim").hidden=practiceMessageCount<3;
+ }
+}
+async function openPractice(kind,index){
  const p=(kind==="teach"?teachingPeople:chattingPeople)[index];if(!p)return;
+ clearInterval(practiceTimer);practiceSessionId=null;practiceHistory=[];practiceExpiresAt=null;practiceMessageCount=0;practiceSending=false;
  const image="https://randomuser.me/api/portraits/"+p[kind==="teach"?4:3]+".jpg";
  $("practice-photo").src=image;$("practice-photo").alt="Portrait of "+p[0];
  $("practice-title").textContent=kind==="teach"?"Teach "+p[3]+" with "+p[0]:"Chat with "+p[0];
  $("practice-subtitle").textContent=p[0]+" · "+p[1];
  $("practice-clock").textContent="03:00";
- $("practice-note").textContent="This private three-minute "+(kind==="teach"?"language lesson":"conversation")+" will start when the secure conversation service is connected. Reward claims will be enabled only after the backend verifies a completed session.";
+ $("practice-note").textContent="Starting your private three-minute "+(kind==="teach"?"language lesson":"conversation")+"…";
+ $("practice-messages").innerHTML="";
+ $("practice-input").value="";$("practice-input").disabled=true;$("practice-send").disabled=true;
+ $("practice-claim").hidden=true;$("practice-claim").disabled=false;$("practice-claim").textContent="Claim reward";
  $("practice-modal").classList.add("open");
+ try{
+  const {data,error}=await supabase.rpc("start_practice_session",{
+   p_activity_type:kind==="teach"?"teaching":"chatting",p_profile_name:p[0],p_language:kind==="teach"?p[3]:null
+  });
+  if(error)throw error;
+  const session=Array.isArray(data)?data[0]:data;
+  if(!session?.session_id)throw new Error("The session could not be started. Please try again.");
+  practiceSessionId=session.session_id;practiceExpiresAt=new Date(session.expires_at).getTime();
+  $("practice-note").textContent=kind==="teach"
+   ?"You are the teacher. Help "+p[0]+" practise "+p[3]+". Send at least three messages and stay for the full three minutes to qualify for a reward."
+   :"You are chatting with "+p[0]+". Send at least three messages and stay for the full three minutes to qualify for a reward.";
+  $("practice-input").disabled=false;$("practice-send").disabled=false;
+  addPracticeMessage("assistant",kind==="teach"?"Hello! I'm excited to learn "+p[3]+". What should we start with?":"Hi! Great to meet you. How has your day been so far?");
+  updatePracticeClock();practiceTimer=setInterval(updatePracticeClock,1000);$("practice-input").focus();
+ }catch(error){$("practice-note").textContent=error.message||"Could not start this session.";toast(error.message||"Could not start practice session.");}
 }
+$("practice-form")?.addEventListener("submit",async e=>{
+ e.preventDefault();
+ const message=$("practice-input").value.trim();
+ if(!message||!practiceSessionId||practiceSending||Date.now()>=practiceExpiresAt)return;
+ practiceSending=true;$("practice-input").disabled=true;$("practice-send").disabled=true;
+ addPracticeMessage("user",message);$("practice-input").value="";
+ try{
+  const {data,error}=await supabase.functions.invoke("practice-chat",{body:{session_id:practiceSessionId,message,history:practiceHistory}});
+  if(error)throw error;if(data?.error)throw new Error(data.error);
+  addPracticeMessage("assistant",data.reply);
+  practiceHistory.push({role:"user",content:message},{role:"assistant",content:data.reply});
+  practiceMessageCount++;
+  $("practice-note").textContent="Messages exchanged: "+practiceMessageCount+". Stay until the timer reaches zero to unlock the reward claim.";
+ }catch(error){addPracticeMessage("assistant",error.message||"I couldn't send that just now. Please try again.");}
+ finally{practiceSending=false;if(Date.now()<practiceExpiresAt){$("practice-input").disabled=false;$("practice-send").disabled=false;$("practice-input").focus();}}
+});
+$("practice-claim")?.addEventListener("click",async()=>{
+ if(!practiceSessionId)return;
+ $("practice-claim").disabled=true;$("practice-claim").textContent="Claiming…";
+ try{
+  const {data,error}=await supabase.rpc("claim_practice_session_reward",{p_session_id:practiceSessionId});
+  if(error)throw error;
+  const reward=Array.isArray(data)?data[0]:data;
+  toast("Reward credited: "+reward.currency+" "+Number(reward.reward_amount).toFixed(2));
+  $("practice-claim").textContent="Reward claimed";
+  $("practice-note").textContent="Your "+reward.wallet_type+" reward has been credited to your NovaHub wallet.";
+  await loadDashboard();
+ }catch(error){$("practice-claim").disabled=false;$("practice-claim").textContent="Claim reward";toast(error.message||"Could not claim reward.");}
+});
 $("practice-close")?.addEventListener("click",()=>$("practice-modal").classList.remove("open"));
 $("practice-modal")?.addEventListener("click",e=>{if(e.target.id==="practice-modal")$("practice-modal").classList.remove("open")});
 renderPeople();
