@@ -23,18 +23,20 @@ label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:14p
 <body>
 <header><div class="brand"><span class="orbit"></span><span>NOVA HUB <span style="color:var(--gold)">ADMIN</span></span></div><nav class="nav"><a href="dashboard.html">Dashboard</a><a href="accounts-centre.html">Accounts Centre</a><a href="admin-withdrawals.html">Withdrawals</a></nav></header>
 <main>
-<div class="eyebrow">Platform settings</div><h1>Referral Rewards</h1><p>Set the referral reward for each country. The configured reward is credited to the sponsor's affiliate wallet when the invited member's account is activated.</p>
+<div class="eyebrow">Platform settings</div><h1>Referral Rewards</h1><p>Set separate Level 1, Level 2 and Level 3 commissions for each country. Commissions are assigned along the sponsor chain when an invited member's account is activated.</p>
 <section class="stats"><div class="stat"><span>Configured countries</span><strong id="totalCount">—</strong></div><div class="stat"><span>Enabled countries</span><strong id="enabledCount">—</strong></div><div class="stat"><span>Disabled countries</span><strong id="disabledCount">—</strong></div></section>
 <div class="layout">
 <section class="panel"><h2 id="formTitle">Add country reward</h2><p class="sub">Use the country's name as it appears on member profiles.</p>
 <form id="rewardForm">
 <label for="country">Country</label><input id="country" name="country" placeholder="e.g. Kenya" required>
-<div class="grid2"><div><label for="currency">Currency</label><input id="currency" name="currency" placeholder="KES" maxlength="8" required></div><div><label for="amount">Reward amount</label><input id="amount" name="amount" type="number" min="0" step="0.01" placeholder="80" required></div></div>
+<label for="currency">Currency</label><input id="currency" name="currency" placeholder="KES" maxlength="8" required>
+<div class="grid2"><div><label for="amount">Level 1 commission</label><input id="amount" name="amount" type="number" min="0" step="0.01" placeholder="80" required></div><div><label for="level2">Level 2 commission</label><input id="level2" name="level2" type="number" min="0" step="0.01" placeholder="0" required></div></div>
+<label for="level3">Level 3 commission</label><input id="level3" name="level3" type="number" min="0" step="0.01" placeholder="0" required>
 <label class="toggle"><input id="active" type="checkbox" checked> Enable this reward</label>
 <div class="actions"><button class="btn primary" id="saveBtn" type="submit">Save reward</button><button class="btn secondary" id="resetBtn" type="button">Add new</button></div><div class="notice" id="formNotice" role="status"></div>
 </form></section>
 <section class="panel"><div class="topline"><div><h2>Country reward settings</h2><p class="sub" style="margin:5px 0 0">Edit an amount or enable/disable a country's reward.</p></div><button class="btn secondary small" id="refreshBtn" type="button">Refresh</button></div>
-<div class="tablewrap"><table><thead><tr><th>Country</th><th>Currency</th><th>Reward</th><th>Status</th><th>Actions</th></tr></thead><tbody id="rewardRows"><tr><td colspan="5" class="empty">Loading settings…</td></tr></tbody></table></div><div class="notice" id="tableNotice" role="status"></div></section>
+<div class="tablewrap"><table><thead><tr><th>Country</th><th>Currency</th><th>Level 1</th><th>Level 2</th><th>Level 3</th><th>Status</th><th>Actions</th></tr></thead><tbody id="rewardRows"><tr><td colspan="5" class="empty">Loading settings…</td></tr></tbody></table></div><div class="notice" id="tableNotice" role="status"></div></section>
 </div>
 </main>
 <script type="module">
@@ -58,10 +60,10 @@ function render(){
  $('enabledCount').textContent=rewards.filter(x=>x.is_active).length;
  $('disabledCount').textContent=rewards.filter(x=>!x.is_active).length;
  const body=$('rewardRows');body.replaceChildren();
- if(!rewards.length){const tr=document.createElement('tr');const td=document.createElement('td');td.colSpan=5;td.className='empty';td.textContent='No country rewards configured yet.';tr.append(td);body.append(tr);return;}
+ if(!rewards.length){const tr=document.createElement('tr');const td=document.createElement('td');td.colSpan=7;td.className='empty';td.textContent='No country rewards configured yet.';tr.append(td);body.append(tr);return;}
  rewards.forEach(item=>{
   const tr=document.createElement('tr');
-  const values=[item.country,item.currency,Number(item.reward_amount).toLocaleString(undefined,{maximumFractionDigits:2})];
+  const values=[item.country,item.currency,Number(item.reward_amount).toLocaleString(undefined,{maximumFractionDigits:2}),Number(item.level2_reward_amount||0).toLocaleString(undefined,{maximumFractionDigits:2}),Number(item.level3_reward_amount||0).toLocaleString(undefined,{maximumFractionDigits:2})];
   values.forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.append(td);});
   const status=document.createElement('td');const pill=document.createElement('span');pill.className='status '+(item.is_active?'on':'off');pill.textContent=item.is_active?'ENABLED':'DISABLED';status.append(pill);tr.append(status);
   const actions=document.createElement('td');const wrap=document.createElement('div');wrap.className='rowactions';
@@ -72,16 +74,16 @@ function render(){
 }
 async function loadRewards(){
  notice('tableNotice','Loading…');
- const {data,error}=await supabase.from('country_referral_rewards').select('country,currency,reward_amount,is_active,updated_at').order('country');
+ const {data,error}=await supabase.from('country_referral_rewards').select('country,currency,reward_amount,level2_reward_amount,level3_reward_amount,is_active,updated_at').order('country');
  if(error){notice('tableNotice',error.message,true);return;}
  rewards=data||[];render();notice('tableNotice','');
 }
-function editReward(item){editingCountry=item.country;$('country').value=item.country;$('country').disabled=true;$('currency').value=item.currency;$('amount').value=item.reward_amount;$('active').checked=!!item.is_active;$('formTitle').textContent='Edit '+item.country;$('saveBtn').textContent='Update reward';notice('formNotice','Editing '+item.country+'.');window.scrollTo({top:0,behavior:'smooth'});}
+function editReward(item){editingCountry=item.country;$('country').value=item.country;$('country').disabled=true;$('currency').value=item.currency;$('amount').value=item.reward_amount;$('level2').value=item.level2_reward_amount??0;$('level3').value=item.level3_reward_amount??0;$('active').checked=!!item.is_active;$('formTitle').textContent='Edit '+item.country;$('saveBtn').textContent='Update reward';notice('formNotice','Editing '+item.country+'.');window.scrollTo({top:0,behavior:'smooth'});}
 $('rewardForm').addEventListener('submit',async event=>{
- event.preventDefault();const country=$('country').value.trim();const currency=$('currency').value.trim().toUpperCase();const amount=Number($('amount').value);const is_active=$('active').checked;
- if(!country||!currency||!Number.isFinite(amount)||amount<0){notice('formNotice','Enter a valid country, currency and non-negative amount.',true);return;}
+ event.preventDefault();const country=$('country').value.trim();const currency=$('currency').value.trim().toUpperCase();const amount=Number($('amount').value);const level2=Number($('level2').value);const level3=Number($('level3').value);const is_active=$('active').checked;
+ if(!country||!currency||![amount,level2,level3].every(value=>Number.isFinite(value)&&value>=0)){notice('formNotice','Enter a valid country, currency and non-negative commission amounts.',true);return;}
  $('saveBtn').disabled=true;notice('formNotice','Saving…');
- const {error}=await supabase.from('country_referral_rewards').upsert({country,currency,reward_amount:amount,is_active,updated_at:new Date().toISOString()},{onConflict:'country'});
+ const {error}=await supabase.from('country_referral_rewards').upsert({country,currency,reward_amount:amount,level2_reward_amount:level2,level3_reward_amount:level3,is_active,updated_at:new Date().toISOString()},{onConflict:'country'});
  $('saveBtn').disabled=false;
  if(error){notice('formNotice',error.message,true);return;}
  notice('formNotice','Reward saved successfully.');resetForm();await loadRewards();
