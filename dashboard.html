@@ -489,6 +489,37 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
   .task-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
+
+/* NOVAHUB SOFT SQUIRCLE CORNERS + NARROWER TASK BALANCE CARDS */
+.wallet-card,
+.task-card{
+  clip-path:none !important;
+  border-radius:22px !important;
+}
+.wallet-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+.wallet-card.total{grid-column:1/-1}
+.wallet-card.available,.wallet-card.weekly,.wallet-card.expenses{grid-column:auto}
+.task-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  width:min(100%,680px);
+  gap:8px;
+}
+.task-card{
+  width:100%;
+  min-height:50px;
+  padding:7px 9px;
+  border-radius:18px !important;
+}
+@media(max-width:700px){
+  .wallet-card,.task-card{border-radius:20px !important}
+  .task-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    width:min(100%,520px);
+    gap:7px;
+  }
+  .task-card{min-height:46px;padding:6px 8px}
+}
+
 </style>
 </head>
 
