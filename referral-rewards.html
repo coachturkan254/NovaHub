@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nova Hub — Referral Rewards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1713;--surface:#14271f;--surface2:#1e382c;--text:#f7f3e8;--muted:#b4c1b5;--green:#2d7958;--gold:#d9c28a;--border:rgba(217,194,138,.2);--red:#e58b82}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;min-height:100vh}
+header{border-bottom:1px solid var(--border);background:rgba(20,39,31,.82);padding:17px 5vw;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.3px}.orbit{width:34px;height:34px;border:2px solid var(--gold);border-radius:50%;position:relative}.orbit:after{content:"";position:absolute;width:11px;height:11px;border-radius:50%;background:var(--gold);top:9px;left:9px}.nav{display:flex;gap:10px;flex-wrap:wrap}a,.btn{color:var(--text);text-decoration:none;border:1px solid var(--border);border-radius:10px;padding:10px 13px;font:600 13px Inter;background:var(--surface2);cursor:pointer}
+main{width:min(1120px,92vw);margin:34px auto 70px}.eyebrow{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}h1{font-size:clamp(26px,4vw,36px);margin:9px 0}p{color:var(--muted);line-height:1.65;margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0}.stat,.panel{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:27px;margin-top:8px}
+.layout{display:grid;grid-template-columns: minmax(270px, .8fr) minmax(0,1.7fr);gap:18px}.panel h2{font-size:17px;margin:0 0 7px}.panel .sub{font-size:12px;margin-bottom:18px}
+label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:14px 0 7px}input,select{width:100%;background:#0d1d16;border:1px solid var(--border);border-radius:9px;color:var(--text);padding:12px;font:500 14px Inter;outline:none}input:focus,select:focus{border-color:var(--gold)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.toggle{display:flex;align-items:center;gap:9px;margin:16px 0}.toggle input{width:auto;accent-color:var(--green)}.actions{display:flex;gap:9px;margin-top:18px;flex-wrap:wrap}.primary{background:var(--green);border-color:var(--green)}.secondary{background:transparent}.notice{font-size:12px;margin-top:12px;min-height:18px;color:var(--gold)}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:550px}th,td{text-align:left;padding:13px 10px;border-bottom:1px solid var(--border);font-size:12px}th{color:var(--muted);font-weight:700}td{color:var(--text)}.status{display:inline-block;border-radius:20px;padding:5px 9px;font-size:10px;font-weight:800}.on{background:rgba(45,121,88,.2);color:#8bd2a9}.off{background:rgba(229,139,130,.13);color:var(--red)}.rowactions{display:flex;gap:7px}.small{padding:7px 9px;font-size:11px}.empty{text-align:center;color:var(--muted);padding:28px}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stat:last-child{grid-column:1/-1}main{margin-top:25px}.panel{padding:16px}}@media(max-width:420px){.grid2{grid-template-columns:1fr}.stats{gap:9px}.stat{padding:15px}.stat strong{font-size:23px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><span class="orbit"></span><span>NOVA HUB <span style="color:var(--gold)">ADMIN</span></span></div><nav class="nav"><a href="dashboard.html">Dashboard</a><a href="accounts-centre.html">Accounts Centre</a><a href="admin-withdrawals.html">Withdrawals</a></nav></header>
+<main>
+<div class="eyebrow">Platform settings</div><h1>Referral Rewards</h1><p>Set the referral reward for each country. The configured reward is credited to the sponsor's affiliate wallet when the invited member's account is activated.</p>
+<section class="stats"><div class="stat"><span>Configured countries</span><strong id="totalCount">—</strong></div><div class="stat"><span>Enabled countries</span><strong id="enabledCount">—</strong></div><div class="stat"><span>Disabled countries</span><strong id="disabledCount">—</strong></div></section>
+<div class="layout">
+<section class="panel"><h2 id="formTitle">Add country reward</h2><p class="sub">Use the country's name as it appears on member profiles.</p>
+<form id="rewardForm">
+<label for="country">Country</label><input id="country" name="country" placeholder="e.g. Kenya" required>
+<div class="grid2"><div><label for="currency">Currency</label><input id="currency" name="currency" placeholder="KES" maxlength="8" required></div><div><label for="amount">Reward amount</label><input id="amount" name="amount" type="number" min="0" step="0.01" placeholder="80" required></div></div>
+<label class="toggle"><input id="active" type="checkbox" checked> Enable this reward</label>
+<div class="actions"><button class="btn primary" id="saveBtn" type="submit">Save reward</button><button class="btn secondary" id="resetBtn" type="button">Add new</button></div><div class="notice" id="formNotice" role="status"></div>
+</form></section>
+<section class="panel"><div class="topline"><div><h2>Country reward settings</h2><p class="sub" style="margin:5px 0 0">Edit an amount or enable/disable a country's reward.</p></div><button class="btn secondary small" id="refreshBtn" type="button">Refresh</button></div>
+<div class="tablewrap"><table><thead><tr><th>Country</th><th>Currency</th><th>Reward</th><th>Status</th><th>Actions</th></tr></thead><tbody id="rewardRows"><tr><td colspan="5" class="empty">Loading settings…</td></tr></tbody></table></div><div class="notice" id="tableNotice" role="status"></div></section>
+</div>
+</main>
+<script type="module">
+import { supabase } from "./supabase.js";
+const $ = id => document.getElementById(id);
+let rewards = [];
+let editingCountry = null;
+function notice(id,message,isError=false){const el=$(id);el.textContent=message;el.style.color=isError?'var(--red)':'var(--gold)';}
+function resetForm(){editingCountry=null;$('rewardForm').reset();$('active').checked=true;$('formTitle').textContent='Add country reward';$('saveBtn').textContent='Save reward';$('country').disabled=false;notice('formNotice','');}
+async function requireAdmin(){
+ const {data:{session},error:sessionError}=await supabase.auth.getSession();
+ if(sessionError) throw sessionError;
+ if(!session){location.href='index.html';return false;}
+ const {data:admin,error}=await supabase.from('admin_users').select('user_id').eq('user_id',session.user.id).maybeSingle();
+ if(error) throw error;
+ if(!admin){document.body.innerHTML='<main><section class="panel"><h1>Admin access required</h1><p>This page is restricted to Nova Hub administrators.</p><p style="margin-top:18px"><a href="dashboard.html">Return to dashboard</a></p></section></main>';return false;}
+ return true;
+}
+function render(){
+ $('totalCount').textContent=rewards.length;
+ $('enabledCount').textContent=rewards.filter(x=>x.is_active).length;
+ $('disabledCount').textContent=rewards.filter(x=>!x.is_active).length;
+ const body=$('rewardRows');body.replaceChildren();
+ if(!rewards.length){const tr=document.createElement('tr');const td=document.createElement('td');td.colSpan=5;td.className='empty';td.textContent='No country rewards configured yet.';tr.append(td);body.append(tr);return;}
+ rewards.forEach(item=>{
+  const tr=document.createElement('tr');
+  const values=[item.country,item.currency,Number(item.reward_amount).toLocaleString(undefined,{maximumFractionDigits:2})];
+  values.forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.append(td);});
+  const status=document.createElement('td');const pill=document.createElement('span');pill.className='status '+(item.is_active?'on':'off');pill.textContent=item.is_active?'ENABLED':'DISABLED';status.append(pill);tr.append(status);
+  const actions=document.createElement('td');const wrap=document.createElement('div');wrap.className='rowactions';
+  const edit=document.createElement('button');edit.className='btn small';edit.textContent='Edit';edit.type='button';edit.addEventListener('click',()=>editReward(item));
+  const toggle=document.createElement('button');toggle.className='btn small secondary';toggle.textContent=item.is_active?'Disable':'Enable';toggle.type='button';toggle.addEventListener('click',()=>toggleReward(item));
+  wrap.append(edit,toggle);actions.append(wrap);tr.append(actions);body.append(tr);
+ });
+}
+async function loadRewards(){
+ notice('tableNotice','Loading…');
+ const {data,error}=await supabase.from('country_referral_rewards').select('country,currency,reward_amount,is_active,updated_at').order('country');
+ if(error){notice('tableNotice',error.message,true);return;}
+ rewards=data||[];render();notice('tableNotice','');
+}
+function editReward(item){editingCountry=item.country;$('country').value=item.country;$('country').disabled=true;$('currency').value=item.currency;$('amount').value=item.reward_amount;$('active').checked=!!item.is_active;$('formTitle').textContent='Edit '+item.country;$('saveBtn').textContent='Update reward';notice('formNotice','Editing '+item.country+'.');window.scrollTo({top:0,behavior:'smooth'});}
+$('rewardForm').addEventListener('submit',async event=>{
+ event.preventDefault();const country=$('country').value.trim();const currency=$('currency').value.trim().toUpperCase();const amount=Number($('amount').value);const is_active=$('active').checked;
+ if(!country||!currency||!Number.isFinite(amount)||amount<0){notice('formNotice','Enter a valid country, currency and non-negative amount.',true);return;}
+ $('saveBtn').disabled=true;notice('formNotice','Saving…');
+ const {error}=await supabase.from('country_referral_rewards').upsert({country,currency,reward_amount:amount,is_active,updated_at:new Date().toISOString()},{onConflict:'country'});
+ $('saveBtn').disabled=false;
+ if(error){notice('formNotice',error.message,true);return;}
+ notice('formNotice','Reward saved successfully.');resetForm();await loadRewards();
+});
+async function toggleReward(item){
+ const next=!item.is_active;notice('tableNotice','Updating '+item.country+'…');
+ const {error}=await supabase.from('country_referral_rewards').update({is_active:next,updated_at:new Date().toISOString()}).eq('country',item.country);
+ if(error){notice('tableNotice',error.message,true);return;}
+ await loadRewards();notice('tableNotice',item.country+' reward '+(next?'enabled.':'disabled.'));
+}
+$('resetBtn').addEventListener('click',resetForm);
+$('refreshBtn').addEventListener('click',loadRewards);
+try{if(await requireAdmin()) await loadRewards();}catch(error){notice('tableNotice',error.message||'Unable to verify administrator access.',true);}
+</script>
+</body></html>
