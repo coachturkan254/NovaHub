@@ -553,37 +553,37 @@ button:focus-visible{outline:2px solid #d9c28a;outline-offset:3px}
    <section class="view team-members-view" id="view-team-level-1-active" data-team-level="1" data-team-status="active">
     <div class="welcome"><h2>Team <span>Level 1 — Active</span></h2><p>Members you personally invited.</p></div>
     <div class="panel"><h3>Level 1 Active Members</h3>
-     <div class="team-table-wrap"><table class="team-table"><thead><tr><th>No.</th><th>Username</th><th>Country</th><th>Date Joined</th><th>Status</th></tr></thead><tbody id="team-level-1-active-rows"><tr><td colspan="5">Loading team members…</td></tr></tbody></table></div>
+     <div class="team-table-wrap"><table class="team-table"><thead><tr><th>No.</th><th>Username</th><th>Number</th><th>Country</th><th>Date Joined</th><th>Status</th></tr></thead><tbody id="team-level-1-active-rows"><tr><td colspan="6">Loading team members…</td></tr></tbody></table></div>
     </div>
    </section>
    <section class="view team-members-view" id="view-team-level-1-inactive" data-team-level="1" data-team-status="inactive">
     <div class="welcome"><h2>Team <span>Level 1 — Inactive</span></h2><p>Members you personally invited.</p></div>
     <div class="panel"><h3>Level 1 Inactive Members</h3>
-     <div class="team-table-wrap"><table class="team-table"><thead><tr><th>No.</th><th>Username</th><th>Country</th><th>Date Joined</th><th>Status</th></tr></thead><tbody id="team-level-1-inactive-rows"><tr><td colspan="5">Loading team members…</td></tr></tbody></table></div>
+     <div class="team-table-wrap"><table class="team-table"><thead><tr><th>No.</th><th>Username</th><th>Number</th><th>Country</th><th>Date Joined</th><th>Status</th></tr></thead><tbody id="team-level-1-inactive-rows"><tr><td colspan="6">Loading team members…</td></tr></tbody></table></div>
     </div>
    </section>
    <section class="view team-members-view" id="view-team-level-2-active" data-team-level="2" data-team-status="active">
     <div class="welcome"><h2>Team <span>Level 2 — Active</span></h2><p>Members invited by your Level 1 team.</p></div>
     <div class="panel"><h3>Level 2 Active Members</h3>
-     <div class="team-table-wrap"><table class="team-table"><thead><tr><th>No.</th><th>Username</th><th>Country</th><th>Date Joined</th><th>Status</th></tr></thead><tbody id="team-level-2-active-rows"><tr><td colspan="5">Loading team members…</td></tr></tbody></table></div>
+     <div class="team-table-wrap"><table class="team-table"><thead><tr><th>No.</th><th>Username</th><th>Number</th><th>Country</th><th>Date Joined</th><th>Status</th></tr></thead><tbody id="team-level-2-active-rows"><tr><td colspan="6">Loading team members…</td></tr></tbody></table></div>
     </div>
    </section>
    <section class="view team-members-view" id="view-team-level-2-inactive" data-team-level="2" data-team-status="inactive">
     <div class="welcome"><h2>Team <span>Level 2 — Inactive</span></h2><p>Members invited by your Level 1 team.</p></div>
     <div class="panel"><h3>Level 2 Inactive Members</h3>
-     <div class="team-table-wrap"><table class="team-table"><thead><tr><th>No.</th><th>Username</th><th>Country</th><th>Date Joined</th><th>Status</th></tr></thead><tbody id="team-level-2-inactive-rows"><tr><td colspan="5">Loading team members…</td></tr></tbody></table></div>
+     <div class="team-table-wrap"><table class="team-table"><thead><tr><th>No.</th><th>Username</th><th>Number</th><th>Country</th><th>Date Joined</th><th>Status</th></tr></thead><tbody id="team-level-2-inactive-rows"><tr><td colspan="6">Loading team members…</td></tr></tbody></table></div>
     </div>
    </section>
    <section class="view team-members-view" id="view-team-level-3-active" data-team-level="3" data-team-status="active">
     <div class="welcome"><h2>Team <span>Level 3 — Active</span></h2><p>Members invited by your Level 2 team.</p></div>
     <div class="panel"><h3>Level 3 Active Members</h3>
-     <div class="team-table-wrap"><table class="team-table"><thead><tr><th>No.</th><th>Username</th><th>Country</th><th>Date Joined</th><th>Status</th></tr></thead><tbody id="team-level-3-active-rows"><tr><td colspan="5">Loading team members…</td></tr></tbody></table></div>
+     <div class="team-table-wrap"><table class="team-table"><thead><tr><th>No.</th><th>Username</th><th>Number</th><th>Country</th><th>Date Joined</th><th>Status</th></tr></thead><tbody id="team-level-3-active-rows"><tr><td colspan="6">Loading team members…</td></tr></tbody></table></div>
     </div>
    </section>
    <section class="view team-members-view" id="view-team-level-3-inactive" data-team-level="3" data-team-status="inactive">
     <div class="welcome"><h2>Team <span>Level 3 — Inactive</span></h2><p>Members invited by your Level 2 team.</p></div>
     <div class="panel"><h3>Level 3 Inactive Members</h3>
-     <div class="team-table-wrap"><table class="team-table"><thead><tr><th>No.</th><th>Username</th><th>Country</th><th>Date Joined</th><th>Status</th></tr></thead><tbody id="team-level-3-inactive-rows"><tr><td colspan="5">Loading team members…</td></tr></tbody></table></div>
+     <div class="team-table-wrap"><table class="team-table"><thead><tr><th>No.</th><th>Username</th><th>Number</th><th>Country</th><th>Date Joined</th><th>Status</th></tr></thead><tbody id="team-level-3-inactive-rows"><tr><td colspan="6">Loading team members…</td></tr></tbody></table></div>
     </div>
    </section>
 
@@ -658,23 +658,24 @@ document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",(
 async function loadTeamMembers(level,status){
  const tbody=$(`team-level-${level}-${status}-rows`);
  if(!tbody)return;
- tbody.innerHTML='<tr><td colspan="5">Loading team members…</td></tr>';
+ tbody.innerHTML='<tr><td colspan="6">Loading team members…</td></tr>';
  const {data,error}=await supabase.rpc("get_my_team_members",{p_level:level,p_status:status});
  if(error){
   console.error("Team members load failed:",error);
-  tbody.innerHTML='<tr><td colspan="5">Team list is not connected yet. Please try again later.</td></tr>';
+  tbody.innerHTML='<tr><td colspan="6">Team list is not connected yet. Please try again later.</td></tr>';
   return;
  }
  if(!data||!data.length){
-  tbody.innerHTML='<tr><td colspan="5">No '+status+' members found in this level.</td></tr>';
+  tbody.innerHTML='<tr><td colspan="6">No '+status+' members found in this level.</td></tr>';
   return;
  }
  tbody.innerHTML=data.map((member,index)=>{
   const joined=member.created_at?new Date(member.created_at).toLocaleDateString():"—";
   const username=String(member.username||"—").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  const phone=String(member.phone||"—").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const country=String(member.country||"—").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const memberStatus=String(member.account_status||status);
-  return `<tr><td>${index+1}</td><td>${username}</td><td>${country}</td><td>${joined}</td><td><span class="team-status-pill ${memberStatus==="active"?"":"inactive"}">${memberStatus}</span></td></tr>`;
+  return `<tr><td>${index+1}</td><td>${username}</td><td>${phone}</td><td>${country}</td><td>${joined}</td><td><span class="team-status-pill ${memberStatus==="active"?"":"inactive"}">${memberStatus}</span></td></tr>`;
  }).join("");
 }
 document.querySelectorAll(".team-members-view").forEach(view=>{
