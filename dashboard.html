@@ -219,6 +219,15 @@ input{font:inherit}
 .toast{position:fixed;z-index:120;right:18px;bottom:18px;padding:13px 18px;border:1px solid #39d7f444;border-radius:12px;background:#142f50;color:white;font-size:12px;opacity:0;transform:translateY(10px);pointer-events:none;transition:.25s}
 .toast.show{opacity:1;transform:translateY(0)}
 
+/* Timetable availability and completion status */
+.schedule-lock-card{margin:18px 0 4px;padding:17px 18px;border:1px solid rgba(217,194,138,.28);border-radius:17px;background:linear-gradient(135deg,rgba(45,121,88,.22),rgba(20,39,31,.92));text-align:center}
+.schedule-lock-card .schedule-lock-label{display:block;color:var(--muted);font-size:9px;font-weight:850;letter-spacing:1.2px;text-transform:uppercase}
+.schedule-lock-card strong{display:block;margin:9px 0 5px;color:#d9c28a;font-size:clamp(22px,5vw,30px);font-weight:900;letter-spacing:-.7px;font-variant-numeric:tabular-nums}
+.schedule-lock-card small{display:block;color:var(--muted);font-size:10px;line-height:1.6}
+.schedule-locked-message{padding:18px;border:1px solid var(--border);border-radius:15px;background:var(--panel);color:var(--muted);font-size:12px;line-height:1.7;text-align:center}
+.person-action.completed{background:#244c38!important;color:#c8e5cf!important;border-color:#4d8b65!important;cursor:not-allowed;opacity:1}
+
+
 @media(max-width:1000px){.task-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.main{padding-left:25px;padding-right:25px}}
 @media(min-width:701px){.sidebar{width:270px}.main{padding-left:34px;padding-right:34px}}
 @media(max-width:700px){
@@ -1102,11 +1111,42 @@ const teachingPeople=[
  ["Theo Anderson","United Kingdom","Learning Yoruba greetings and common expressions.","Yoruba","men/11"],
  ["Ruby Fischer","Germany","Would like to learn conversational Pidgin and common phrases.","Pidgin","women/32"]
 ];
-function renderPeople(){
+async function renderPeople(){
  const chat=$("chatting-profiles"),teach=$("teaching-profiles");
- if(chat)chat.innerHTML=chattingPeople.map((p,i)=>personCard(p,i,"chat")).join("");
- if(teach)teach.innerHTML=teachingPeople.map((p,i)=>personCard(p,i,"teach")).join("");
- document.querySelectorAll("[data-practice]").forEach(btn=>btn.addEventListener("click",()=>openPractice(btn.dataset.kind,Number(btn.dataset.index))));
+ try{
+  const [chatSchedule,teachSchedule]=await Promise.all([
+   getTaskScheduleStatus("chatting"),getTaskScheduleStatus("teaching")
+  ]);
+  const renderGroup=async(container,people,kind,status)=>{
+   if(!container)return;
+   if(!status.is_scheduled_today){
+    container.innerHTML=lockedTaskHtml(status,kind==="chat"?"Chatting":"Teaching");
+    startScheduleCountdowns(container);
+    return;
+   }
+   const taskKey=kind==="chat"?"chatting":"teaching";
+   const {data:rows,error}=await supabase.from("task_schedule_completions")
+    .select("item_key").eq("task_key",taskKey).eq("schedule_date",status.schedule_date);
+   if(error)throw error;
+   const completed=new Set((rows||[]).map(row=>String(row.item_key).toLowerCase()));
+   container.innerHTML=people.map((p,i)=>personCard(p,i,kind)).join("");
+   container.querySelectorAll("[data-practice]").forEach(btn=>{
+    const person=people[Number(btn.dataset.index)];
+    if(completed.has(String(person[0]).toLowerCase())){
+     btn.disabled=true;btn.textContent="✓ Done";btn.classList.add("completed");
+    }
+    btn.addEventListener("click",()=>openPractice(btn.dataset.kind,Number(btn.dataset.index)));
+   });
+   if(people.length>0&&completed.size>=people.length)appendCategoryCountdown(container,status,kind==="chat"?"Chatting":"Teaching");
+  };
+  await Promise.all([
+   renderGroup(chat,chattingPeople,"chat",chatSchedule),
+   renderGroup(teach,teachingPeople,"teach",teachSchedule)
+  ]);
+ }catch(error){
+  if(chat)chat.innerHTML='<div class="schedule-locked-message">'+taskEscape(error.message||"Could not load your Chatting timetable.")+'</div>';
+  if(teach)teach.innerHTML='<div class="schedule-locked-message">'+taskEscape(error.message||"Could not load your Teaching timetable.")+'</div>';
+ }
 }
 function personCard(p,i,kind){
  const image="https://randomuser.me/api/portraits/"+p[3+(kind==="teach"?1:0)]+".jpg";
@@ -1149,7 +1189,7 @@ async function openPractice(kind,index){
  $("practice-modal").classList.add("open");
  try{
   const {data,error}=await supabase.rpc("start_practice_session",{
-   p_activity_type:kind==="teach"?"teaching":"chatting",p_profile_name:p[0],p_language:kind==="teach"?p[3]:null
+   p_activity_type:kind==="teach"?"teaching":"chatting",p_profile_name:p[0],p_language:kind==="teach"?p[3]:null,p_person_key:p[0].toLowerCase()
   });
   if(error)throw error;
   const session=Array.isArray(data)?data[0]:data;
@@ -1190,6 +1230,7 @@ $("practice-claim")?.addEventListener("click",async()=>{
   $("practice-claim").textContent="Reward claimed";
   $("practice-note").textContent="Your "+reward.wallet_type+" reward has been credited to your NovaHub wallet.";
   await loadDashboard();
+  await renderPeople();
  }catch(error){$("practice-claim").disabled=false;$("practice-claim").textContent="Claim reward";toast(error.message||"Could not claim reward.");}
 });
 $("practice-close")?.addEventListener("click",()=>$("practice-modal").classList.remove("open"));
@@ -1201,10 +1242,38 @@ let activeSurveySession=null;
 let surveyCountdown=null;
 let surveyAnswers={};
 function stopSurveyCountdown(){if(surveyCountdown){clearInterval(surveyCountdown);surveyCountdown=null;}}
-function showSurveyInstructions(){
+async function showSurveyInstructions(){
  stopSurveyCountdown();activeSurveySession=null;surveyAnswers={};
  $("survey-instructions").hidden=false;$("survey-quiz").hidden=true;$("survey-results").hidden=true;$("survey-timeup").hidden=true;
  $("survey-timer").classList.remove("danger");$("survey-timer").textContent="02:00";
+ await updateSurveyAvailability("survey-instructions");
+}
+async function updateSurveyAvailability(containerId){
+ const status=await getTaskScheduleStatus("surveys");
+ let completed=false;
+ if(status.is_scheduled_today){
+  const {data,error}=await supabase.from("task_schedule_completions").select("id")
+   .eq("task_key","surveys").eq("schedule_date",status.schedule_date).limit(1);
+  if(error)throw error;
+  completed=!!data?.length;
+ }
+ const locked=!status.is_scheduled_today||completed;
+ const start=$("survey-start");
+ if(start)start.hidden=locked;
+ let node=$(containerId+"-schedule-status");
+ if(!node){
+  node=document.createElement("div");node.id=containerId+"-schedule-status";
+  const container=$(containerId);
+  if(container)container.appendChild(node);
+ }
+ if(locked){
+  node.innerHTML=(completed
+   ?'<div class="schedule-locked-message">You have completed all available survey questions for this scheduled session.</div>'
+   :'<div class="schedule-locked-message">Surveys are not scheduled for today.</div>')+scheduleCountdownHtml(status,"Surveys");
+  startScheduleCountdowns(node);
+ }else{
+  node.innerHTML="";
+ }
 }
 function showSurveyTimeUp(){
  stopSurveyCountdown();activeSurveySession=null;
@@ -1260,6 +1329,8 @@ async function submitSurveyAnswers(){
   $("survey-result-reward").textContent=currency+" "+reward.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
   $("survey-result-caption").textContent=reward>0?"Your reward has been credited to your Surveys wallet and included in Total Earnings.":"No reward was earned this time because there were no correct answers.";
   await loadDashboard();
+  $("survey-restart").hidden=true;
+  await updateSurveyAvailability("survey-results");
  }catch(error){button.disabled=false;button.textContent="Submit Answers";toast(error.message||"Could not submit your survey.");}
 }
 $("survey-start")?.addEventListener("click",beginSurvey);
@@ -1283,10 +1354,51 @@ document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",(
 function taskEscape(value){
  return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
+const scheduleCountdownIntervals={};
+async function getTaskScheduleStatus(taskKey){
+ const {data,error}=await supabase.rpc("get_task_schedule_status",{p_task_key:taskKey});
+ if(error)throw error;
+ return Array.isArray(data)?data[0]:data;
+}
+function formatScheduleCountdown(seconds){
+ const total=Math.max(0,Number(seconds)||0);
+ const days=Math.floor(total/86400),hours=Math.floor((total%86400)/3600),minutes=Math.floor((total%3600)/60),secs=total%60;
+ if(days>0)return days+"d "+String(hours).padStart(2,"0")+"h "+String(minutes).padStart(2,"0")+"m";
+ if(hours>0)return hours+"h "+String(minutes).padStart(2,"0")+"m "+String(secs).padStart(2,"0")+"s";
+ return minutes+"m "+String(secs).padStart(2,"0")+"s";
+}
+function scheduleCountdownHtml(status,label){
+ const target=Date.parse(status?.next_available_at||"");
+ if(!Number.isFinite(target))return '<div class="schedule-locked-message">The next session has not been configured yet. Please contact support.</div>';
+ const id="schedule-countdown-"+String(label||"task").toLowerCase().replace(/[^a-z0-9]+/g,"-");
+ const seconds=Math.max(0,Math.ceil((target-Date.now())/1000));
+ return '<div class="schedule-lock-card" id="'+id+'"><span class="schedule-lock-label">Next '+taskEscape(label)+' session</span><strong data-schedule-target="'+target+'">'+formatScheduleCountdown(seconds)+'</strong><small>Your next scheduled session will unlock automatically. Your previous work and rewards remain saved.</small></div>';
+}
+function startScheduleCountdowns(root){
+ if(!root)return;
+ root.querySelectorAll("[data-schedule-target]").forEach(node=>{
+  const target=Number(node.dataset.scheduleTarget);
+  const key=node.closest(".schedule-lock-card")?.id||("timer-"+Math.random());
+  if(scheduleCountdownIntervals[key])clearInterval(scheduleCountdownIntervals[key]);
+  const tick=()=>{
+   const remaining=Math.max(0,Math.ceil((target-Date.now())/1000));
+   node.textContent=formatScheduleCountdown(remaining);
+   if(remaining<=0){clearInterval(scheduleCountdownIntervals[key]);delete scheduleCountdownIntervals[key];}
+  };
+  tick();scheduleCountdownIntervals[key]=setInterval(tick,1000);
+ });
+}
+function lockedTaskHtml(status,label){
+ return '<div class="schedule-locked-message">'+taskEscape(label)+' is not available right now. It will reopen on its next scheduled timetable day.</div>'+scheduleCountdownHtml(status,label);
+}
+function appendCategoryCountdown(container,status,label){
+ container.insertAdjacentHTML("beforeend",scheduleCountdownHtml(status,label));
+ startScheduleCountdowns(container);
+}
 let hotelReviewsLoaded=false;
 async function loadHotelReviews(force=false){
  const list=$("hotel-review-list");
- if(!list||(!force&&hotelReviewsLoaded))return;
+ if(!list)return;
  list.innerHTML='<div class="hotel-review-empty">Loading hotel listings…</div>';
  try{
   const {data:{session},error:sessionError}=await supabase.auth.getSession();
@@ -1301,9 +1413,13 @@ async function loadHotelReviews(force=false){
    list.innerHTML='<div class="hotel-review-empty">Your account must be active before you can earn from Hotel Reviews.</div>';
    return;
   }
+  const schedule=await getTaskScheduleStatus("hotel_reviews");
+  if(!schedule.is_scheduled_today){
+   list.innerHTML=lockedTaskHtml(schedule,"Hotel Reviews");startScheduleCountdowns(list);hotelReviewsLoaded=false;return;
+  }
   const [{data:hotels,error:hotelError},{data:submissions,error:submissionError}]=await Promise.all([
    supabase.from("hotel_review_hotels").select("id,hotel_name,location,description,image_url").eq("is_active",true).order("display_order").order("hotel_name"),
-   supabase.from("hotel_review_submissions").select("id,hotel_id,rating,review_text,claimed_at").eq("user_id",session.user.id)
+   supabase.from("hotel_review_submissions").select("id,hotel_id,rating,review_text,claimed_at,schedule_date").eq("user_id",session.user.id).eq("schedule_date",schedule.schedule_date)
   ]);
   if(hotelError)throw hotelError;
   if(submissionError)throw submissionError;
@@ -1378,6 +1494,7 @@ async function loadHotelReviews(force=false){
     }
    });
   });
+  if(hotels.length>0&&hotels.every(item=>completed.get(item.id)?.claimed_at))appendCategoryCountdown(list,schedule,"Hotel Reviews");
   hotelReviewsLoaded=true;
  }catch(error){
   list.innerHTML='<div class="hotel-review-empty">'+taskEscape(error.message||"Could not load hotel listings.")+'</div>';
@@ -1387,7 +1504,7 @@ async function loadHotelReviews(force=false){
 let appReviewsLoaded=false;
 async function loadAppReviews(force=false){
  const list=$("app-review-list");
- if(!list||(!force&&appReviewsLoaded))return;
+ if(!list)return;
  list.innerHTML='<div class="app-review-empty">Loading apps…</div>';
  try{
   const {data:{session},error:sessionError}=await supabase.auth.getSession();
@@ -1402,9 +1519,13 @@ async function loadAppReviews(force=false){
    list.innerHTML='<div class="app-review-empty">Your account must be active before you can earn from App Reviews.</div>';
    return;
   }
+  const schedule=await getTaskScheduleStatus("app_reviews");
+  if(!schedule.is_scheduled_today){
+   list.innerHTML=lockedTaskHtml(schedule,"App Reviews");startScheduleCountdowns(list);appReviewsLoaded=false;return;
+  }
   const [{data:apps,error:appsError},{data:submissions,error:submissionError}]=await Promise.all([
    supabase.from("app_review_apps").select("id,app_name,description,icon_url").eq("is_active",true).order("display_order").order("app_name"),
-   supabase.from("app_review_submissions").select("id,app_id,rating,review_text,claimed_at").eq("user_id",session.user.id)
+   supabase.from("app_review_submissions").select("id,app_id,rating,review_text,claimed_at,schedule_date").eq("user_id",session.user.id).eq("schedule_date",schedule.schedule_date)
   ]);
   if(appsError)throw appsError;
   if(submissionError)throw submissionError;
@@ -1479,6 +1600,7 @@ async function loadAppReviews(force=false){
     }
    });
   });
+  if(apps.length>0&&apps.every(item=>completed.get(item.id)?.claimed_at))appendCategoryCountdown(list,schedule,"App Reviews");
   appReviewsLoaded=true;
  }catch(error){
   list.innerHTML='<div class="app-review-empty">'+taskEscape(error.message||"Could not load app listings.")+'</div>';
