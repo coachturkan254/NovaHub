@@ -523,3 +523,53 @@ h1 {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* NOVAHUB EMERALD GREEN & CHAMPAGNE THEME */
+:root {
+  --bg: #0b1713;
+  --surface: rgba(19, 39, 31, .94);
+  --surface-light: #203d31;
+  --blue: #2d7958;
+  --cyan: #d9c28a;
+  --white: #f7f3e8;
+  --muted: #b4c1b5;
+  --border: rgba(217, 194, 138, .22);
+  --success: #8ed3a9;
+  --danger: #ff8790;
+}
+body {
+  background:
+    radial-gradient(ellipse at 12% 20%, rgba(45,121,88,.25), transparent 40%),
+    radial-gradient(ellipse at 88% 80%, rgba(217,194,138,.10), transparent 38%),
+    #0b1713;
+}
+.auth-shell {
+  border-color: rgba(217,194,138,.25);
+  background: rgba(19,39,31,.92);
+  box-shadow: 0 30px 100px rgba(0,0,0,.48), 0 0 60px rgba(45,121,88,.10), inset 0 1px rgba(255,255,255,.055);
+}
+.auth-shell::before {
+  background: linear-gradient(90deg, transparent, #d9c28a, #2d7958, transparent);
+}
+.auth-shell::after { background: rgba(45,121,88,.12); }
+.accent, .eyebrow { color: #e2ce9b; }
+.accent { text-shadow: 0 0 18px rgba(217,194,138,.22); }
+.orbit-mark {
+  border-color: #d9c28a;
+  box-shadow: 0 0 18px rgba(217,194,138,.20), inset 0 0 12px rgba(217,194,138,.10);
+}
+.orbit-mark::after { border-color: #4b9b73; box-shadow: 0 0 12px rgba(45,121,88,.25); }
+.field input:focus, .field select:focus {
+  border-color: #d9c28a;
+  box-shadow: 0 0 0 3px rgba(217,194,138,.10), 0 0 22px rgba(217,194,138,.07);
+}
+#submit-button {
+  background: linear-gradient(105deg, #246747, #2d7958 58%, #b99c5c);
+  box-shadow: 0 10px 30px rgba(31,103,70,.28), inset 0 1px rgba(255,255,255,.2);
+}
+#submit-button:hover {
+  box-shadow: 0 15px 38px rgba(31,103,70,.35), 0 0 25px rgba(217,194,138,.10);
+}
+#switch-mode { color: #e2ce9b; }
+#switch-mode:hover { color: #fff; }
