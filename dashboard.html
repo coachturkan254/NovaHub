@@ -432,6 +432,63 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
  .wallet-card,.panel,.referral-panel{border-radius:20px 8px 20px 8px}
 }
 
+
+/* NOVAHUB WALLET CARD SIZE + CONSISTENT FOUR-CORNER CHAMFERS */
+.wallet-card,
+.task-card{
+  border-radius:0 !important;
+  clip-path:polygon(
+    12px 0,
+    calc(100% - 12px) 0,
+    100% 12px,
+    100% calc(100% - 12px),
+    calc(100% - 12px) 100%,
+    12px 100%,
+    0 calc(100% - 12px),
+    0 12px
+  );
+}
+.wallet-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.wallet-card{padding:17px 18px}
+.wallet-card.total{grid-column:1/-1;min-height:155px}
+.wallet-card.available,.wallet-card.weekly{grid-column:auto;min-height:132px}
+.wallet-card.expenses{grid-column:auto;min-height:82px;padding:12px 14px}
+.wallet-card.expenses .wallet-value{margin-top:8px;font-size:clamp(18px,2vw,24px)}
+.wallet-card.expenses .wallet-label{font-size:12px}
+.wallet-card.expenses .wallet-icon{font-size:16px}
+.task-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.task-card{padding:6px 7px;min-height:54px}
+.task-name{font-size:9px;gap:4px}
+.task-icon{font-size:11px}
+.task-reward{font-size:12px;margin-top:3px}
+.task-note{font-size:7px;margin-top:2px}
+@media(max-width:1000px){
+  .task-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .task-card{padding:6px}
+}
+@media(max-width:700px){
+  .wallet-grid{gap:8px}
+  .wallet-card{padding:13px 11px}
+  .wallet-card.total{min-height:132px}
+  .wallet-card.available,.wallet-card.weekly{min-height:118px}
+  .wallet-card.expenses{min-height:72px;padding:10px}
+  .wallet-card.expenses .wallet-value{font-size:17px;margin-top:6px}
+  .wallet-card.expenses .wallet-label{font-size:10px}
+  .wallet-card.expenses .wallet-icon{font-size:14px}
+  .task-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  .task-card{padding:5px;min-height:48px}
+  .task-name{font-size:8px;gap:3px}
+  .task-icon{font-size:10px}
+  .task-reward{font-size:10px;margin-top:3px}
+  .task-note{font-size:6px}
+}
+@media(max-width:360px){
+  .wallet-card{padding:11px 9px}
+  .wallet-card.total{min-height:122px}
+  .wallet-card.available,.wallet-card.weekly{min-height:108px}
+  .task-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
 </style>
 </head>
 
