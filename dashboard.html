@@ -493,13 +493,9 @@ button:focus-visible{outline:2px solid #d9c28a;outline-offset:3px}
     <article class="task-card"><div class="task-name"><span class="task-icon">▣</span>Teaching</div><div class="task-reward" id="task-balance-teaching">KES 0.00</div></article>
     <article class="task-card"><div class="task-name"><span class="task-icon">▶</span>YouTube Videos</div><div class="task-reward" id="task-balance-youtube">KES 0.00</div></article>
     <article class="task-card"><div class="task-name"><span class="task-icon">♪</span>TikTok Videos</div><div class="task-reward" id="task-balance-tiktok">KES 0.00</div></article>
-    <article class="task-card"><div class="task-name"><span class="task-icon">✧</span>AI Training</div><div class="task-reward" id="task-balance-ai_training">KES 0.00</div></article>
     <article class="task-card"><div class="task-name"><span class="task-icon">▯</span>App Reviews</div><div class="task-reward" id="task-balance-app_reviews">KES 0.00</div></article>
-    <article class="task-card"><div class="task-name"><span class="task-icon">✎</span>Writing &amp; Blogging</div><div class="task-reward" id="task-balance-writing_blogging">KES 0.00</div></article>
     <article class="task-card"><div class="task-name"><span class="task-icon">▤</span>Surveys</div><div class="task-reward" id="task-balance-surveys">KES 0.00</div></article>
-    <article class="task-card"><div class="task-name"><span class="task-icon">♧</span>Referral Balance</div><div class="task-reward" id="task-balance-affiliate">KES 0.00</div></article>
     <article class="task-card"><div class="task-name"><span class="task-icon">⌂</span>Hotel Reviews</div><div class="task-reward" id="task-balance-hotel_reviews">KES 0.00</div></article>
-    <article class="task-card"><div class="task-name"><span class="task-icon">♟</span>Games</div><div class="task-reward" id="task-balance-games">KES 0.00</div></article>
    </div>
 
    <div class="section-heading"><h3>Earnings Graph</h3></div>
@@ -1128,7 +1124,7 @@ async function loadDashboardBalances(userId,currency){
  const matchingWallets=(wallets||[]).filter(w=>String(w.currency||currencyCode).toUpperCase()===currencyCode);
  const balanceByType={};
  matchingWallets.forEach(w=>{balanceByType[w.wallet_type]=(balanceByType[w.wallet_type]||0)+Number(w.balance||0);});
- const available=matchingWallets.reduce((sum,w)=>sum+Number(w.balance||0),0);
+ const available=balanceByType.affiliate||0;
  const earnedTypes=new Set(["practice_reward","task_reward","referral_reward"]);
  const earned=(transactions||[]).filter(t=>earnedTypes.has(t.transaction_type)&&String(t.currency||currencyCode).toUpperCase()===currencyCode);
  const total=earned.reduce((sum,t)=>sum+Number(t.amount||0),0);
@@ -1139,7 +1135,7 @@ async function loadDashboardBalances(userId,currency){
  $("total-earnings").textContent=formatDashboardMoney(total,currencyCode);
  $("weekly-earnings").textContent=formatDashboardMoney(weekly,currencyCode);
  $("activation-expenses").textContent=formatDashboardMoney(expenses,currencyCode);
- ["affiliate","chatting","teaching","youtube","tiktok","ai_training","app_reviews","writing_blogging","surveys","hotel_reviews","games"].forEach(type=>{
+ ["chatting","teaching","surveys","app_reviews","hotel_reviews","tiktok","youtube"].forEach(type=>{
   const node=$("task-balance-"+type);
   if(node)node.textContent=formatDashboardMoney(balanceByType[type]||0,currencyCode);
  });
