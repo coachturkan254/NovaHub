@@ -105,30 +105,32 @@ begin
   v_words := cardinality(regexp_split_to_array(trim(v_submission.review_text), E'\\s+'));
   if v_words < 50 then raise exception 'Please write at least 50 words before claiming your reward.'; end if;
 
-  select p.country, upper(coalesce(p.currency, 'KES'))
-  into v_country, v_currency
-  from public.profiles p
-  where p.id = auth.uid() and p.account_status = 'active';
+  if not exists (
+    select 1 from public.profiles p
+    where p.id = auth.uid() and p.account_status = 'active'
+  ) then
+    raise exception 'Your account must be active to claim a reward.';
+  end if;
 
-  if v_country is null then raise exception 'Your active profile country is required.'; end if;
-
-  select r.reward_amount into v_amount
+  -- One worldwide rate: every eligible hotel review pays KES 150.
+  select r.reward_amount, upper(r.currency)
+  into v_amount, v_currency
   from public.hotel_review_rewards r
-  where lower(r.country) = lower(v_country)
-    and upper(r.currency) = v_currency
+  where upper(r.country) = 'GLOBAL'
+    and upper(r.currency) = 'KES'
     and r.is_active = true;
 
   if v_amount is null or v_amount <= 0 then
-    raise exception 'Hotel Reviews rewards have not yet been configured for your country.';
+    raise exception 'The worldwide Hotel Reviews reward has not been configured.';
   end if;
 
   insert into public.wallet_transactions(
     user_id, wallet_type, transaction_type, amount, currency,
-    description, reference_id, idempotency_key
+    description, idempotency_key
   )
   values (
     auth.uid(), 'hotel_reviews', 'task_reward', v_amount, v_currency,
-    'Hotel review writing reward', v_submission.id,
+    'Hotel review writing reward',
     'hotel_review_reward:' || v_submission.id::text
   )
   on conflict (idempotency_key) do nothing;
@@ -160,25 +162,33 @@ create policy "Members can update their unclaimed hotel submissions"
   using (user_id = auth.uid() and claimed_at is null)
   with check (user_id = auth.uid() and claimed_at is null);
 
--- Initial hotel catalogue. Images are representative property/hospitality photos.
+-- One worldwide reward rate: KES 150 per eligible review, regardless of member country.
+insert into public.hotel_review_rewards(country,currency,reward_amount,is_active)
+values ('GLOBAL','KES',150,true)
+on conflict (country,currency)
+do update set reward_amount=excluded.reward_amount,
+              is_active=true,
+              updated_at=now();
+
+-- Initial international hotel catalogue. Descriptions are neutral listing summaries.
 insert into public.hotel_review_hotels(hotel_name,location,description,image_url,display_order)
 select v.hotel_name,v.location,v.description,v.image_url,v.display_order
 from (values
  ('Sarova Stanley','Nairobi, Kenya','A historic luxury hotel in the heart of Nairobi, known for its classic city-centre setting. It offers dining, meeting facilities and convenient access to central business and cultural attractions.','https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200',1),
- ('Villa Rosa Kempinski','Westlands, Nairobi, Kenya','A luxury hotel in the Westlands area with elegant rooms, restaurants and wellness facilities. Its location makes it convenient for business visits, shopping and exploring Nairobi.','https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=1200',2),
+ ('Villa Rosa Kempinski','Nairobi, Kenya','A luxury hotel in Nairobi’s Westlands area with elegant rooms, restaurants and wellness facilities. Its location makes it convenient for business visits, shopping and exploring the city.','https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=1200',2),
  ('Fairmont The Norfolk','Nairobi, Kenya','A landmark Nairobi hotel with a long history and landscaped gardens. The property combines heritage character with restaurants, event spaces and access to the city centre.','https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=1200',3),
- ('Nairobi Serena Hotel','Nairobi, Kenya','A well-known upscale hotel near central Nairobi, featuring gardens, restaurants and conference facilities. It is positioned for both city stays and business travel.','https://images.unsplash.com/photo-1564501049412-61c2a3083791?w=1200',4),
- ('Radisson Blu Hotel Nairobi','Upper Hill, Nairobi, Kenya','A contemporary hotel in Nairobi’s Upper Hill business district. It offers guest rooms, dining, meeting facilities and access to major corporate offices.','https://images.unsplash.com/photo-1582719508461-905c673771fd?w=1200',5),
- ('Eka Hotel Nairobi','Mombasa Road, Nairobi, Kenya','A modern hotel along Mombasa Road, convenient for access between the airport and Nairobi city. Facilities include dining, meeting spaces and accommodation for business and leisure visitors.','https://images.unsplash.com/photo-1566665797739-1674de7a421a?w=1200',6),
- ('Ole-Sereni Hotel','Near Nairobi National Park, Nairobi, Kenya','A city hotel overlooking the Nairobi National Park area. Its setting offers a distinctive blend of urban convenience and views towards the park landscape.','https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=1200',7),
- ('Trademark Hotel','Village Market, Gigiri, Nairobi, Kenya','A stylish hotel located within the Village Market complex in Gigiri. Guests have convenient access to shops, restaurants and nearby diplomatic and business districts.','https://images.unsplash.com/photo-1590490360182-c33d57733427?w=1200',8),
- ('PrideInn Azure Hotel','Westlands, Nairobi, Kenya','A contemporary hotel in Westlands with accommodation, dining and event facilities. Its location provides access to Nairobi’s shopping, restaurants and business areas.','https://images.unsplash.com/photo-1596436889106-be35e843f974?w=1200',9),
- ('Giraffe Manor','Langata, Nairobi, Kenya','A distinctive boutique property in a leafy Nairobi suburb, widely known for its giraffe conservation setting. The experience is closely associated with the surrounding sanctuary and heritage-style house.','https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=1200',10),
- ('Sarova Whitesands Beach Resort & Spa','Bamburi Beach, Mombasa, Kenya','A beachfront resort on the Kenyan coast with pools, restaurants and leisure facilities. It is positioned for beach holidays and coastal activities near Mombasa.','https://images.unsplash.com/photo-1575429198097-0414ec08e8cd?w=1200',11),
- ('Leopard Beach Resort & Spa','Diani Beach, Kwale, Kenya','A resort set along Diani Beach on Kenya’s south coast. The property offers beach access, gardens, dining and facilities suited to relaxed coastal stays.','https://images.unsplash.com/photo-1573843981267-be1999ff37cd?w=1200',12),
- ('Diani Reef Beach Resort & Spa','Diani Beach, Kwale, Kenya','A coastal resort on Diani Beach with ocean-facing accommodation, swimming pools and dining options. Its location provides access to the area’s white-sand shoreline.','https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=1200',13),
- ('Voyager Beach Resort','Nyali, Mombasa, Kenya','A themed beachfront resort in Nyali, Mombasa, known for its family-friendly atmosphere and ocean setting. It offers pools, dining and access to the north coast beach area.','https://images.unsplash.com/photo-1540541338287-41700207dee6?w=1200',14),
- ('The Great Rift Valley Lodge & Golf Resort','Naivasha, Nakuru County, Kenya','A resort overlooking the Great Rift Valley near Lake Naivasha. The property is associated with scenic views, golf, outdoor activities and a quieter getaway setting.','https://images.unsplash.com/photo-1519821172141-b5d8d2d4f1d2?w=1200',15)
+ ('The Grand Palm Hotel Casino Convention Resort','Gaborone, Botswana','A large resort and conference property in Gaborone. It features accommodation, dining, leisure facilities and event spaces for business and holiday visitors.','https://images.unsplash.com/photo-1564501049412-61c2a3083791?w=1200',4),
+ ('Cape Grace','Cape Town, South Africa','A luxury waterfront hotel at the V&A Waterfront in Cape Town. Its setting offers views of the marina and Table Mountain, with restaurants and access to nearby attractions.','https://images.unsplash.com/photo-1582719508461-905c673771fd?w=1200',5),
+ ('The Oyster Box','Umhlanga, South Africa','A well-known seaside hotel overlooking the Indian Ocean near Durban. The property is recognised for its coastal setting, dining venues and classic hospitality style.','https://images.unsplash.com/photo-1566665797739-1674de7a421a?w=1200',6),
+ ('Mövenpick Hotel Mansour Eddahbi','Marrakech, Morocco','A contemporary hotel in Marrakech near the city’s convention district and gardens. It offers accommodation, restaurants, pools and facilities for meetings and leisure stays.','https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=1200',7),
+ ('The Nile Ritz-Carlton','Cairo, Egypt','A luxury hotel beside the Nile in central Cairo, close to major cultural landmarks. It offers river and city views, dining venues and extensive guest facilities.','https://images.unsplash.com/photo-1590490360182-c33d57733427?w=1200',8),
+ ('Hilton Zanzibar Nungwi Resort','Nungwi, Zanzibar, Tanzania','A beachfront resort on the northern coast of Zanzibar. The property offers ocean views, swimming pools, restaurants and access to the island’s beaches.','https://images.unsplash.com/photo-1596436889106-be35e843f974?w=1200',9),
+ ('Four Seasons Resort Seychelles','Mahé, Seychelles','A luxury resort set among tropical hills above Petite Anse beach on Mahé. Villas, ocean views and beach access are central features of the property.','https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=1200',10),
+ ('Marina Bay Sands','Singapore','A prominent integrated hotel and resort in Singapore’s Marina Bay district. It is known for its distinctive architecture, dining, shopping and rooftop attractions.','https://images.unsplash.com/photo-1575429198097-0414ec08e8cd?w=1200',11),
+ ('The Taj Mahal Palace','Mumbai, India','A historic luxury hotel overlooking the Gateway of India and Mumbai harbour. The property combines heritage architecture with restaurants and extensive guest services.','https://images.unsplash.com/photo-1573843981267-be1999ff37cd?w=1200',12),
+ ('Burj Al Arab Jumeirah','Dubai, United Arab Emirates','An iconic luxury hotel on its own island off the Dubai coastline. Its sail-shaped design, suites and high-end dining make it a distinctive part of the city skyline.','https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=1200',13),
+ ('The Ritz London','London, United Kingdom','A renowned luxury hotel in Piccadilly, central London. It is associated with traditional service, elegant interiors, afternoon tea and convenient access to major city attractions.','https://images.unsplash.com/photo-1540541338287-41700207dee6?w=1200',14),
+ ('Fairmont Banff Springs','Banff, Alberta, Canada','A historic resort set in the Canadian Rockies near Banff National Park. Its mountain setting, golf, spa and outdoor recreation make it a destination for year-round visitors.','https://images.unsplash.com/photo-1519821172141-b5d8d2d4f1d2?w=1200',15)
 ) as v(hotel_name,location,description,image_url,display_order)
 where not exists (
   select 1 from public.hotel_review_hotels h where lower(h.hotel_name)=lower(v.hotel_name)
