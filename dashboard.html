@@ -307,6 +307,21 @@ button:focus-visible{outline:2px solid #d9c28a;outline-offset:3px}
 .task-submit{display:grid;gap:9px;margin-top:12px}.task-submit textarea,.task-submit input{width:100%;padding:11px;border:1px solid var(--line,rgba(255,255,255,.15));border-radius:9px;background:rgba(0,0,0,.16);color:inherit;font:inherit;font-size:13px}.task-submit textarea{min-height:88px;resize:vertical}.task-submit button{border:0;border-radius:9px;padding:11px 14px;background:#2d7958;color:white;font-weight:700;cursor:pointer}.task-submit button:disabled{opacity:.55;cursor:wait}
 .task-message{font-size:12px;color:#d9c28a;min-height:16px}.task-empty{padding:22px;border:1px dashed var(--line,rgba(255,255,255,.15));border-radius:12px;color:var(--muted,#aab5c8);font-size:13px;line-height:1.6}
 
+
+/* Chatting and Teaching profile directory */
+.people-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:15px;margin-top:18px}
+.person-card{overflow:hidden;border:1px solid var(--border);border-radius:16px;background:var(--panel)}
+.person-photo{display:block;width:100%;height:190px;object-fit:cover;background:var(--surface2)}
+.person-info{padding:13px}.person-name{font-size:14px;font-weight:800}.person-place{margin-top:4px;color:var(--cyan);font-size:10px;font-weight:700}.person-bio{min-height:49px;margin-top:8px;color:var(--muted);font-size:11px;line-height:1.55}
+.person-tag{display:inline-flex;margin-top:9px;padding:5px 8px;border-radius:20px;background:rgba(45,121,88,.18);color:#8bd2a7;font-size:10px;font-weight:800}
+.person-action{width:100%;margin-top:12px;padding:11px;border:0;border-radius:9px;background:linear-gradient(120deg,#2d7958,#1f6245);color:#fff;font-size:11px;font-weight:800}
+.person-action:disabled{opacity:.65;cursor:wait}
+.practice-modal{position:fixed;inset:0;z-index:150;display:none;align-items:center;justify-content:center;padding:16px;background:#000b}
+.practice-modal.open{display:flex}.practice-dialog{width:min(100%,520px);max-height:90dvh;overflow:auto;padding:20px;border:1px solid var(--border);border-radius:18px;background:var(--surface)}
+.practice-head{display:flex;align-items:center;gap:12px}.practice-head img{width:54px;height:54px;border-radius:50%;object-fit:cover}.practice-head h3{font-size:16px}.practice-head p{margin-top:4px;color:var(--muted);font-size:11px}.practice-close{margin-left:auto;border:0;background:transparent;color:var(--text);font-size:24px}
+.practice-clock{margin:20px 0;padding:13px;border-radius:12px;background:var(--surface2);text-align:center;font-size:25px;font-weight:900;color:var(--cyan)}
+.practice-note{padding:12px;border:1px solid var(--border);border-radius:10px;color:var(--muted);font-size:12px;line-height:1.6}
+@media(max-width:700px){.people-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.person-photo{height:145px}.person-info{padding:10px}.person-bio{min-height:64px;font-size:10px}}
 </style>
 </head>
 
@@ -534,8 +549,14 @@ button:focus-visible{outline:2px solid #d9c28a;outline-offset:3px}
  </section>
 
   <!-- TASK PAGES -->
-  <section class="view" id="view-chatting"><div class="welcome"><h2><span>Chatting</span></h2><p>Available chatting activities. Open a task, follow its instructions and submit your work for review.</p></div><div class="panel"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><h3>Available chatting tasks</h3><button type="button" class="secondary-btn" id="chatting-refresh" style="padding:9px 13px;border-radius:9px;cursor:pointer">Refresh</button></div><div id="chatting-task-list" class="task-list"><div class="task-empty">Loading available tasks…</div></div><div id="chatting-task-status" class="task-message" role="status" style="margin-top:12px"></div></div></section>
-  <section class="view" id="view-teaching"><div class="welcome"><h2><span>Teaching</span></h2><p>Language teaching activities.</p></div><div class="panel"><h3>Teaching tasks</h3><div class="empty-panel">Your available teaching activities will appear here when the task system is connected.</div></div></section>
+  <section class="view" id="view-chatting">
+   <div class="welcome"><h2><span>Chatting</span></h2><p>Choose a conversation partner and enjoy a three-minute private conversation.</p></div>
+   <div class="panel"><h3>Conversation partners</h3><p class="panel-subtitle">Meet the profiles and choose who you'd like to talk with.</p><div id="chatting-profiles" class="people-grid"></div></div>
+  </section>
+  <section class="view" id="view-teaching">
+   <div class="welcome"><h2><span>Teaching</span></h2><p>Share a language you know and help someone practise for three minutes.</p></div>
+   <div class="panel"><h3>Language teaching partners</h3><p class="panel-subtitle">Choose a learner and the language lesson you'd like to teach.</p><div id="teaching-profiles" class="people-grid"></div></div>
+  </section>
   <section class="view" id="view-surveys"><div class="welcome"><h2><span>Surveys</span></h2><p>Survey opportunities.</p></div><div class="panel"><h3>Available surveys</h3><div class="empty-panel">Your available surveys will appear here when the task system is connected.</div></div></section>
   <section class="view" id="view-hotel"><div class="welcome"><h2><span>Hotel Reviews</span></h2><p>Hotel and travel review activities.</p></div><div class="panel"><h3>Hotel review tasks</h3><div class="empty-panel">Your available hotel reviews will appear here when the task system is connected.</div></div></section>
   <section class="view" id="view-youtube"><div class="welcome"><h2><span>YouTube Videos</span></h2><p>YouTube video activities.</p></div><div class="panel"><h3>YouTube tasks</h3><div class="empty-panel">Your available YouTube activities will appear here when the task system is connected.</div></div></section>
@@ -624,6 +645,14 @@ button:focus-visible{outline:2px solid #d9c28a;outline-offset:3px}
 </div>
 
 <div class="toast" id="toast"></div>
+<div class="practice-modal" id="practice-modal" role="dialog" aria-modal="true" aria-labelledby="practice-title">
+ <div class="practice-dialog">
+  <div class="practice-head"><img id="practice-photo" src="" alt=""><div><h3 id="practice-title">Conversation</h3><p id="practice-subtitle">Private practice session</p></div><button class="practice-close" id="practice-close" aria-label="Close">×</button></div>
+  <div class="practice-clock" id="practice-clock">03:00</div>
+  <div class="practice-note" id="practice-note">Your conversation service is being connected. The profile directory is ready; sessions and rewards will be enabled after the secure AI and wallet connection is completed.</div>
+ </div>
+</div>
+
 
 <script type="module">
 import {supabase} from "./supabase.js";
@@ -659,13 +688,83 @@ const titles={
  profile:"My Profile",settings:"Settings",support:"Support",upgrade:"Upgrade"
 };
 
+
+const chattingPeople=[
+ ["Emily Carter","United States","I enjoy travel stories, books and meeting people from different cultures.","women/44"],
+ ["Oliver Bennett","United Kingdom","A friendly conversation lover who enjoys football and weekend hikes.","men/32"],
+ ["Sophie Martin","France","Coffee enthusiast, art lover and curious about everyday life around the world.","women/68"],
+ ["James Walker","Canada","I like technology, nature and thoughtful conversations.","men/46"],
+ ["Charlotte Wilson","Australia","Beach walks, music and discovering new places make me happy.","women/12"],
+ ["Henry Thompson","Ireland","A relaxed person who enjoys history, humour and learning new things.","men/52"],
+ ["Amelia Brooks","United States","I love cooking, films and hearing different perspectives.","women/21"],
+ ["Lucas Meyer","Germany","Interested in design, cycling and exploring new ideas.","men/75"],
+ ["Grace Taylor","New Zealand","Outdoor adventures, photography and friendly chats are my favourites.","women/32"],
+ ["Daniel Harris","United Kingdom","Music fan, keen traveller and always ready for a good discussion.","men/14"],
+ ["Isabella Rossi","Italy","I enjoy food, culture, languages and sharing travel tips.","women/49"],
+ ["Ethan Clark","Canada","A sports fan who also enjoys science and creative projects.","men/22"],
+ ["Mia Anderson","Australia","I like animals, nature documentaries and learning about other cultures.","women/24"],
+ ["Alexander Scott","United States","Books, basketball and interesting conversations keep me busy.","men/65"],
+ ["Ella Thompson","Ireland","I enjoy painting, podcasts and discovering local traditions.","women/5"],
+ ["Leo Fischer","Germany","Curious about languages, technology and life in different countries.","men/11"],
+ ["Hannah Moore","United Kingdom","I love gardening, baking and swapping stories about daily life.","women/23"],
+ ["Noah Williams","New Zealand","A nature lover who enjoys hiking, photography and travel.","men/18"],
+ ["Zoe Laurent","France","Passionate about cinema, fashion and meeting new perspectives.","women/17"],
+ ["Benjamin Reed","United States","I enjoy history, road trips and talking about new ideas.","men/29"]
+];
+const teachingPeople=[
+ ["Oliver Grant","United Kingdom","Learning Swahili for an upcoming trip and keen to practise speaking.","Swahili","men/32"],
+ ["Chloe Bennett","United States","Beginner Swahili learner who enjoys practical everyday phrases.","Swahili","women/44"],
+ ["Ethan Brooks","Canada","Would love to learn conversational Swahili and local expressions.","Swahili","men/46"],
+ ["Amelia Scott","Australia","Practising Swahili greetings, introductions and simple conversations.","Swahili","women/12"],
+ ["Liam Parker","Cameroon","Interested in learning Nigerian Pidgin expressions and everyday conversation.","Pidgin","men/14"],
+ ["Maya Johnson","United States","Learning West African Pidgin for friends and travel.","Pidgin","women/21"],
+ ["Noah Martin","United Kingdom","Wants to practise French conversation with a patient teacher.","French","men/52"],
+ ["Emma Wilson","Canada","Learning beginner English conversation and pronunciation.","English","women/68"],
+ ["Lucas Brown","Germany","Practising Spanish phrases for travel and daily situations.","Spanish","men/75"],
+ ["Sofia Clark","United States","Wants to build confidence speaking conversational German.","German","women/49"],
+ ["Jack Moore","Australia","Learning basic Arabic greetings and useful expressions.","Arabic","men/22"],
+ ["Ava Reed","Ireland","Interested in beginner Japanese conversation and introductions.","Japanese","women/5"],
+ ["Mason Taylor","New Zealand","Practising Italian for an upcoming holiday.","Italian","men/65"],
+ ["Lily Harris","United Kingdom","Learning Portuguese greetings and everyday phrases.","Portuguese","women/23"],
+ ["Benjamin Lee","Canada","Wants to practise Mandarin conversation at beginner level.","Mandarin","men/18"],
+ ["Isla Walker","Australia","Learning Spanish and looking for relaxed speaking practice.","Spanish","women/24"],
+ ["Elijah Scott","United States","Interested in learning basic Swahili words and phrases.","Swahili","men/29"],
+ ["Freya Martin","France","Practising English conversation for work and travel.","English","women/17"],
+ ["Theo Anderson","United Kingdom","Learning Yoruba greetings and common expressions.","Yoruba","men/11"],
+ ["Ruby Fischer","Germany","Would like to learn conversational Pidgin and common phrases.","Pidgin","women/32"]
+];
+function renderPeople(){
+ const chat=$("chatting-profiles"),teach=$("teaching-profiles");
+ if(chat)chat.innerHTML=chattingPeople.map((p,i)=>personCard(p,i,"chat")).join("");
+ if(teach)teach.innerHTML=teachingPeople.map((p,i)=>personCard(p,i,"teach")).join("");
+ document.querySelectorAll("[data-practice]").forEach(btn=>btn.addEventListener("click",()=>openPractice(btn.dataset.kind,Number(btn.dataset.index))));
+}
+function personCard(p,i,kind){
+ const image="https://randomuser.me/api/portraits/"+p[3+(kind==="teach"?1:0)]+".jpg";
+ const name=p[0],place=p[1],bio=p[2],tag=kind==="teach"?"Teach "+p[3]:"Conversation partner";
+ return '<article class="person-card"><img class="person-photo" loading="lazy" src="'+image+'" alt="Portrait of '+taskEscape(name)+'"><div class="person-info"><div class="person-name">'+taskEscape(name)+'</div><div class="person-place">'+taskEscape(place)+'</div><div class="person-bio">'+taskEscape(bio)+'</div><span class="person-tag">'+taskEscape(tag)+'</span><button class="person-action" type="button" data-practice="1" data-kind="'+kind+'" data-index="'+i+'">'+(kind==="teach"?"Teach "+taskEscape(p[3]):"Chat with "+taskEscape(name))+'</button></div></article>';
+}
+function openPractice(kind,index){
+ const p=(kind==="teach"?teachingPeople:chattingPeople)[index];if(!p)return;
+ const image="https://randomuser.me/api/portraits/"+p[kind==="teach"?4:3]+".jpg";
+ $("practice-photo").src=image;$("practice-photo").alt="Portrait of "+p[0];
+ $("practice-title").textContent=kind==="teach"?"Teach "+p[3]+" with "+p[0]:"Chat with "+p[0];
+ $("practice-subtitle").textContent=p[0]+" · "+p[1];
+ $("practice-clock").textContent="03:00";
+ $("practice-note").textContent="This private three-minute "+(kind==="teach"?"language lesson":"conversation")+" will start when the secure conversation service is connected. Reward claims will be enabled only after the backend verifies a completed session.";
+ $("practice-modal").classList.add("open");
+}
+$("practice-close")?.addEventListener("click",()=>$("practice-modal").classList.remove("open"));
+$("practice-modal")?.addEventListener("click",e=>{if(e.target.id==="practice-modal")$("practice-modal").classList.remove("open")});
+renderPeople();
+
 function showView(name){
  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));
  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
  $("page-title").textContent=titles[name]||"Dashboard";
  closeMenu();
  window.scrollTo({top:0,behavior:"smooth"});
- if(name==="chatting")loadChattingTasks();
+ if(name==="chatting"||name==="teaching")renderPeople();
 }
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
 
