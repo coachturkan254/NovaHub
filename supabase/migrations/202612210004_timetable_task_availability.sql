@@ -623,3 +623,29 @@ revoke all on function public.start_survey() from public,anon;
 revoke all on function public.submit_survey(uuid,jsonb) from public,anon;
 grant execute on function public.start_survey() to authenticated;
 grant execute on function public.submit_survey(uuid,jsonb) to authenticated;
+
+-- Backfill already-earned completions so members do not repeat an item
+-- during the same EAT timetable date immediately after this migration.
+insert into public.task_schedule_completions(user_id,task_key,item_key,schedule_date,source_table,source_id,completed_at)
+select s.user_id,'app_reviews',s.app_id::text,s.schedule_date,'app_review_submissions',s.id,coalesce(s.claimed_at,s.created_at)
+from public.app_review_submissions s
+where s.claimed_at is not null
+on conflict on constraint task_schedule_completion_unique do nothing;
+
+insert into public.task_schedule_completions(user_id,task_key,item_key,schedule_date,source_table,source_id,completed_at)
+select s.user_id,'hotel_reviews',s.hotel_id::text,s.schedule_date,'hotel_review_submissions',s.id,coalesce(s.claimed_at,s.created_at)
+from public.hotel_review_submissions s
+where s.claimed_at is not null
+on conflict on constraint task_schedule_completion_unique do nothing;
+
+insert into public.task_schedule_completions(user_id,task_key,item_key,schedule_date,source_table,source_id,completed_at)
+select s.user_id,s.activity_type,s.person_key,s.schedule_date,'practice_sessions',s.id,coalesce(s.claimed_at,s.created_at)
+from public.practice_sessions s
+where s.claimed_at is not null
+on conflict on constraint task_schedule_completion_unique do nothing;
+
+insert into public.task_schedule_completions(user_id,task_key,item_key,schedule_date,source_table,source_id,completed_at)
+select s.user_id,'surveys','daily-survey',s.schedule_date,'survey_sessions',s.id,coalesce(s.submitted_at,s.created_at)
+from public.survey_sessions s
+where s.status='submitted'
+on conflict on constraint task_schedule_completion_unique do nothing;
