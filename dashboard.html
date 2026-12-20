@@ -3,1206 +3,570 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080F22">
-<title>NovaHub — My Dashboard</title>
-
+<title>NovaHub — Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
 <style>
-:root {
-  --bg:#080F22;
-  --surface:#111C35;
-  --surface2:#192744;
-  --text:#F5F8FF;
-  --muted:#9EACC5;
-  --blue:#247BFA;
-  --cyan:#39D7F4;
-  --green:#079875;
-  --purple:#6246B5;
-  --red:#A33F59;
-  --border:rgba(174,199,255,.10);
+:root{
+ --bg:#080f22;--surface:#111c35;--surface2:#192744;--text:#f5f8ff;
+ --muted:#9eacc5;--blue:#247bfa;--cyan:#39d7f4;--border:rgba(174,199,255,.11);
+ --panel:linear-gradient(145deg,#192844,#14213b);
 }
-
-* {box-sizing:border-box;margin:0;padding:0}
-
-body {
-  min-height:100vh;
-  font-family:Inter,sans-serif;
-  color:var(--text);
-  background:
-    radial-gradient(ellipse at 80% 0%,rgba(36,123,250,.13),transparent 35%),
-    radial-gradient(ellipse at 0% 65%,rgba(65,64,180,.08),transparent 40%),
-    var(--bg);
+body.light{
+ --bg:#f1f5fc;--surface:#fff;--surface2:#e8eef9;--text:#14213a;
+ --muted:#64748b;--border:rgba(35,65,110,.14);
+ --panel:linear-gradient(145deg,#fff,#edf3fc);
 }
-
-button {font:inherit;cursor:pointer}
-button:focus-visible {outline:2px solid var(--cyan);outline-offset:3px}
-[hidden] {display:none!important}
-
-.loading-screen {
-  min-height:100vh;
-  display:grid;
-  place-items:center;
-  text-align:center;
-  color:var(--cyan);
-  font-size:13px;
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ min-height:100vh;font-family:Inter,sans-serif;color:var(--text);
+ background:radial-gradient(ellipse at 80% 0%,rgba(36,123,250,.13),transparent 35%),var(--bg);
+ transition:background .25s,color .25s;
 }
+button{font:inherit;cursor:pointer}
+[hidden]{display:none!important}
+.loading{min-height:100vh;display:grid;place-items:center;color:var(--cyan);font-size:13px}
+.spinner{width:36px;height:36px;border:3px solid #ffffff20;border-top-color:var(--cyan);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes appear{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 
-.loader {
-  width:38px;height:38px;
-  border:3px solid rgba(57,215,244,.15);
-  border-top-color:var(--cyan);
-  border-radius:50%;
-  animation:spin .8s linear infinite;
-  margin:0 auto 15px;
+.drawer-backdrop{
+ position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.56);
+ opacity:0;visibility:hidden;transition:.25s;
 }
-
-.layout {min-height:100vh}
-
-.sidebar {
-  position:fixed;
-  inset:0 auto 0 0;
-  z-index:50;
-  width:255px;
-  padding:27px 17px;
-  display:flex;
-  flex-direction:column;
-  background:rgba(9,19,40,.98);
-  border-right:1px solid var(--border);
-  transform:translateX(0);
-  transition:transform .3s ease;
-  overflow-y:auto;
+.drawer-backdrop.open{opacity:1;visibility:visible}
+.sidebar{
+ position:fixed;inset:0 auto 0 0;z-index:90;
+ width:min(76vw,330px);height:100dvh;overflow-y:auto;
+ display:flex;flex-direction:column;padding:20px 14px 16px;
+ background:var(--surface);border-right:1px solid var(--border);
+ box-shadow:15px 0 45px #0003;
+ transform:translateX(-105%);transition:transform .28s ease;
 }
-
-.brand {
-  display:flex;
-  align-items:center;
-  gap:13px;
-  padding:5px 12px;
-  margin-bottom:45px;
+.sidebar.open{transform:translateX(0)}
+.brand{display:flex;align-items:center;gap:12px;padding:8px 10px 24px}
+.orbit{width:37px;height:37px;border:2px solid var(--cyan);border-radius:50%;position:relative;display:grid;place-items:center}
+.orbit:before{content:"";width:11px;height:11px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--blue))}
+.orbit:after{content:"";position:absolute;width:48px;height:17px;border:1.5px solid var(--blue);border-radius:50%;transform:rotate(-35deg)}
+.brand-name{font-size:21px;font-weight:900;letter-spacing:-1px}
+.brand-name span{color:var(--cyan)}
+.nav-group{margin:8px 0 13px}
+.nav-heading{padding:9px 12px;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:1.6px}
+.nav-list{display:grid;gap:3px}
+.nav-item{
+ width:100%;display:flex;align-items:center;gap:12px;padding:11px 12px;
+ color:var(--muted);background:transparent;border:0;border-radius:11px;
+ text-align:left;font-size:12px;font-weight:600;transition:.18s;
 }
-
-.orbit {
-  width:40px;height:40px;
-  border:2px solid var(--cyan);
-  border-radius:50%;
-  position:relative;
-  display:grid;
-  place-items:center;
-  box-shadow:0 0 18px rgba(57,215,244,.22);
+.nav-item:hover,.nav-item.active{color:var(--text);background:rgba(36,123,250,.14)}
+.nav-item.active{box-shadow:inset 3px 0 var(--cyan)}
+.nav-ico{width:21px;text-align:center;font-size:17px}
+.upgrade-card{
+ display:flex;align-items:center;gap:12px;margin:10px 3px 16px;padding:14px;
+ border:1px solid rgba(244,198,106,.25);border-radius:14px;
+ background:linear-gradient(120deg,rgba(244,198,106,.16),rgba(36,123,250,.13));
+ color:var(--text);text-align:left;
 }
+.upgrade-card .crown{font-size:23px;color:#f4c66a}
+.upgrade-card strong{display:block;font-size:12px}
+.upgrade-card small{display:block;color:var(--muted);font-size:9px;margin-top:4px}
+.member-footer{margin-top:auto;padding-top:14px;border-top:1px solid var(--border)}
+.member-row{display:flex;align-items:center;gap:10px;padding:10px 5px}
+.member-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--cyan));display:grid;place-items:center;color:white;font-weight:800;overflow:hidden;flex:none}
+.member-avatar img{width:100%;height:100%;object-fit:cover}
+.member-meta{min-width:0;flex:1}
+.member-meta strong{display:block;font-size:11px;overflow:hidden;text-overflow:ellipsis}
+.member-meta small{display:block;color:var(--muted);font-size:9px;margin-top:4px}
+.logout{width:100%;padding:11px;border:1px solid #ff839533;border-radius:10px;background:#ff839510;color:#ff9baa;font-size:11px;font-weight:700}
 
-.orbit:before {
-  content:"";
-  width:12px;height:12px;
-  border-radius:50%;
-  background:linear-gradient(135deg,var(--cyan),var(--blue));
+.main{max-width:1700px;margin:auto;padding:24px 34px 65px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:25px}
+.top-left{display:flex;align-items:center;gap:13px}
+.menu-button,.top-action{
+ border:1px solid var(--border);background:var(--surface);color:var(--text);
+ border-radius:12px;min-width:42px;height:42px;padding:0 12px;
+ display:grid;place-items:center;font-size:19px;
 }
+.menu-button{display:grid}
+.page-eyebrow{font-size:9px;letter-spacing:1.4px;color:var(--muted);font-weight:800;margin-bottom:5px}
+.page-title{font-size:21px;font-weight:800}
+.top-actions{display:flex;align-items:center;gap:9px}
+.country-flag{font-size:23px;line-height:1}
+.top-action{font-size:18px}
+.profile-button{width:43px;height:43px;border:2px solid rgba(57,215,244,.5);border-radius:50%;overflow:hidden;background:linear-gradient(135deg,var(--blue),var(--cyan));color:white;display:grid;place-items:center;font-size:17px}
+.profile-button img{width:100%;height:100%;object-fit:cover}
+.account-notice{display:none;margin-bottom:16px;padding:12px 15px;border-radius:12px;background:#f4bd4b14;border:1px solid #f4bd4b35;color:#e9b95d;font-size:11px;line-height:1.6}
 
-.orbit:after {
-  content:"";
-  position:absolute;
-  width:52px;height:18px;
-  border:1.5px solid var(--blue);
-  border-radius:50%;
-  transform:rotate(-35deg);
+.view{display:none;animation:appear .3s ease}
+.view.active{display:block}
+.welcome{position:relative;overflow:hidden;padding:24px 27px;margin-bottom:19px;border:1px solid #39d7f422;border-radius:20px;background:linear-gradient(110deg,#11284b,#10203c 75%)}
+.welcome:after{content:"✦";position:absolute;right:30px;top:0;color:#39d7f420;font-size:95px}
+.welcome .eyebrow{font-size:10px;color:#a8c4e9;letter-spacing:1.2px}
+.welcome h2{font-size:clamp(24px,3vw,32px);font-weight:850;letter-spacing:-1px;margin:8px 0}
+.welcome h2 span{color:#39d7f4}
+.welcome p{font-size:12px;color:#b1c3de}
+.member-banner{display:flex;align-items:center;gap:13px;min-height:80px;padding:18px 22px;margin-bottom:27px;border:1px solid #39d7f422;border-radius:17px;background:linear-gradient(105deg,#123b55,#16435c)}
+.member-icon{font-size:25px;color:#39d7f4}
+.member-count{font-size:clamp(19px,2.5vw,27px);font-weight:800}
+.section-heading{display:flex;align-items:center;justify-content:space-between;margin:29px 0 17px}
+.section-heading h3{font-size:21px;font-weight:800;letter-spacing:-.5px}
+.wallet-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.wallet-card{min-width:0;padding:20px 22px;border-radius:19px;position:relative;overflow:hidden;color:white;box-shadow:0 9px 22px #0002}
+.wallet-card.available{grid-column:1/-1;min-height:170px;background:linear-gradient(125deg,#1762b7,#1d58a5)}
+.wallet-card.total{min-height:145px;background:linear-gradient(135deg,#078a70,#087a66)}
+.wallet-card.weekly{min-height:145px;background:linear-gradient(135deg,#6045a5,#4d3b91)}
+.wallet-card.expenses{grid-column:1/-1;min-height:125px;background:linear-gradient(125deg,#98465c,#713b52)}
+.wallet-label{display:flex;align-items:center;gap:10px;font-size:clamp(13px,1.5vw,17px)}
+.wallet-icon{font-size:21px}
+.wallet-value{margin-top:17px;font-size:clamp(25px,3vw,37px);font-weight:850;letter-spacing:-1px;overflow-wrap:anywhere}
+.wallet-note{margin-top:8px;font-size:12px;color:#ffffffcc}
+.task-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.task-card{min-width:0;padding:15px 16px;border:1px solid var(--border);border-radius:16px;background:var(--panel)}
+.task-name{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:700;line-height:1.5}
+.task-icon{color:#91b9ff;font-size:17px}
+.task-reward{margin-top:12px;font-size:22px;font-weight:850}
+.task-note{margin-top:4px;color:var(--muted);font-size:9px}
+.panel{padding:22px;border:1px solid var(--border);border-radius:19px;background:var(--panel)}
+.panel h3{font-size:17px;font-weight:800}
+.panel-subtitle{color:var(--muted);font-size:10px;margin-top:6px}
+.graph-panel,.timetable{margin-top:27px}
+.graph-legend{display:flex;align-items:center;gap:9px;margin-top:25px;font-size:12px}
+.legend-dot{width:7px;height:30px;border-radius:8px;background:#80a9ff}
+.legend-value{font-size:16px;font-weight:750;margin-top:4px}
+.chart-wrap{width:100%;margin-top:22px;overflow:hidden}
+.chart-wrap svg{width:100%;height:auto;display:block}
+.chart-grid{stroke:rgba(178,198,231,.15);stroke-width:1;stroke-dasharray:5 7}
+.chart-label{fill:var(--muted);font-size:11px;font-family:Inter,sans-serif}
+.chart-line{fill:none;stroke:#80a9ff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.chart-area{fill:url(#chartFill)}
+.chart-empty{text-align:center;color:var(--muted);font-size:10px;margin-top:10px}
+.schedule-list{display:grid;gap:10px;margin-top:17px}
+.schedule-row{display:grid;grid-template-columns:105px 1fr;gap:12px;padding:14px 15px;border:1px solid var(--border);border-radius:12px;background:#ffffff06}
+.schedule-day{font-size:12px;font-weight:800;color:#80a9ff}
+.schedule-activities{font-size:11px;color:var(--text);line-height:1.7}
+.empty-panel{padding:28px 18px;margin-top:15px;border:1px dashed var(--border);border-radius:14px;text-align:center;color:var(--muted);font-size:11px;line-height:1.8}
+.profile-list{display:grid;margin-top:15px}
+.profile-item{display:flex;justify-content:space-between;gap:15px;padding:14px 0;border-bottom:1px solid var(--border);font-size:11px}
+.profile-item span{color:var(--muted)}
+.profile-item strong{text-align:right;overflow-wrap:anywhere}
+.referral-link{display:flex;gap:10px;margin-top:15px}
+.referral-link input{flex:1;min-width:0;padding:13px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-size:11px}
+.primary-button{padding:12px 17px;border:0;border-radius:10px;background:linear-gradient(120deg,#247bfa,#1464d9);color:white;font-size:11px;font-weight:800}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:15px 0;border-bottom:1px solid var(--border);font-size:12px}
+.theme-switch{border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:20px;padding:8px 13px;font-size:11px}
+.photo-input{display:none}
+.toast{position:fixed;z-index:120;right:18px;bottom:18px;padding:13px 18px;border:1px solid #39d7f444;border-radius:12px;background:#142f50;color:white;font-size:12px;opacity:0;transform:translateY(10px);pointer-events:none;transition:.25s}
+.toast.show{opacity:1;transform:translateY(0)}
+
+@media(max-width:1000px){.task-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.main{padding-left:25px;padding-right:25px}}
+@media(min-width:701px){
+ .sidebar{width:270px;transform:translateX(-105%)}
+ .sidebar.open{transform:translateX(0)}
+ .main{padding-left:34px;padding-right:34px}
 }
-
-.brand-name {font-size:22px;font-weight:900;letter-spacing:-1px}
-.brand-name span {color:var(--cyan)}
-
-.nav-label {
-  padding:0 13px;
-  margin-bottom:13px;
-  color:#7184A5;
-  font-size:10px;
-  font-weight:800;
-  letter-spacing:1.7px;
+@media(max-width:700px){
+ .main{padding:17px 14px 45px}
+ .page-title{font-size:19px}
+ .topbar{margin-bottom:22px}
+ .welcome{padding:22px 19px}
+ .welcome h2{font-size:25px}
+ .welcome:after{right:12px;font-size:75px}
+ .member-banner{min-height:76px;padding:16px 17px;margin-bottom:24px}
+ .member-count{font-size:21px}
+ .section-heading{margin:25px 0 14px}
+ .section-heading h3{font-size:20px}
+ .wallet-grid{gap:10px}
+ .wallet-card{padding:17px 15px;border-radius:17px}
+ .wallet-card.available{min-height:158px}
+ .wallet-card.total,.wallet-card.weekly{min-height:145px}
+ .wallet-card.expenses{min-height:115px}
+ .wallet-value{font-size:clamp(22px,6vw,31px)}
+ .wallet-note{font-size:11px}
+ .task-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .task-card{padding:13px 12px}
+ .task-name{font-size:11px}
+ .panel{padding:17px}
+ .schedule-row{grid-template-columns:76px 1fr;padding:12px 10px;gap:8px}
+ .schedule-day{font-size:11px}
+ .schedule-activities{font-size:10px}
+ .referral-link{flex-direction:column}
 }
-
-.nav {display:grid;gap:7px}
-
-.nav button {
-  width:100%;
-  display:flex;
-  align-items:center;
-  gap:13px;
-  padding:13px;
-  color:var(--muted);
-  background:transparent;
-  border:0;
-  border-radius:12px;
-  text-align:left;
-  font-size:13px;
-  font-weight:600;
-  transition:.2s;
-}
-
-.nav button:hover,.nav button.active {
-  color:white;
-  background:linear-gradient(100deg,rgba(36,123,250,.23),rgba(57,215,244,.08));
-}
-
-.nav button.active {box-shadow:inset 3px 0 var(--cyan)}
-.nav-icon {width:22px;text-align:center;font-size:18px}
-
-.sidebar-bottom {margin-top:auto;padding-top:25px}
-
-.support-box {
-  padding:16px;
-  margin-bottom:14px;
-  border:1px solid var(--border);
-  border-radius:15px;
-  background:linear-gradient(135deg,rgba(36,123,250,.15),rgba(57,215,244,.06));
-}
-
-.support-box strong {font-size:12px}
-.support-box p {
-  color:var(--muted);
-  font-size:11px;
-  line-height:1.7;
-  margin-top:7px;
-}
-
-.logout {
-  width:100%;
-  padding:13px;
-  border:1px solid rgba(255,120,140,.18);
-  border-radius:11px;
-  background:rgba(255,90,110,.07);
-  color:#FF9BAA;
-  font-size:12px;
-  font-weight:700;
-}
-
-.sidebar-overlay {
-  display:none;
-  position:fixed;
-  inset:0;
-  z-index:40;
-  background:rgba(0,0,0,.65);
-  backdrop-filter:blur(3px);
-}
-
-.main {
-  width:calc(100% - 255px);
-  margin-left:255px;
-  padding:29px 36px 65px;
-  max-width:1700px;
-}
-
-.topbar {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:15px;
-  margin-bottom:27px;
-}
-
-.top-left {display:flex;align-items:center;gap:13px}
-
-.menu-toggle {
-  display:none;
-  border:1px solid var(--border);
-  background:var(--surface);
-  color:white;
-  border-radius:12px;
-  padding:10px 13px;
-}
-
-.eyebrow {
-  color:var(--muted);
-  font-size:10px;
-  font-weight:700;
-  letter-spacing:1.1px;
-  margin-bottom:6px;
-}
-
-.page-title {font-size:22px;font-weight:800;letter-spacing:-.6px}
-
-.user-area {display:flex;align-items:center;gap:12px}
-.user-info {text-align:right}
-.user-info strong {display:block;font-size:12px}
-.user-info small {color:var(--muted);font-size:10px}
-
-.avatar {
-  width:43px;height:43px;
-  display:grid;
-  place-items:center;
-  border-radius:14px;
-  background:linear-gradient(135deg,var(--blue),var(--cyan));
-  color:white;
-  font-weight:900;
-}
-
-.welcome {
-  position:relative;
-  overflow:hidden;
-  padding:24px 27px;
-  margin-bottom:19px;
-  border:1px solid rgba(57,215,244,.12);
-  border-radius:20px;
-  background:linear-gradient(110deg,#11284B,#10203C 75%);
-  animation:appear .55s ease both;
-}
-
-.welcome:after {
-  content:"✦";
-  position:absolute;
-  right:35px;top:0;
-  color:rgba(57,215,244,.13);
-  font-size:105px;
-}
-
-.welcome h2 {
-  font-size:clamp(23px,3vw,32px);
-  font-weight:850;
-  letter-spacing:-1.1px;
-  margin:7px 0;
-}
-
-.welcome h2 span {color:var(--cyan)}
-.welcome p {color:#B1C3DE;font-size:12px;line-height:1.7}
-
-.account-notice {
-  display:none;
-  margin:0 0 17px;
-  padding:12px 15px;
-  border:1px solid rgba(255,190,70,.2);
-  border-radius:12px;
-  background:rgba(255,190,70,.07);
-  color:#FFD17A;
-  font-size:11px;
-  line-height:1.6;
-}
-
-.member-banner {
-  display:flex;
-  align-items:center;
-  gap:13px;
-  min-height:80px;
-  padding:18px 22px;
-  margin-bottom:27px;
-  border:1px solid rgba(57,215,244,.13);
-  border-radius:17px;
-  background:linear-gradient(105deg,#123B55,#16435C);
-  box-shadow:0 10px 30px rgba(0,0,0,.12);
-  animation:appear .65s ease both;
-}
-
-.member-icon {font-size:25px;color:var(--cyan)}
-.member-count {font-size:clamp(19px,2.5vw,27px);font-weight:800;letter-spacing:-.6px}
-.member-count span {color:#FFFFFF}
-
-.section-heading {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  margin:29px 0 17px;
-}
-
-.section-heading h3 {font-size:21px;font-weight:800;letter-spacing:-.5px}
-.section-heading small {color:var(--muted);font-size:10px}
-
-.wallet-grid {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:15px;
-}
-
-.wallet-card {
-  min-width:0;
-  padding:20px 22px;
-  border-radius:19px;
-  position:relative;
-  overflow:hidden;
-  box-shadow:0 9px 22px rgba(0,0,0,.12);
-  transition:transform .25s,filter .25s;
-}
-
-.wallet-card:hover {transform:translateY(-3px);filter:brightness(1.07)}
-
-.wallet-card.available {
-  grid-column:1/-1;
-  min-height:170px;
-  background:linear-gradient(125deg,#1762B7,#1D58A5);
-}
-
-.wallet-card.total {
-  min-height:145px;
-  background:linear-gradient(135deg,#078A70,#087A66);
-}
-
-.wallet-card.weekly {
-  min-height:145px;
-  background:linear-gradient(135deg,#6045A5,#4D3B91);
-}
-
-.wallet-card.expenses {
-  grid-column:1/-1;
-  min-height:125px;
-  background:linear-gradient(125deg,#98465C,#713B52);
-}
-
-.wallet-card:after {
-  content:"";
-  position:absolute;
-  width:150px;height:150px;
-  border-radius:50%;
-  right:-65px;bottom:-95px;
-  background:rgba(255,255,255,.055);
-}
-
-.wallet-label {
-  display:flex;
-  align-items:center;
-  gap:10px;
-  font-size:clamp(13px,1.5vw,17px);
-  color:rgba(255,255,255,.92);
-  font-weight:500;
-}
-
-.wallet-icon {font-size:21px}
-.wallet-value {
-  position:relative;
-  z-index:1;
-  margin-top:17px;
-  font-size:clamp(25px,3vw,37px);
-  font-weight:850;
-  letter-spacing:-1px;
-  overflow-wrap:anywhere;
-}
-
-.wallet-note {
-  margin-top:8px;
-  font-size:12px;
-  color:rgba(255,255,255,.8);
-}
-
-.task-grid {
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:12px;
-}
-
-.task-card {
-  min-width:0;
-  padding:15px 16px;
-  border:1px solid rgba(174,199,255,.09);
-  border-radius:16px;
-  background:linear-gradient(140deg,#192B4B,#15233D);
-  transition:transform .2s,border-color .2s;
-}
-
-.task-card:hover {
-  transform:translateY(-3px);
-  border-color:rgba(57,215,244,.3);
-}
-
-.task-card:nth-child(4n+1) {background:linear-gradient(140deg,#172C4B,#172640)}
-.task-card:nth-child(4n+2) {background:linear-gradient(140deg,#213052,#1A2947)}
-.task-card:nth-child(4n+3) {background:linear-gradient(140deg,#20345A,#192846)}
-.task-card:nth-child(4n+4) {background:linear-gradient(140deg,#26304D,#1B2945)}
-
-.task-name {
-  display:flex;
-  align-items:center;
-  gap:9px;
-  font-size:12px;
-  font-weight:700;
-  line-height:1.5;
-}
-
-.task-icon {color:#91B9FF;font-size:17px}
-.task-reward {
-  margin-top:12px;
-  font-size:23px;
-  font-weight:850;
-  letter-spacing:-.5px;
-}
-
-.task-note {margin-top:4px;color:var(--muted);font-size:9px}
-
-.panel {
-  min-width:0;
-  padding:22px;
-  border:1px solid var(--border);
-  border-radius:19px;
-  background:linear-gradient(145deg,#192844,#14213B);
-  box-shadow:0 10px 30px rgba(0,0,0,.1);
-}
-
-.panel h3 {font-size:17px;font-weight:800}
-.panel-subtitle {color:var(--muted);font-size:10px;margin-top:6px}
-
-.graph-panel {margin-top:27px}
-
-.graph-legend {
-  display:flex;
-  align-items:center;
-  gap:9px;
-  margin-top:27px;
-  font-size:12px;
-}
-
-.legend-dot {
-  width:7px;height:30px;
-  border-radius:8px;
-  background:#80A9FF;
-}
-
-.legend-value {font-size:17px;font-weight:750;margin-top:4px}
-
-.chart-wrap {width:100%;margin-top:22px;overflow:hidden}
-.chart-wrap svg {width:100%;height:auto;display:block;overflow:visible}
-.chart-grid {stroke:rgba(178,198,231,.09);stroke-width:1;stroke-dasharray:5 7}
-.chart-line {
-  fill:none;
-  stroke:#80A9FF;
-  stroke-width:3;
-  stroke-linecap:round;
-  stroke-linejoin:round;
-}
-.chart-area {fill:url(#chartFill)}
-.chart-point {fill:#80A9FF;stroke:#15213A;stroke-width:3}
-.chart-label {fill:#AAB9D1;font-size:11px;font-family:Inter,sans-serif}
-.chart-empty {
-  color:var(--muted);
-  font-size:10px;
-  text-align:center;
-  margin-top:10px;
-}
-
-.timetable {margin-top:27px}
-.schedule-list {display:grid;gap:10px;margin-top:17px}
-
-.schedule-row {
-  display:grid;
-  grid-template-columns:105px 1fr;
-  gap:12px;
-  padding:14px 15px;
-  border:1px solid var(--border);
-  border-radius:12px;
-  background:rgba(255,255,255,.025);
-}
-
-.schedule-day {font-size:12px;font-weight:800;color:#A9CBFF}
-.schedule-activities {font-size:11px;color:#D2DCEE;line-height:1.7}
-
-.view {display:none;animation:appear .3s ease}
-.view.active {display:block}
-
-.panel-empty {
-  padding:30px 18px;
-  margin-top:17px;
-  border:1px dashed rgba(143,164,194,.2);
-  border-radius:14px;
-  text-align:center;
-  color:var(--muted);
-  font-size:11px;
-  line-height:1.8;
-}
-
-.profile-list {display:grid;margin-top:15px}
-.profile-item {
-  display:flex;
-  justify-content:space-between;
-  gap:15px;
-  padding:15px 0;
-  border-bottom:1px solid var(--border);
-  font-size:11px;
-}
-.profile-item span {color:var(--muted)}
-.profile-item strong {text-align:right;overflow-wrap:anywhere}
-
-.referral-box {margin-top:17px}
-.referral-link {display:flex;gap:10px;margin-top:15px}
-.referral-link input {
-  flex:1;min-width:0;
-  padding:13px;
-  border:1px solid var(--border);
-  border-radius:10px;
-  outline:none;
-  background:rgba(0,0,0,.17);
-  color:#C8DCFA;
-  font-size:11px;
-}
-.copy-btn {
-  padding:0 17px;
-  border:0;
-  border-radius:10px;
-  background:linear-gradient(120deg,#247BFA,#1464D9);
-  color:white;
-  font-size:11px;
-  font-weight:800;
-}
-
-.toast {
-  position:fixed;
-  z-index:100;
-  right:22px;bottom:22px;
-  padding:14px 19px;
-  border:1px solid rgba(57,215,244,.25);
-  border-radius:12px;
-  background:#142F50;
-  color:white;
-  font-size:12px;
-  box-shadow:0 12px 35px rgba(0,0,0,.3);
-  opacity:0;
-  transform:translateY(12px);
-  pointer-events:none;
-  transition:.25s;
-}
-.toast.show {opacity:1;transform:translateY(0)}
-
-@keyframes spin {to{transform:rotate(360deg)}}
-@keyframes appear {
-  from{opacity:0;transform:translateY(10px)}
-  to{opacity:1;transform:translateY(0)}
-}
-
-@media(max-width:1100px) {
-  .main {padding-left:25px;padding-right:25px}
-  .task-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-
-@media(max-width:700px) {
-  .sidebar {width:275px;transform:translateX(-105%);box-shadow:15px 0 45px rgba(0,0,0,.4)}
-  .sidebar.open {transform:translateX(0)}
-  .sidebar-overlay.show {display:block}
-  .main {width:100%;margin-left:0;padding:19px 15px 45px}
-  .menu-toggle {display:block}
-  .topbar {margin-bottom:23px}
-  .page-title {font-size:19px}
-  .user-info {display:none}
-  .welcome {padding:22px 19px}
-  .welcome:after {right:13px;font-size:75px}
-  .welcome h2 {font-size:25px}
-  .member-banner {min-height:76px;padding:16px 17px;margin-bottom:24px}
-  .member-count {font-size:21px}
-  .section-heading {margin:25px 0 14px}
-  .section-heading h3 {font-size:20px}
-  .wallet-grid {gap:10px}
-  .wallet-card {padding:17px 15px;border-radius:17px}
-  .wallet-card.available {min-height:158px}
-  .wallet-card.total,.wallet-card.weekly {min-height:145px}
-  .wallet-card.expenses {min-height:115px}
-  .wallet-value {font-size:clamp(22px,6vw,31px)}
-  .wallet-note {font-size:11px}
-  .task-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-  .task-card {padding:13px 12px}
-  .task-name {font-size:11px}
-  .task-reward {font-size:20px}
-  .panel {padding:17px}
-  .graph-panel,.timetable {margin-top:23px}
-  .schedule-row {grid-template-columns:76px 1fr;padding:12px 10px;gap:8px}
-  .schedule-day {font-size:11px}
-  .schedule-activities {font-size:10px}
-  .referral-link {flex-direction:column}
-  .copy-btn {padding:13px}
-}
-
-@media(max-width:360px) {
-  .main {padding-left:11px;padding-right:11px}
-  .wallet-card {padding:14px 11px}
-  .wallet-label {font-size:12px}
-  .wallet-value {font-size:22px}
-  .task-card {padding:11px 9px}
-}
+@media(max-width:360px){.main{padding-left:10px;padding-right:10px}.wallet-card{padding:14px 10px}.wallet-value{font-size:22px}}
 </style>
 </head>
-
 <body>
 
-<div id="loading-screen" class="loading-screen">
-  <div>
-    <div class="loader"></div>
-    Loading your NovaHub dashboard...
+<div id="loading" class="loading"><div><div class="spinner"></div>Loading your NovaHub dashboard...</div></div>
+
+<div id="app" hidden>
+ <div class="drawer-backdrop" id="backdrop"></div>
+
+ <aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="orbit"></div><div class="brand-name">Nova<span>Hub</span></div></div>
+
+  <div class="nav-group">
+   <div class="nav-heading">MAIN</div>
+   <nav class="nav-list">
+    <button class="nav-item active" data-view="overview"><span class="nav-ico">⌂</span>Dashboard</button>
+    <button class="nav-item" data-view="team"><span class="nav-ico">♧</span>Team</button>
+   </nav>
   </div>
-</div>
 
-<div class="layout" id="app" hidden>
+  <div class="nav-group">
+   <div class="nav-heading">TASKS</div>
+   <nav class="nav-list">
+    <button class="nav-item" data-view="chatting"><span class="nav-ico">♧</span>Chatting</button>
+    <button class="nav-item" data-view="teaching"><span class="nav-ico">▣</span>Teaching</button>
+    <button class="nav-item" data-view="surveys"><span class="nav-ico">▤</span>Surveys</button>
+    <button class="nav-item" data-view="hotel"><span class="nav-ico">⌂</span>Hotel Reviews</button>
+    <button class="nav-item" data-view="youtube"><span class="nav-ico">▶</span>YouTube Videos</button>
+    <button class="nav-item" data-view="tiktok"><span class="nav-ico">♪</span>TikTok Videos</button>
+    <button class="nav-item" data-view="ai"><span class="nav-ico">✧</span>AI Training</button>
+    <button class="nav-item" data-view="writing"><span class="nav-ico">✎</span>Writing &amp; Blogging</button>
+    <button class="nav-item" data-view="apps"><span class="nav-ico">▯</span>App Reviews</button>
+    <button class="nav-item" data-view="games"><span class="nav-ico">♜</span>Games</button>
+   </nav>
+  </div>
 
-  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+  <div class="nav-group">
+   <div class="nav-heading">ACCOUNT</div>
+   <nav class="nav-list">
+    <button class="nav-item" data-view="wallet"><span class="nav-ico">▣</span>Wallet</button>
+    <button class="nav-item" data-view="deposit"><span class="nav-ico">＋</span>Deposit</button>
+    <button class="nav-item" data-view="withdraw"><span class="nav-ico">↗</span>Withdraw</button>
+    <button class="nav-item" data-view="transactions"><span class="nav-ico">↔</span>Transactions</button>
+    <button class="nav-item" data-view="bonuses"><span class="nav-ico">✧</span>Bonuses</button>
+    <button class="nav-item" data-view="commissions"><span class="nav-ico">♧</span>My Commissions</button>
+   </nav>
+  </div>
 
-  <aside class="sidebar" id="sidebar">
-    <div class="brand">
-      <div class="orbit"></div>
-      <div class="brand-name">Nova<span>Hub</span></div>
+  <div class="nav-group">
+   <div class="nav-heading">ACCOUNT SETTINGS</div>
+   <nav class="nav-list">
+    <button class="nav-item" data-view="profile"><span class="nav-ico">◎</span>Profile</button>
+    <button class="nav-item" data-view="settings"><span class="nav-ico">⚙</span>Settings</button>
+    <button class="nav-item" data-view="support"><span class="nav-ico">?</span>Support</button>
+   </nav>
+  </div>
+
+  <button class="upgrade-card" data-view="upgrade">
+   <span class="crown">♛</span>
+   <span><strong>Upgrade your account</strong><small>Explore membership benefits</small></span>
+  </button>
+
+  <div class="member-footer">
+   <div class="member-row">
+    <div class="member-avatar" id="side-avatar">N</div>
+    <div class="member-meta"><strong id="side-username">Member</strong><small id="side-country">NovaHub member</small></div>
+   </div>
+   <button class="logout" id="logout">↪ &nbsp; Sign out</button>
+  </div>
+ </aside>
+
+ <main class="main">
+  <header class="topbar">
+   <div class="top-left">
+    <button class="menu-button" id="menu-button" aria-label="Open main menu">☰</button>
+    <div><div class="page-eyebrow">NOVAHUB WORKSPACE</div><h1 class="page-title" id="page-title">Dashboard</h1></div>
+   </div>
+   <div class="top-actions">
+    <button class="top-action" id="theme-toggle" aria-label="Switch theme" title="Switch dark or light mode">☼</button>
+    <span class="country-flag" id="country-flag" title="Your country">🌍</span>
+    <button class="profile-button" id="profile-button" aria-label="Open profile" title="Your profile">
+     <span id="top-avatar-letter">N</span>
+    </button>
+    <input class="photo-input" id="photo-input" type="file" accept="image/*">
+   </div>
+  </header>
+
+  <div class="account-notice" id="account-notice"></div>
+
+  <!-- DASHBOARD -->
+  <section class="view active" id="view-overview">
+   <div class="welcome">
+    <div class="page-eyebrow">NOVAHUB MEMBER SPACE</div>
+    <h2>Welcome, <span id="welcome-name">Member</span>!</h2>
+    <p>Your earning dashboard</p>
+   </div>
+
+   <div class="member-banner">
+    <div class="member-icon">♧</div>
+    <div class="member-count"><span id="new-members">—</span> new members today</div>
+   </div>
+
+   <div class="section-heading"><h3>My Wallet</h3></div>
+   <div class="wallet-grid">
+    <article class="wallet-card available">
+     <div class="wallet-label"><span class="wallet-icon">▣</span>Available Balance</div>
+     <div class="wallet-value" id="available-balance">—</div>
+     <div class="wallet-note">Amount available for withdrawal</div>
+    </article>
+    <article class="wallet-card total">
+     <div class="wallet-label"><span class="wallet-icon">♜</span>Total Earnings</div>
+     <div class="wallet-value" id="total-earnings">—</div>
+    </article>
+    <article class="wallet-card weekly">
+     <div class="wallet-label"><span class="wallet-icon">▦</span>Weekly Earnings</div>
+     <div class="wallet-value" id="weekly-earnings">—</div>
+    </article>
+    <article class="wallet-card expenses">
+     <div class="wallet-label"><span class="wallet-icon">▤</span>Expenses – Activation Fee</div>
+     <div class="wallet-value" id="activation-expenses">—</div>
+    </article>
+   </div>
+
+   <div class="section-heading"><h3>Task Earnings</h3></div>
+   <div class="task-grid">
+    <article class="task-card"><div class="task-name"><span class="task-icon">♧</span>Chatting</div><div class="task-reward">KES —</div></article>
+    <article class="task-card"><div class="task-name"><span class="task-icon">▣</span>Teaching</div><div class="task-reward">KES —</div></article>
+    <article class="task-card"><div class="task-name"><span class="task-icon">▶</span>YouTube Videos</div><div class="task-reward">KES —</div></article>
+    <article class="task-card"><div class="task-name"><span class="task-icon">♪</span>TikTok Videos</div><div class="task-reward">KES —</div></article>
+    <article class="task-card"><div class="task-name"><span class="task-icon">✧</span>AI Training</div><div class="task-reward">KES —</div></article>
+    <article class="task-card"><div class="task-name"><span class="task-icon">▯</span>App Reviews</div><div class="task-reward">KES —</div></article>
+    <article class="task-card"><div class="task-name"><span class="task-icon">✎</span>Writing &amp; Blogging</div><div class="task-reward">KES —</div></article>
+    <article class="task-card"><div class="task-name"><span class="task-icon">▤</span>Surveys</div><div class="task-reward">KES —</div></article>
+   </div>
+
+   <div class="section-heading"><h3>Earnings Graph</h3></div>
+   <div class="panel graph-panel">
+    <h3>Weekly Earnings</h3>
+    <div class="graph-legend"><div class="legend-dot"></div><div><div>Earnings</div><div class="legend-value" id="graph-total">Awaiting earnings data</div></div></div>
+    <div class="chart-wrap">
+     <svg viewBox="0 0 650 300" role="img" aria-label="Weekly earnings graph">
+      <defs><linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#80a9ff" stop-opacity=".2"/><stop offset="100%" stop-color="#80a9ff" stop-opacity="0"/></linearGradient></defs>
+      <line class="chart-grid" x1="50" y1="35" x2="625" y2="35"/><line class="chart-grid" x1="50" y1="95" x2="625" y2="95"/><line class="chart-grid" x1="50" y1="155" x2="625" y2="155"/><line class="chart-grid" x1="50" y1="215" x2="625" y2="215"/><line class="chart-grid" x1="50" y1="265" x2="625" y2="265"/>
+      <path class="chart-area" d="M50 245 C95 232 110 215 145 207 S210 190 240 173 S300 115 335 137 S390 175 425 151 S480 95 510 105 S570 63 625 35 L625 265 L50 265 Z"/>
+      <path class="chart-line" opacity=".35" stroke-dasharray="7 7" d="M50 245 C95 232 110 215 145 207 S210 190 240 173 S300 115 335 137 S390 175 425 151 S480 95 510 105 S570 63 625 35"/>
+      <text class="chart-label" x="50" y="288">Mon</text><text class="chart-label" x="140" y="288">Tue</text><text class="chart-label" x="230" y="288">Wed</text><text class="chart-label" x="320" y="288">Thu</text><text class="chart-label" x="410" y="288">Fri</text><text class="chart-label" x="500" y="288">Sat</text><text class="chart-label" x="585" y="288">Sun</text>
+     </svg>
     </div>
+    <div class="chart-empty">Live earnings data will be connected to your wallet transactions.</div>
+   </div>
 
-    <div class="nav-label">MAIN MENU</div>
-
-    <nav class="nav">
-      <button class="active" data-view="overview"><span class="nav-icon">⌂</span> Dashboard</button>
-      <button data-view="tasks"><span class="nav-icon">◈</span> Tasks</button>
-      <button data-view="wallet"><span class="nav-icon">▣</span> Wallet</button>
-      <button data-view="team"><span class="nav-icon">♧</span> My Team</button>
-      <button data-view="profile"><span class="nav-icon">◎</span> My Profile</button>
-    </nav>
-
-    <div class="sidebar-bottom">
-      <div class="support-box">
-        <strong>Welcome to NovaHub</strong>
-        <p>Your workspace for opportunities, activities and earnings.</p>
-      </div>
-      <button class="logout" id="logout-button">↪ &nbsp; Sign out</button>
+   <div class="section-heading"><h3>Weekly Timetable</h3></div>
+   <div class="panel timetable">
+    <h3>Your suggested activities</h3>
+    <div class="schedule-list">
+     <div class="schedule-row"><div class="schedule-day">Monday</div><div class="schedule-activities">AI Training · YouTube Videos · Surveys</div></div>
+     <div class="schedule-row"><div class="schedule-day">Tuesday</div><div class="schedule-activities">Chatting · Learning</div></div>
+     <div class="schedule-row"><div class="schedule-day">Wednesday</div><div class="schedule-activities">AI Training · TikTok Videos · Writing &amp; Blogging</div></div>
+     <div class="schedule-row"><div class="schedule-day">Thursday</div><div class="schedule-activities">App Reviews · Data &amp; Document Work</div></div>
+     <div class="schedule-row"><div class="schedule-day">Friday</div><div class="schedule-activities">Chatting · Hotel Reviews · Surveys</div></div>
+     <div class="schedule-row"><div class="schedule-day">Saturday</div><div class="schedule-activities">Teach Swahili · Games &amp; Challenges</div></div>
+     <div class="schedule-row"><div class="schedule-day">Sunday</div><div class="schedule-activities">Language Activities · Reviews &amp; Testing</div></div>
     </div>
-  </aside>
+   </div>
+  </section>
 
-  <main class="main">
+  <!-- TASK DESTINATIONS -->
+  <section class="view" id="view-chatting"><div class="welcome"><h2><span>Chatting</span></h2><p>Chatting activities and opportunities.</p></div><div class="panel"><h3>Chatting tasks</h3><div class="empty-panel">Your available chatting activities will appear here when the task system is connected.</div></div></section>
+  <section class="view" id="view-teaching"><div class="welcome"><h2><span>Teaching</span></h2><p>Language teaching activities.</p></div><div class="panel"><h3>Teaching tasks</h3><div class="empty-panel">Your available teaching activities will appear here when the task system is connected.</div></div></section>
+  <section class="view" id="view-surveys"><div class="welcome"><h2><span>Surveys</span></h2><p>Survey opportunities.</p></div><div class="panel"><h3>Available surveys</h3><div class="empty-panel">Your available surveys will appear here when the task system is connected.</div></div></section>
+  <section class="view" id="view-hotel"><div class="welcome"><h2><span>Hotel Reviews</span></h2><p>Hotel and travel review activities.</p></div><div class="panel"><h3>Hotel review tasks</h3><div class="empty-panel">Your available hotel reviews will appear here when the task system is connected.</div></div></section>
+  <section class="view" id="view-youtube"><div class="welcome"><h2><span>YouTube Videos</span></h2><p>YouTube video activities.</p></div><div class="panel"><h3>YouTube tasks</h3><div class="empty-panel">Your available YouTube activities will appear here when the task system is connected.</div></div></section>
+  <section class="view" id="view-tiktok"><div class="welcome"><h2><span>TikTok Videos</span></h2><p>TikTok video activities.</p></div><div class="panel"><h3>TikTok tasks</h3><div class="empty-panel">Your available TikTok activities will appear here when the task system is connected.</div></div></section>
+  <section class="view" id="view-ai"><div class="welcome"><h2><span>AI Training</span></h2><p>AI training activities.</p></div><div class="panel"><h3>AI tasks</h3><div class="empty-panel">Your available AI training activities will appear here when the task system is connected.</div></div></section>
+  <section class="view" id="view-writing"><div class="welcome"><h2><span>Writing &amp; Blogging</span></h2><p>Writing opportunities.</p></div><div class="panel"><h3>Writing tasks</h3><div class="empty-panel">Your available writing activities will appear here when the task system is connected.</div></div></section>
+  <section class="view" id="view-apps"><div class="welcome"><h2><span>App Reviews</span></h2><p>Smartphone app review activities.</p></div><div class="panel"><h3>App review tasks</h3><div class="empty-panel">Your available app reviews will appear here when the task system is connected.</div></div></section>
+  <section class="view" id="view-games"><div class="welcome"><h2><span>Games</span></h2><p>Games and challenges.</p></div><div class="panel"><h3>Game activities</h3><div class="empty-panel">Your available games will appear here when the task system is connected.</div></div></section>
 
-    <header class="topbar">
-      <div class="top-left">
-        <button class="menu-toggle" id="menu-toggle" aria-label="Open menu">☰</button>
-        <div>
-          <div class="eyebrow">NOVAHUB WORKSPACE</div>
-          <h1 class="page-title" id="page-title">Dashboard</h1>
-        </div>
-      </div>
+  <!-- ACCOUNT DESTINATIONS -->
+  <section class="view" id="view-wallet"><div class="welcome"><h2>My <span>Wallet</span></h2><p>Your wallet overview.</p></div><div class="panel"><h3>Wallet activity</h3><div class="empty-panel">Your wallet transactions and balances will be connected here.</div></div></section>
+  <section class="view" id="view-deposit"><div class="welcome"><h2><span>Deposit</span></h2><p>Fund your NovaHub account.</p></div><div class="panel"><h3>Deposit funds</h3><div class="empty-panel">Deposit instructions and payment verification will be connected here.</div></div></section>
+  <section class="view" id="view-withdraw"><div class="welcome"><h2><span>Withdraw</span></h2><p>Withdraw your available earnings.</p></div><div class="panel"><h3>Withdraw funds</h3><div class="empty-panel">Withdrawal requests and payment processing will be connected here.</div></div></section>
+  <section class="view" id="view-transactions"><div class="welcome"><h2><span>Transactions</span></h2><p>Your account transaction history.</p></div><div class="panel"><h3>Recent transactions</h3><div class="empty-panel">Your transaction history will appear here.</div></div></section>
+  <section class="view" id="view-bonuses"><div class="welcome"><h2><span>Bonuses</span></h2><p>Your available bonuses.</p></div><div class="panel"><div class="empty-panel">Your eligible bonuses will appear here.</div></div></section>
+  <section class="view" id="view-commissions"><div class="welcome"><h2>My <span>Commissions</span></h2><p>Your team commissions.</p></div><div class="panel"><div class="empty-panel">Your commission records will appear here.</div></div></section>
+  <section class="view" id="view-team"><div class="welcome"><h2>My <span>Team</span></h2><p>Your referral network.</p></div><div class="panel"><h3>Your referral link</h3><div class="referral-link"><input id="referral-link" readonly value="Loading referral link"><button class="primary-button" id="copy-link">Copy link</button></div><div class="empty-panel">Your team network details will appear here.</div></div></section>
 
-      <div class="user-area">
-        <div class="user-info">
-          <strong id="top-username">Member</strong>
-          <small id="top-country">NovaHub Member</small>
-        </div>
-        <div class="avatar" id="avatar">N</div>
-      </div>
-    </header>
+  <!-- SETTINGS -->
+  <section class="view" id="view-profile"><div class="welcome"><h2>My <span>Profile</span></h2><p>Your registered information.</p></div><div class="panel"><h3>Personal information</h3><div class="profile-list">
+   <div class="profile-item"><span>Username</span><strong id="profile-username">—</strong></div>
+   <div class="profile-item"><span>Email</span><strong id="profile-email">—</strong></div>
+   <div class="profile-item"><span>Phone</span><strong id="profile-phone">—</strong></div>
+   <div class="profile-item"><span>Country</span><strong id="profile-country">—</strong></div>
+   <div class="profile-item"><span>Currency</span><strong id="profile-currency">—</strong></div>
+   <div class="profile-item"><span>Account status</span><strong id="profile-status">—</strong></div>
+   <div class="profile-item"><span>Member since</span><strong id="profile-created">—</strong></div>
+  </div><div style="margin-top:17px"><button class="primary-button" id="change-photo">Choose profile photo</button></div></div></section>
 
-    <div class="account-notice" id="account-notice"></div>
-
-    <!-- MAIN DASHBOARD -->
-    <section class="view active" id="view-overview">
-
-      <div class="welcome">
-        <div class="eyebrow">NOVAHUB MEMBER SPACE</div>
-        <h2>Welcome, <span id="welcome-name">Member</span>!</h2>
-        <p>Your earning dashboard</p>
-      </div>
-
-      <div class="member-banner">
-        <div class="member-icon">♧</div>
-        <div class="member-count">
-          <span id="new-members-count">—</span> new members today
-        </div>
-      </div>
-
-      <div class="section-heading">
-        <h3>My Wallet</h3>
-      </div>
-
-      <div class="wallet-grid">
-
-        <article class="wallet-card available">
-          <div class="wallet-label">
-            <span class="wallet-icon">▣</span>
-            Available Balance
-          </div>
-          <div class="wallet-value" id="available-balance">—</div>
-          <div class="wallet-note">Amount available for withdrawal</div>
-        </article>
-
-        <article class="wallet-card total">
-          <div class="wallet-label">
-            <span class="wallet-icon">♜</span>
-            Total Earnings
-          </div>
-          <div class="wallet-value" id="total-earnings">—</div>
-        </article>
-
-        <article class="wallet-card weekly">
-          <div class="wallet-label">
-            <span class="wallet-icon">▦</span>
-            Weekly Earnings
-          </div>
-          <div class="wallet-value" id="weekly-earnings">—</div>
-        </article>
-
-        <article class="wallet-card expenses">
-          <div class="wallet-label">
-            <span class="wallet-icon">▤</span>
-            Expenses – Activation Fee
-          </div>
-          <div class="wallet-value" id="activation-expenses">—</div>
-        </article>
-
-      </div>
-
-      <div class="section-heading">
-        <h3>Task Earnings</h3>
-      </div>
-
-      <div class="task-grid" id="task-earnings-grid">
-
-        <article class="task-card">
-          <div class="task-name"><span class="task-icon">♧</span> Chatting</div>
-          <div class="task-reward">KES —</div>
-          <div class="task-note">Reward details to be connected</div>
-        </article>
-
-        <article class="task-card">
-          <div class="task-name"><span class="task-icon">▣</span> Teaching</div>
-          <div class="task-reward">KES —</div>
-          <div class="task-note">Reward details to be connected</div>
-        </article>
-
-        <article class="task-card">
-          <div class="task-name"><span class="task-icon">▶</span> YouTube Videos</div>
-          <div class="task-reward">KES —</div>
-          <div class="task-note">Reward details to be connected</div>
-        </article>
-
-        <article class="task-card">
-          <div class="task-name"><span class="task-icon">♪</span> TikTok Videos</div>
-          <div class="task-reward">KES —</div>
-          <div class="task-note">Reward details to be connected</div>
-        </article>
-
-        <article class="task-card">
-          <div class="task-name"><span class="task-icon">✧</span> AI Training</div>
-          <div class="task-reward">KES —</div>
-          <div class="task-note">Reward details to be connected</div>
-        </article>
-
-        <article class="task-card">
-          <div class="task-name"><span class="task-icon">▯</span> App Reviews</div>
-          <div class="task-reward">KES —</div>
-          <div class="task-note">Reward details to be connected</div>
-        </article>
-
-        <article class="task-card">
-          <div class="task-name"><span class="task-icon">✎</span> Writing &amp; Blogging</div>
-          <div class="task-reward">KES —</div>
-          <div class="task-note">Reward details to be connected</div>
-        </article>
-
-        <article class="task-card">
-          <div class="task-name"><span class="task-icon">▤</span> Surveys</div>
-          <div class="task-reward">KES —</div>
-          <div class="task-note">Reward details to be connected</div>
-        </article>
-
-      </div>
-
-      <div class="section-heading">
-        <h3>Earnings Graph</h3>
-      </div>
-
-      <div class="panel graph-panel">
-        <h3>Weekly Earnings</h3>
-
-        <div class="graph-legend">
-          <div class="legend-dot"></div>
-          <div>
-            <div>Earnings</div>
-            <div class="legend-value" id="graph-total">Awaiting earnings data</div>
-          </div>
-        </div>
-
-        <div class="chart-wrap">
-          <svg viewBox="0 0 650 300" role="img" aria-label="Weekly earnings graph">
-            <defs>
-              <linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0%" stop-color="#80A9FF" stop-opacity=".20"/>
-                <stop offset="100%" stop-color="#80A9FF" stop-opacity="0"/>
-              </linearGradient>
-            </defs>
-
-            <line class="chart-grid" x1="50" y1="35" x2="625" y2="35"/>
-            <line class="chart-grid" x1="50" y1="95" x2="625" y2="95"/>
-            <line class="chart-grid" x1="50" y1="155" x2="625" y2="155"/>
-            <line class="chart-grid" x1="50" y1="215" x2="625" y2="215"/>
-            <line class="chart-grid" x1="50" y1="265" x2="625" y2="265"/>
-
-            <text class="chart-label" x="5" y="39">KES</text>
-            <text class="chart-label" x="5" y="159"> </text>
-
-            <path class="chart-area"
-              d="M50 245 C95 232 110 215 145 207 S210 190 240 173 S300 115 335 137 S390 175 425 151 S480 95 510 105 S570 63 625 35 L625 265 L50 265 Z"/>
-
-            <path class="chart-line"
-              d="M50 245 C95 232 110 215 145 207 S210 190 240 173 S300 115 335 137 S390 175 425 151 S480 95 510 105 S570 63 625 35"
-              opacity=".35" stroke-dasharray="7 7"/>
-
-            <text class="chart-label" x="50" y="288">Mon</text>
-            <text class="chart-label" x="140" y="288">Tue</text>
-            <text class="chart-label" x="230" y="288">Wed</text>
-            <text class="chart-label" x="320" y="288">Thu</text>
-            <text class="chart-label" x="410" y="288">Fri</text>
-            <text class="chart-label" x="500" y="288">Sat</text>
-            <text class="chart-label" x="585" y="288">Sun</text>
-          </svg>
-        </div>
-
-        <div class="chart-empty">
-          Your earnings graph will display recorded earnings when wallet transactions are connected.
-        </div>
-      </div>
-
-      <div class="section-heading">
-        <h3>Weekly Timetable</h3>
-      </div>
-
-      <div class="panel timetable">
-        <h3>Your suggested activities</h3>
-
-        <div class="schedule-list">
-          <div class="schedule-row">
-            <div class="schedule-day">Monday</div>
-            <div class="schedule-activities">AI Training · YouTube Videos · Surveys</div>
-          </div>
-          <div class="schedule-row">
-            <div class="schedule-day">Tuesday</div>
-            <div class="schedule-activities">Chatting · Learning</div>
-          </div>
-          <div class="schedule-row">
-            <div class="schedule-day">Wednesday</div>
-            <div class="schedule-activities">AI Training · TikTok Videos · Writing &amp; Blogging</div>
-          </div>
-          <div class="schedule-row">
-            <div class="schedule-day">Thursday</div>
-            <div class="schedule-activities">App Reviews · Data &amp; Document Work</div>
-          </div>
-          <div class="schedule-row">
-            <div class="schedule-day">Friday</div>
-            <div class="schedule-activities">Chatting · Hotel Reviews · Surveys</div>
-          </div>
-          <div class="schedule-row">
-            <div class="schedule-day">Saturday</div>
-            <div class="schedule-activities">Teach Swahili · Games &amp; Challenges</div>
-          </div>
-          <div class="schedule-row">
-            <div class="schedule-day">Sunday</div>
-            <div class="schedule-activities">Language Activities · Reviews &amp; Testing</div>
-          </div>
-        </div>
-      </div>
-
-    </section>
-
-    <!-- TASKS -->
-    <section class="view" id="view-tasks">
-      <div class="welcome">
-        <div class="eyebrow">OPPORTUNITIES</div>
-        <h2>Explore <span>Tasks</span></h2>
-        <p>Choose an activity from your NovaHub workspace.</p>
-      </div>
-
-      <div class="task-grid">
-        <article class="task-card"><div class="task-name">✧ AI Training</div><div class="task-note">Training activities</div></article>
-        <article class="task-card"><div class="task-name">▶ YouTube Videos</div><div class="task-note">Video activities</div></article>
-        <article class="task-card"><div class="task-name">♪ TikTok Videos</div><div class="task-note">Video activities</div></article>
-        <article class="task-card"><div class="task-name">♧ Chatting</div><div class="task-note">Conversation activities</div></article>
-        <article class="task-card"><div class="task-name">▣ Teaching</div><div class="task-note">Language teaching</div></article>
-        <article class="task-card"><div class="task-name">⌂ Hotel Reviews</div><div class="task-note">Review activities</div></article>
-        <article class="task-card"><div class="task-name">▤ Surveys</div><div class="task-note">Survey activities</div></article>
-        <article class="task-card"><div class="task-name">▧ Learning</div><div class="task-note">Learning activities</div></article>
-        <article class="task-card"><div class="task-name">✎ Writing &amp; Blogging</div><div class="task-note">Writing activities</div></article>
-        <article class="task-card"><div class="task-name">▤ Data &amp; Documents</div><div class="task-note">Document activities</div></article>
-        <article class="task-card"><div class="task-name">▯ App Reviews</div><div class="task-note">App review activities</div></article>
-        <article class="task-card"><div class="task-name">♜ Games</div><div class="task-note">Games and challenges</div></article>
-      </div>
-    </section>
-
-    <!-- WALLET -->
-    <section class="view" id="view-wallet">
-      <div class="welcome">
-        <div class="eyebrow">YOUR FINANCES</div>
-        <h2>My <span>Wallet</span></h2>
-        <p>Your wallet balances and financial activity.</p>
-      </div>
-      <div class="panel">
-        <h3>Wallet activity</h3>
-        <div class="panel-empty">
-          Your transaction history, deposits and withdrawals will be connected in the wallet development stage.
-        </div>
-      </div>
-    </section>
-
-    <!-- TEAM -->
-    <section class="view" id="view-team">
-      <div class="welcome">
-        <div class="eyebrow">GROW TOGETHER</div>
-        <h2>My <span>Team</span></h2>
-        <p>Your referral network and team activity.</p>
-      </div>
-
-      <div class="panel referral-box">
-        <h3>Your referral link</h3>
-        <p class="panel-subtitle">Share your personal link with people you invite.</p>
-        <div class="referral-link">
-          <input id="referral-link" type="text" readonly value="Loading referral link...">
-          <button class="copy-btn" id="copy-referral">Copy link</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- PROFILE -->
-    <section class="view" id="view-profile">
-      <div class="welcome">
-        <div class="eyebrow">YOUR ACCOUNT</div>
-        <h2>My <span>Profile</span></h2>
-        <p>Your registered account information.</p>
-      </div>
-
-      <div class="panel">
-        <h3>Personal information</h3>
-        <div class="profile-list">
-          <div class="profile-item"><span>Username</span><strong id="profile-username">—</strong></div>
-          <div class="profile-item"><span>Email</span><strong id="profile-email">—</strong></div>
-          <div class="profile-item"><span>Phone</span><strong id="profile-phone">—</strong></div>
-          <div class="profile-item"><span>Country</span><strong id="profile-country">—</strong></div>
-          <div class="profile-item"><span>Currency</span><strong id="profile-currency">—</strong></div>
-          <div class="profile-item"><span>Account status</span><strong id="profile-status">—</strong></div>
-          <div class="profile-item"><span>Member since</span><strong id="profile-created">—</strong></div>
-        </div>
-      </div>
-    </section>
-
-  </main>
+  <section class="view" id="view-settings"><div class="welcome"><h2>Account <span>Settings</span></h2><p>Personalise your NovaHub experience.</p></div><div class="panel"><div class="setting-row"><span>Appearance</span><button class="theme-switch" id="settings-theme">Switch theme</button></div><div class="setting-row"><span>Profile photo</span><button class="theme-switch" id="settings-photo">Choose photo</button></div></div></section>
+  <section class="view" id="view-support"><div class="welcome"><h2><span>Support</span></h2><p>Help and assistance.</p></div><div class="panel"><div class="empty-panel">Support options will be added here.</div></div></section>
+  <section class="view" id="view-upgrade"><div class="welcome"><h2>NovaHub <span>Upgrade</span></h2><p>Explore membership upgrade options.</p></div><div class="panel"><h3>Upgrade your account</h3><div class="empty-panel">Upgrade plans, prices and payment instructions will be added here.</div></div></section>
+ </main>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script type="module">
-import { supabase } from "./supabase.js";
+import {supabase} from "./supabase.js";
 
-const loading = document.getElementById("loading-screen");
-const app = document.getElementById("app");
-const sidebar = document.getElementById("sidebar");
-const overlay = document.getElementById("sidebar-overlay");
+const $=id=>document.getElementById(id);
+const sidebar=$("sidebar"),backdrop=$("backdrop");
+let toastTimer=null,profilePhoto=null;
 
-let toastTimer;
-
-function showToast(message) {
-  const toast = document.getElementById("toast");
-  toast.textContent = message;
-  toast.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+function toast(message){
+ $("toast").textContent=message;
+ $("toast").classList.add("show");
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2500);
 }
 
-function safeText(value) {
-  return value === null || value === undefined || value === ""
-    ? "Not provided"
-    : String(value);
+function openMenu(){sidebar.classList.add("open");backdrop.classList.add("open")}
+function closeMenu(){sidebar.classList.remove("open");backdrop.classList.remove("open")}
+$("menu-button").addEventListener("click",openMenu);
+backdrop.addEventListener("click",closeMenu);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});
+
+const titles={
+ overview:"Dashboard",team:"Team",chatting:"Chatting",teaching:"Teaching",
+ surveys:"Surveys",hotel:"Hotel Reviews",youtube:"YouTube Videos",
+ tiktok:"TikTok Videos",ai:"AI Training",writing:"Writing & Blogging",
+ apps:"App Reviews",games:"Games",wallet:"Wallet",deposit:"Deposit",
+ withdraw:"Withdraw",transactions:"Transactions",bonuses:"Bonuses",
+ commissions:"My Commissions",profile:"My Profile",settings:"Settings",
+ support:"Support",upgrade:"Upgrade"
+};
+
+function showView(name){
+ document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));
+ document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
+ $("page-title").textContent=titles[name]||"Dashboard";
+ closeMenu();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
+
+function applyTheme(theme){
+ document.body.classList.toggle("light",theme==="light");
+ $("theme-toggle").textContent=theme==="light"?"☾":"☼";
+ $("theme-toggle").title=theme==="light"?"Switch to dark mode":"Switch to light mode";
+ try{localStorage.setItem("novahub-theme",theme)}catch{}
+}
+let initialTheme="dark";
+try{initialTheme=localStorage.getItem("novahub-theme")||"dark"}catch{}
+applyTheme(initialTheme);
+function toggleTheme(){applyTheme(document.body.classList.contains("light")?"dark":"light")}
+$("theme-toggle").addEventListener("click",toggleTheme);
+$("settings-theme").addEventListener("click",toggleTheme);
+
+const countryFlags={
+ Kenya:"🇰🇪",Uganda:"🇺🇬",Tanzania:"🇹🇿",Rwanda:"🇷🇼",Burundi:"🇧🇮",
+ Nigeria:"🇳🇬",Ghana:"🇬🇭","South Africa":"🇿🇦",
+ "United States":"🇺🇸","United Kingdom":"🇬🇧",Canada:"🇨🇦",India:"🇮🇳"
+};
+
+function setProfilePhoto(src){
+ profilePhoto=src;
+ $("profile-button").innerHTML=src?`<img src="${src}" alt="Profile photo">`:`<span id="top-avatar-letter">${($("side-username").textContent||"N").charAt(0).toUpperCase()}</span>`;
+ $("side-avatar").innerHTML=src?`<img src="${src}" alt="Profile photo">`:($("side-username").textContent||"N").charAt(0).toUpperCase();
 }
 
-function openMenu() {
-  sidebar.classList.add("open");
-  overlay.classList.add("show");
-}
-
-function closeMenu() {
-  sidebar.classList.remove("open");
-  overlay.classList.remove("show");
-}
-
-function showView(name) {
-  document.querySelectorAll(".view").forEach(view => {
-    view.classList.toggle("active", view.id === `view-${name}`);
-  });
-
-  document.querySelectorAll(".nav button").forEach(button => {
-    button.classList.toggle("active", button.dataset.view === name);
-  });
-
-  const titles = {
-    overview:"Dashboard",
-    tasks:"Tasks",
-    wallet:"My Wallet",
-    team:"My Team",
-    profile:"My Profile"
-  };
-
-  document.getElementById("page-title").textContent =
-    titles[name] || "Dashboard";
-
-  closeMenu();
-  window.scrollTo({top:0,behavior:"smooth"});
-}
-
-document.querySelectorAll("[data-view]").forEach(button => {
-  button.addEventListener("click", () => showView(button.dataset.view));
+function choosePhoto(){ $("photo-input").click() }
+$("profile-button").addEventListener("click",()=>showView("profile"));
+$("change-photo").addEventListener("click",choosePhoto);
+$("settings-photo").addEventListener("click",choosePhoto);
+$("photo-input").addEventListener("change",()=>{
+ const file=$("photo-input").files?.[0];
+ if(!file)return;
+ if(!file.type.startsWith("image/")){toast("Please choose an image.");return}
+ if(file.size>4*1024*1024){toast("Please choose an image under 4 MB.");return}
+ const reader=new FileReader();
+ reader.onload=()=>{setProfilePhoto(reader.result);toast("Photo preview updated. Saving it permanently will require profile storage setup.")};
+ reader.readAsDataURL(file);
 });
 
-document.getElementById("menu-toggle").addEventListener("click", openMenu);
-overlay.addEventListener("click", closeMenu);
-
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape") closeMenu();
-});
-
-document.getElementById("logout-button").addEventListener("click", async () => {
-  const {error} = await supabase.auth.signOut();
-
-  if (error) {
-    showToast("Could not sign out. Please try again.");
-    return;
-  }
-
-  window.location.replace("./index.html");
-});
-
-document.getElementById("copy-referral").addEventListener("click", async () => {
-  const input = document.getElementById("referral-link");
-
-  if (!input.value || input.value === "Referral link unavailable") {
-    showToast("Your referral link is not available yet.");
-    return;
-  }
-
-  try {
-    await navigator.clipboard.writeText(input.value);
-    showToast("Referral link copied!");
-  } catch {
-    input.select();
-    showToast("Select and copy your referral link.");
-  }
-});
-
-function getLocalDayStartISO() {
-  const now = new Date();
-  const start = new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate()
-  );
-  return start.toISOString();
+function dayStartISO(){
+ const now=new Date();
+ return new Date(now.getFullYear(),now.getMonth(),now.getDate()).toISOString();
 }
 
-async function loadNewMembers(userId) {
-  const countElement = document.getElementById("new-members-count");
-
-  try {
-    const {count,error} = await supabase
-      .from("profiles")
-      .select("id",{count:"exact",head:true})
-      .eq("referred_by",userId)
-      .gte("created_at",getLocalDayStartISO());
-
-    if (error) throw error;
-
-    countElement.textContent = String(count ?? 0);
-  } catch (error) {
-    console.warn("Could not load today's referral count:",error);
-    countElement.textContent = "—";
-  }
+async function loadNewMembers(userId){
+ try{
+  const {count,error}=await supabase.from("profiles")
+   .select("id",{count:"exact",head:true})
+   .eq("referred_by",userId).gte("created_at",dayStartISO());
+  if(error)throw error;
+  $("new-members").textContent=String(count??0);
+ }catch(error){
+  console.warn("Referral count unavailable:",error);
+  $("new-members").textContent="—";
+ }
 }
 
-async function loadDashboard() {
-  try {
-    const {data:sessionData,error:sessionError} =
-      await supabase.auth.getSession();
+async function loadDashboard(){
+ try{
+  const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
+  if(sessionError)throw sessionError;
+  const user=sessionData.session?.user;
+  if(!user){window.location.replace("./index.html");return}
 
-    if (sessionError) throw sessionError;
+  const {data:profile,error}=await supabase.from("profiles").select("*").eq("id",user.id).single();
+  if(error)throw error;
 
-    const user = sessionData.session?.user;
+  const username=profile.username||"Member";
+  const country=profile.country||"";
+  const currency=profile.currency||"KES";
+  const status=profile.account_status||"pending";
 
-    if (!user) {
-      window.location.replace("./index.html");
-      return;
-    }
+  $("welcome-name").textContent=username;
+  $("side-username").textContent=username;
+  $("side-country").textContent=country||"NovaHub member";
+  $("page-title").textContent="Dashboard";
+  $("country-flag").textContent=countryFlags[country]||"🌍";
+  $("top-avatar-letter").textContent=username.charAt(0).toUpperCase();
+  $("side-avatar").textContent=username.charAt(0).toUpperCase();
 
-    const {data:profile,error:profileError} = await supabase
-      .from("profiles")
-      .select("*")
-      .eq("id",user.id)
-      .single();
+  $("profile-username").textContent=profile.username||"—";
+  $("profile-email").textContent=profile.email||user.email||"—";
+  $("profile-phone").textContent=profile.phone||"—";
+  $("profile-country").textContent=profile.country||"—";
+  $("profile-currency").textContent=profile.currency||"—";
+  $("profile-status").textContent=status;
+  $("profile-created").textContent=profile.created_at?new Date(profile.created_at).toLocaleDateString():"—";
 
-    if (profileError) throw profileError;
+  $("referral-link").value=profile.referral_code
+   ?`${location.origin}/?ref=${encodeURIComponent(profile.referral_code)}`
+   :"Referral link unavailable";
 
-    const username = profile.username || "Member";
-    const country = profile.country || "Country not provided";
-    const currency = profile.currency || "KES";
-    const status = profile.account_status || "pending";
-
-    document.getElementById("welcome-name").textContent = username;
-    document.getElementById("top-username").textContent = username;
-    document.getElementById("top-country").textContent =
-      `${country} · ${currency}`;
-
-    document.getElementById("avatar").textContent =
-      username.charAt(0).toUpperCase();
-
-    document.getElementById("profile-username").textContent =
-      safeText(profile.username);
-
-    document.getElementById("profile-email").textContent =
-      safeText(profile.email || user.email);
-
-    document.getElementById("profile-phone").textContent =
-      safeText(profile.phone);
-
-    document.getElementById("profile-country").textContent =
-      safeText(profile.country);
-
-    document.getElementById("profile-currency").textContent =
-      safeText(profile.currency);
-
-    document.getElementById("profile-status").textContent =
-      safeText(profile.account_status);
-
-    document.getElementById("profile-created").textContent =
-      profile.created_at
-        ? new Date(profile.created_at).toLocaleDateString()
-        : "Not available";
-
-    if (status !== "active") {
-      const notice = document.getElementById("account-notice");
-      notice.style.display = "block";
-      notice.textContent =
-        status === "pending"
-          ? "Your account is awaiting activation. Some features will become available after approval."
-          : `Your account is currently ${status}. Please contact the administrator for assistance.`;
-    }
-
-    const referralInput = document.getElementById("referral-link");
-
-    referralInput.value = profile.referral_code
-      ? `${window.location.origin}/?ref=${encodeURIComponent(profile.referral_code)}`
-      : "Referral link unavailable";
-
-    await loadNewMembers(user.id);
-
-    loading.hidden = true;
-    app.hidden = false;
-
-  } catch (error) {
-    console.error("NovaHub dashboard error:",error);
-
-    loading.innerHTML = `
-      <div style="text-align:center;padding:25px;max-width:420px">
-        <p style="color:#FF9BAA;margin-bottom:15px">
-          ${String(error.message || "Something went wrong.").replace(/[<>]/g,"")}
-        </p>
-        <button id="retry-button"
-          style="padding:12px 20px;border:0;border-radius:10px;background:#247BFA;color:white;font-weight:700">
-          Try again
-        </button>
-        <p style="color:#9EACC5;font-size:11px;margin-top:13px">
-          If the problem continues, check your Supabase connection.
-        </p>
-      </div>`;
-
-    document.getElementById("retry-button").addEventListener("click",() => {
-      window.location.reload();
-    });
+  if(status!=="active"){
+   $("account-notice").style.display="block";
+   $("account-notice").textContent=status==="pending"
+    ?"Your account is awaiting activation. Some features will become available after approval."
+    :`Your account is currently ${status}. Please contact support for assistance.`;
   }
+
+  await loadNewMembers(user.id);
+  $("loading").hidden=true;
+  $("app").hidden=false;
+ }catch(error){
+  console.error(error);
+  $("loading").innerHTML=`<div style="text-align:center;padding:25px"><p style="color:#ff9baa;margin-bottom:15px">${String(error.message||"Unable to load dashboard.").replace(/[<>]/g,"")}</p><button id="retry" style="padding:12px 20px;border:0;border-radius:10px;background:#247bfa;color:white">Try again</button></div>`;
+  $("retry").addEventListener("click",()=>location.reload());
+ }
 }
+
+$("copy-link").addEventListener("click",async()=>{
+ const input=$("referral-link");
+ if(!input.value||input.value==="Referral link unavailable"){toast("Referral link unavailable.");return}
+ try{await navigator.clipboard.writeText(input.value);toast("Referral link copied!")}
+ catch{input.select();toast("Select and copy your link.")}
+});
+
+$("logout").addEventListener("click",async()=>{
+ const {error}=await supabase.auth.signOut();
+ if(error){toast("Could not sign out. Try again.");return}
+ location.replace("./index.html");
+});
+
+supabase.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_OUT"||!session)location.replace("./index.html");
+});
 
 loadDashboard();
-
-supabase.auth.onAuthStateChange((event,session) => {
-  if (event === "SIGNED_OUT" || !session) {
-    window.location.replace("./index.html");
-  }
-});
 </script>
-
 </body>
 </html>
