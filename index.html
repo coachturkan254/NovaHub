@@ -4,54 +4,130 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#07152e">
+  <meta name="theme-color" content="#071225">
   <meta name="description" content="NovaHub — Connect, create and grow.">
   <title>NovaHub | Welcome</title>
   <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
   <main id="app">
     <section class="auth-shell">
+
       <div class="brand">
         <div class="orbit-mark">N</div>
         <span>NOVA<span class="accent">HUB</span></span>
       </div>
 
       <div class="auth-content">
+
         <p class="eyebrow">YOUR WORLD OF OPPORTUNITIES</p>
+
         <h1 id="heading">Welcome back.</h1>
+
         <p class="subtitle" id="subtitle">
           Sign in and continue your journey with NovaHub.
         </p>
 
         <form id="auth-form">
+
           <div id="name-field" class="field hidden">
             <label for="full-name">Username</label>
-            <input id="full-name" type="text" placeholder="Choose a username">
+            <input
+              id="full-name"
+              type="text"
+              placeholder="Choose a username"
+              minlength="3"
+              maxlength="30"
+              autocomplete="username"
+            >
+          </div>
+
+          <div id="phone-field" class="field hidden">
+            <label for="phone">Phone number</label>
+            <input
+              id="phone"
+              type="tel"
+              placeholder="Enter your phone number"
+              autocomplete="tel"
+            >
+          </div>
+
+          <div id="country-field" class="field hidden">
+            <label for="country">Country</label>
+            <select id="country">
+              <option value="">Select your country</option>
+              <option value="Kenya">Kenya</option>
+              <option value="Uganda">Uganda</option>
+              <option value="Tanzania">Tanzania</option>
+              <option value="Rwanda">Rwanda</option>
+              <option value="Burundi">Burundi</option>
+              <option value="Nigeria">Nigeria</option>
+              <option value="Ghana">Ghana</option>
+              <option value="South Africa">South Africa</option>
+              <option value="United States">United States</option>
+              <option value="United Kingdom">United Kingdom</option>
+              <option value="Canada">Canada</option>
+              <option value="India">India</option>
+              <option value="Other">Other</option>
+            </select>
           </div>
 
           <div class="field">
             <label for="email">Email address</label>
-            <input id="email" type="email" placeholder="you@example.com" required>
+            <input
+              id="email"
+              type="email"
+              placeholder="you@example.com"
+              autocomplete="email"
+              required
+            >
           </div>
 
           <div class="field">
             <label for="password">Password</label>
-            <input id="password" type="password" placeholder="Enter your password" required>
+            <input
+              id="password"
+              type="password"
+              placeholder="Create or enter your password"
+              minlength="6"
+              autocomplete="current-password"
+              required
+            >
           </div>
 
-          <p id="message" role="status"></p>
+          <div id="confirm-password-field" class="field hidden">
+            <label for="confirm-password">Confirm password</label>
+            <input
+              id="confirm-password"
+              type="password"
+              placeholder="Enter your password again"
+              minlength="6"
+              autocomplete="new-password"
+            >
+          </div>
 
-          <button type="submit" id="submit-button">Sign in</button>
+          <p id="message" role="status" aria-live="polite"></p>
+
+          <button type="submit" id="submit-button">
+            Sign in
+          </button>
+
         </form>
 
         <p class="switch-text">
           <span id="switch-label">New to NovaHub?</span>
-          <button type="button" id="switch-mode">Create account</button>
+          <button type="button" id="switch-mode">
+            Create account
+          </button>
         </p>
+
       </div>
 
-      <p class="footer">© 2026 NovaHub. All rights reserved.</p>
+      <p class="footer">
+        © 2026 NovaHub. All rights reserved.
+      </p>
+
     </section>
   </main>
 
