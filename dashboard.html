@@ -221,6 +221,64 @@ input{font:inherit}
  .share-btn{padding:12px 8px}
 }
 @media(max-width:360px){.main{padding-left:10px;padding-right:10px}.wallet-card{padding:14px 10px}.wallet-value{font-size:22px}}
+
+/* NOVAHUB EMERALD GREEN & CHAMPAGNE DASHBOARD THEME */
+:root{
+ --bg:#0b1713;--surface:#14271f;--surface2:#1e382c;
+ --text:#f7f3e8;--muted:#b4c1b5;
+ --blue:#2d7958;--cyan:#d9c28a;
+ --border:rgba(217,194,138,.20);
+ --panel:linear-gradient(145deg,#1d382c,#14271f);
+}
+body{
+ background:
+  radial-gradient(ellipse at 80% 0%,rgba(45,121,88,.20),transparent 38%),
+  radial-gradient(ellipse at 8% 90%,rgba(217,194,138,.07),transparent 35%),
+  var(--bg);
+}
+body.light{
+ --bg:#f4f5ed;--surface:#fffef8;--surface2:#e8eee4;
+ --text:#1b3025;--muted:#68796c;
+ --border:rgba(54,100,72,.16);
+ --panel:linear-gradient(145deg,#fffef8,#edf2e9);
+}
+.loading{color:#d9c28a}
+.spinner{border-top-color:#d9c28a}
+.orbit{border-color:#d9c28a;box-shadow:0 0 0 3px rgba(217,194,138,.12),0 0 14px rgba(217,194,138,.20)}
+.orbit:before{background:linear-gradient(135deg,#d9c28a,#2d7958);box-shadow:0 0 10px rgba(217,194,138,.45)}
+.orbit:after{border-color:#4b9b73}
+.brand-name span{color:#d9c28a;text-shadow:0 1px 8px rgba(217,194,138,.16)}
+.heading-wallet{color:#d9c28a!important}
+.heading-tasks{color:#83bd96!important}
+.heading-account{color:#d9c28a!important}
+.heading-settings{color:#a8c9ae!important}
+.nav-item:hover,.nav-item.active{background:rgba(45,121,88,.20)}
+.nav-item.active{box-shadow:inset 3px 0 #d9c28a}
+.member-avatar,.profile-button{background:linear-gradient(135deg,#2d7958,#b99c5c)}
+.welcome{border-color:rgba(217,194,138,.24);background:linear-gradient(110deg,#183a2b,#14271f 78%)}
+.welcome:after{color:rgba(217,194,138,.13)}
+.welcome .eyebrow{color:#d9c28a}
+.welcome h2 span{color:#d9c28a}
+.member-banner{border-color:rgba(217,194,138,.32);background:rgba(217,194,138,.10)}
+.member-icon{color:#d9c28a}
+.referral-panel{border-color:rgba(217,194,138,.30);background:linear-gradient(125deg,rgba(45,121,88,.34),rgba(20,39,31,.97))}
+.referral-eyebrow,.referral-symbol{color:#d9c28a}
+.referral-symbol{background:rgba(217,194,138,.12)}
+.referral-link-box button,.primary-button{background:linear-gradient(120deg,#2d7958,#1f6245)}
+.share-btn.whatsapp{background:#168b54}
+.wallet-card.available{background:linear-gradient(125deg,#286e4d,#1d5139)}
+.wallet-card.total{background:linear-gradient(135deg,#397c59,#286345)}
+.wallet-card.weekly{background:linear-gradient(135deg,#9a8149,#786238)}
+.wallet-card.expenses{background:linear-gradient(125deg,#795b42,#5d4635)}
+.task-icon{color:#d9c28a}
+.legend-dot{background:#d9c28a}
+.panel{border-color:var(--border)}
+.primary-button,.theme-switch{box-shadow:0 7px 18px rgba(20,65,43,.18)}
+button:focus-visible{outline:2px solid #d9c28a;outline-offset:3px}
+@media(max-width:700px){
+ .welcome{background:linear-gradient(110deg,#183a2b,#14271f 78%)}
+}
+
 </style>
 </head>
 
