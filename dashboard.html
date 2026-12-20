@@ -1144,7 +1144,7 @@ async function loadHotelReviews(force=false){
   }
   const [{data:hotels,error:hotelError},{data:submissions,error:submissionError}]=await Promise.all([
    supabase.from("hotel_review_hotels").select("id,hotel_name,location,description,image_url").eq("is_active",true).order("display_order").order("hotel_name"),
-   supabase.from("hotel_review_submissions").select("hotel_id,claimed_at").eq("user_id",session.user.id)
+   supabase.from("hotel_review_submissions").select("id,hotel_id,rating,review_text,claimed_at").eq("user_id",session.user.id)
   ]);
   if(hotelError)throw hotelError;
   if(submissionError)throw submissionError;
@@ -1154,13 +1154,13 @@ async function loadHotelReviews(force=false){
    hotelReviewsLoaded=true;return;
   }
   list.innerHTML=hotels.map(hotel=>{
-   const done=completed.get(hotel.id);
+   const previous=completed.get(hotel.id);\n   const done=previous?.claimed_at;
    const image=hotel.image_url?'<img class="hotel-review-photo" src="'+taskEscape(hotel.image_url)+'" alt="'+taskEscape(hotel.hotel_name)+'" loading="lazy">':'<div class="hotel-review-photo"></div>';
    return '<article class="hotel-review-card" data-hotel-card="'+taskEscape(hotel.id)+'">'+image+
     '<div class="hotel-review-body"><h3>'+taskEscape(hotel.hotel_name)+'</h3><div class="hotel-review-location">⌖ '+taskEscape(hotel.location)+'</div><p class="hotel-review-description">'+taskEscape(hotel.description)+'</p>'+
     (done?'<div class="hotel-claimed">✓ Review reward already claimed</div>':
     '<label class="hotel-review-label">Your star rating</label><div class="hotel-stars" role="group" aria-label="Choose a star rating">'+[1,2,3,4,5].map(n=>'<button class="hotel-star" type="button" data-rating="'+n+'" aria-label="'+n+' star'+(n===1?'':'s')+'" aria-pressed="false">★</button>').join('')+'</div>'+
-    '<label class="hotel-review-label" for="hotel-text-'+taskEscape(hotel.id)+'">Write your review or impression</label><textarea class="hotel-review-text" id="hotel-text-'+taskEscape(hotel.id)+'" placeholder="Write your thoughts about this hotel…"></textarea>'+
+    '<label class="hotel-review-label" for="hotel-text-'+taskEscape(hotel.id)+'">Write your review or impression</label><textarea class="hotel-review-text" id="hotel-text-'+taskEscape(hotel.id)+'" placeholder="Write your thoughts about this hotel…">'+taskEscape(previous?.review_text||"")+'</textarea>'+
     '<div class="hotel-review-meta"><span class="hotel-word-count">0 / 50 words</span><span>Minimum 50 words</span></div><button class="hotel-claim" type="button" hidden disabled>Claim Reward</button>')+
     '</div></article>';
   }).join("");
@@ -1190,11 +1190,18 @@ async function loadHotelReviews(force=false){
      const {data:{session:activeSession},error:activeSessionError}=await supabase.auth.getSession();
      if(activeSessionError)throw activeSessionError;
      if(!activeSession)throw new Error("Please sign in again.");
-     const {data:submission,error:insertError}=await supabase.from("hotel_review_submissions").insert({
-      user_id:activeSession.user.id,hotel_id:card.dataset.hotelCard,rating:rating||null,review_text:textarea.value.trim()
-     }).select("id").single();
-     if(insertError)throw insertError;
-     const {data:reward,error:rewardError}=await supabase.rpc("claim_hotel_review_reward",{p_submission_id:submission.id});
+     let submissionId=completed.get(card.dataset.hotelCard)?.id;
+     if(!submissionId){
+      const {data:submission,error:insertError}=await supabase.from("hotel_review_submissions").insert({
+       user_id:activeSession.user.id,hotel_id:card.dataset.hotelCard,rating:rating||null,review_text:textarea.value.trim()
+      }).select("id").single();
+      if(insertError)throw insertError;
+      submissionId=submission.id;
+     }else{
+      const {error:updateError}=await supabase.from("hotel_review_submissions").update({rating:rating||null,review_text:textarea.value.trim()}).eq("id",submissionId).eq("user_id",activeSession.user.id);
+      if(updateError)throw updateError;
+     }
+     const {data:reward,error:rewardError}=await supabase.rpc("claim_hotel_review_reward",{p_submission_id:submissionId});
      if(rewardError)throw rewardError;
      const result=Array.isArray(reward)?reward[0]:reward;
      card.querySelector(".hotel-review-body").innerHTML='<h3>'+taskEscape(card.querySelector("h3").textContent)+'</h3><div class="hotel-claimed">✓ Reward claimed: '+taskEscape(result.currency)+' '+Number(result.reward_amount).toFixed(2)+' added to your Hotel Reviews balance and Total Earnings.</div>';
