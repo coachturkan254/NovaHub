@@ -20,51 +20,17 @@
     <div class="top-actions"><button class="btn" id="dashboardBtn">← Dashboard</button><button class="btn" id="logoutBtn">Log out</button></div>
   </header>
   <h1 class="heading">My Wallet</h1>
-  <p class="sub">View your earnings by service, request a withdrawal, and track your payment history.</p>
+  <p class="sub">View your earnings and balances by service.</p>
   <div id="notice" class="notice" role="status"></div>
   <h2 class="section-title">Your balances</h2>
   <section id="walletGrid" class="grid"><div class="loading">Loading your wallets…</div></section>
-  <section class="panel" style="margin-top:20px">
-    <h2 class="section-title" style="margin-top:0">Withdraw</h2>
-    <p class="sub">Choose what you would like to do.</p>
-    <div class="grid" style="margin-top:16px">
-      <button class="wide" id="showWithdraw" type="button">Withdraw</button>
-      <button class="wide" id="showHistory" type="button" style="background:linear-gradient(120deg,#8b7445,#b99c5c)">Withdrawal History</button>
-    </div>
-  </section>
-  <section class="panel" id="withdrawPanel" style="margin-top:14px" hidden>
-    <h2 class="section-title" style="margin-top:0">Withdraw</h2>
-    <form id="withdrawForm">
-      <div class="field"><label for="walletOption">Withdraw from</label><select id="walletOption" required>
-        <option value="affiliate">Balance</option>
-        <option value="chatting">Chatting</option>
-        <option value="teaching">Teaching</option>
-        <option value="youtube">YouTube Videos</option>
-        <option value="surveys">Surveys</option>
-        <option value="tiktok">TikTok Videos</option>
-        <option value="other_tasks">Other Tasks</option>
-      </select></div>
-      <div class="field"><label>Registered phone number</label><div class="phone" style="margin:0"><strong id="phoneValue">Loading…</strong></div></div>
-      <div class="field"><label for="amount">Amount</label><input id="amount" type="number" min="1" step="0.01" placeholder="Enter amount" required></div>
-      <p id="minimumHint" class="hint">Minimum withdrawal depends on the selected wallet and currency.</p>
-      <button class="wide" id="requestBtn" type="submit">Withdraw</button>
-    </form>
-  </section>
-  <section class="panel" id="historyPanel" style="margin-top:14px" hidden>
-    <h2 class="section-title" style="margin-top:0">Withdrawal History</h2>
-    <div id="withdrawalHistory" class="loading">Loading withdrawal history…</div>
-  </section>
-  <section class="panel" style="margin-top:14px">
-    <h2 class="section-title" style="margin-top:0">Recent transactions</h2>
-    <div id="transactionHistory" class="loading">Loading transactions…</div>
-  </section>
+  <section class="panel" style="margin-top:20px"><h2 class="section-title" style="margin-top:0">Request a withdrawal</h2><p class="sub">Ready to withdraw your earnings? Continue to the withdrawal options.</p><button class="wide" style="margin-top:16px" onclick="location.href='./withdraw.html'">Withdraw</button></section>
   <p class="foot">NovaHub Wallet · Keep your registered phone number up to date.</p>
 </main>
 <script type="module">
 import { supabase } from "./supabase.js";
 const $ = id => document.getElementById(id);
 let walletRows = [];
-let rules = [];
 let profile = null;
 const labels = {
   affiliate:"Balance",chatting:"Chatting",teaching:"Teaching",
@@ -103,53 +69,22 @@ function updateMinimum(){
   $("amount").min=minimum||1;
 }
 async function loadAll(user){
-  const [walletResult,profileResult,withdrawalResult,transactionResult,rulesResult]=await Promise.all([
+  const [walletResult,profileResult,transactionResult]=await Promise.all([
     supabase.from("wallet_accounts").select("*").eq("user_id",user.id).order("wallet_type"),
     supabase.from("profiles").select("username,phone,currency").eq("id",user.id).maybeSingle(),
-    supabase.from("withdrawal_requests").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).limit(20),
-    supabase.from("wallet_transactions").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).limit(30),
-    supabase.from("withdrawal_rules").select("*")
+    supabase.from("wallet_transactions").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).limit(30)
   ]);
   if(walletResult.error)throw new Error("Could not load wallet balances: "+walletResult.error.message);
   if(profileResult.error)throw new Error("Could not load your profile: "+profileResult.error.message);
-  if(withdrawalResult.error)throw new Error("Could not load withdrawal history: "+withdrawalResult.error.message);
   if(transactionResult.error)throw new Error("Could not load transactions: "+transactionResult.error.message);
-  walletRows=walletResult.data||[];profile=profileResult.data;rules=rulesResult.error?[]:(rulesResult.data||[]);
-  $("phoneValue").textContent=profile?.phone||"No phone number on profile";
-  renderWallets();renderWithdrawals(withdrawalResult.data||[]);renderTransactions(transactionResult.data||[]);updateMinimum();
+  walletRows=walletResult.data||[];profile=profileResult.data;
+  renderWallets();renderTransactions(transactionResult.data||[]);
 }
 async function init(){
   const {data:{session},error}=await supabase.auth.getSession();
   if(error||!session){window.location.href="./index.html";return;}
   try{await loadAll(session.user);}catch(e){showNotice(e.message);$("walletGrid").innerHTML='<div class="empty">Wallet information could not be loaded.</div>';}
 }
-$("walletOption").addEventListener("change",updateMinimum);
-$("showWithdraw").addEventListener("click",()=>{
-  $("withdrawPanel").hidden=false;
-  $("historyPanel").hidden=true;
-  updateMinimum();
-  $("withdrawPanel").scrollIntoView({behavior:"smooth",block:"start"});
-});
-$("showHistory").addEventListener("click",()=>{
-  $("historyPanel").hidden=false;
-  $("withdrawPanel").hidden=true;
-  $("historyPanel").scrollIntoView({behavior:"smooth",block:"start"});
-});
-$("withdrawForm").addEventListener("submit",async event=>{
-  event.preventDefault();
-  const amount=Number($("amount").value);
-  const option=$("walletOption").value;
-  if(!Number.isFinite(amount)||amount<=0){showNotice("Enter a valid withdrawal amount.");return;}
-  const btn=$("requestBtn");btn.disabled=true;btn.textContent="Submitting…";
-  const requestKey=crypto.randomUUID();
-  const {data,error}=await supabase.rpc("request_wallet_withdrawal",{p_wallet_option:option,p_amount:amount,p_request_key:requestKey});
-  btn.disabled=false;btn.textContent="Withdraw";
-  if(error){showNotice("Withdrawal request failed: "+error.message);return;}
-  $("amount").value="";
-  $("notice").className="notice";
-  showNotice("Your withdrawal request has been submitted. Request reference: "+String(data??"received"),"success");
-  const {data:{session}}=await supabase.auth.getSession();if(session){try{await loadAll(session.user);}catch(e){showNotice("Request submitted, but refreshing the wallet failed: "+e.message,"error");}}
-});
 $("dashboardBtn").addEventListener("click",()=>window.location.href="./dashboard.html");
 $("logoutBtn").addEventListener("click",async()=>{await supabase.auth.signOut();window.location.href="./index.html";});
 init();
