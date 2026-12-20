@@ -115,9 +115,9 @@ input{font:inherit}
 .welcome h2{font-size:clamp(24px,3vw,32px);font-weight:850;letter-spacing:-1px;margin:8px 0}
 .welcome h2 span{color:#39d7f4}
 .welcome p{font-size:12px;color:#b1c3de}
-.member-banner{display:flex;align-items:center;gap:13px;min-height:80px;padding:18px 22px;margin-bottom:20px;border:1px solid #39d7f422;border-radius:17px;background:linear-gradient(105deg,#123b55,#16435c)}
-.member-icon{font-size:25px;color:#39d7f4}
-.member-count{font-size:clamp(19px,2.5vw,27px);font-weight:800}
+.member-banner{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:6px 10px;margin:0 0 12px;border:1px solid #39d7f433;border-radius:9px;background:rgba(57,215,244,.09);vertical-align:top}
+.member-icon{font-size:13px;color:#39d7f4}
+.member-count{font-size:11px;line-height:1.25;font-weight:750}
 
 .referral-panel{
  padding:22px;margin-bottom:27px;border:1px solid #39d7f433;
@@ -198,8 +198,8 @@ input{font:inherit}
  .welcome{padding:22px 19px}
  .welcome h2{font-size:25px}
  .welcome:after{right:12px;font-size:75px}
- .member-banner{min-height:76px;padding:16px 17px}
- .member-count{font-size:21px}
+ .member-banner{min-height:30px;padding:5px 9px;margin-bottom:10px}
+ .member-count{font-size:10px}
  .section-heading{margin:25px 0 14px}
  .section-heading h3{font-size:20px}
  .wallet-grid{gap:10px}
@@ -326,13 +326,12 @@ input{font:inherit}
   <section class="view active" id="view-overview">
    <div class="welcome">
     <div class="page-eyebrow">NOVAHUB MEMBER SPACE</div>
+    <div class="member-banner">
+     <div class="member-icon">♧</div>
+     <div class="member-count"><span id="new-members">—</span> new members today</div>
+    </div>
     <h2>Welcome, <span id="welcome-name">Member</span>!</h2>
     <p>Your earning dashboard</p>
-   </div>
-
-   <div class="member-banner">
-    <div class="member-icon">♧</div>
-    <div class="member-count"><span id="new-members">—</span> new members today</div>
    </div>
 
    <div class="section-heading"><h3>My Wallet</h3></div>
