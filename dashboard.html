@@ -1274,6 +1274,7 @@ function showView(name){
  closeMenu();
  window.scrollTo({top:0,behavior:"smooth"});
  if(name==="chatting"||name==="teaching")renderPeople();
+ if(name==="surveys")showSurveyInstructions();
  if(name==="hotel")loadHotelReviews();
  if(name==="apps")loadAppReviews();
 }
