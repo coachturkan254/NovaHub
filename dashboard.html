@@ -2,881 +2,1207 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#071329">
-  <title>NovaHub — Dashboard</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080F22">
+<title>NovaHub — My Dashboard</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-  <style>
-    :root {
-      --bg: #071329;
-      --panel: #0d1d37;
-      --panel2: #102441;
-      --blue: #3478ff;
-      --cyan: #00d9ff;
-      --text: #f3f7ff;
-      --muted: #8fa4c2;
-      --border: rgba(153,190,255,.12);
-      --green: #24d69a;
-    }
+<style>
+:root {
+  --bg:#080F22;
+  --surface:#111C35;
+  --surface2:#192744;
+  --text:#F5F8FF;
+  --muted:#9EACC5;
+  --blue:#247BFA;
+  --cyan:#39D7F4;
+  --green:#079875;
+  --purple:#6246B5;
+  --red:#A33F59;
+  --border:rgba(174,199,255,.10);
+}
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+* {box-sizing:border-box;margin:0;padding:0}
 
-    body {
-      min-height: 100vh;
-      font-family: Inter, sans-serif;
-      color: var(--text);
-      background:
-        radial-gradient(ellipse at 75% 0%, rgba(26,105,255,.13), transparent 35%),
-        var(--bg);
-    }
+body {
+  min-height:100vh;
+  font-family:Inter,sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(ellipse at 80% 0%,rgba(36,123,250,.13),transparent 35%),
+    radial-gradient(ellipse at 0% 65%,rgba(65,64,180,.08),transparent 40%),
+    var(--bg);
+}
 
-    button { font: inherit; cursor: pointer; }
+button {font:inherit;cursor:pointer}
+button:focus-visible {outline:2px solid var(--cyan);outline-offset:3px}
+[hidden] {display:none!important}
 
-    .layout { min-height: 100vh; display: flex; }
+.loading-screen {
+  min-height:100vh;
+  display:grid;
+  place-items:center;
+  text-align:center;
+  color:var(--cyan);
+  font-size:13px;
+}
 
-    .sidebar {
-      width: 255px;
-      flex-shrink: 0;
-      min-height: 100vh;
-      padding: 28px 18px;
-      background: rgba(8,23,46,.96);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      position: fixed;
-      inset: 0 auto 0 0;
-      z-index: 20;
-      transition: transform .3s ease;
-    }
+.loader {
+  width:38px;height:38px;
+  border:3px solid rgba(57,215,244,.15);
+  border-top-color:var(--cyan);
+  border-radius:50%;
+  animation:spin .8s linear infinite;
+  margin:0 auto 15px;
+}
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 0 10px;
-      margin-bottom: 48px;
-    }
+.layout {min-height:100vh}
 
-    .orbit {
-      width: 43px;
-      height: 43px;
-      border-radius: 50%;
-      border: 2px solid var(--cyan);
-      display: grid;
-      place-items: center;
-      position: relative;
-      box-shadow: 0 0 18px rgba(0,217,255,.22);
-    }
+.sidebar {
+  position:fixed;
+  inset:0 auto 0 0;
+  z-index:50;
+  width:255px;
+  padding:27px 17px;
+  display:flex;
+  flex-direction:column;
+  background:rgba(9,19,40,.98);
+  border-right:1px solid var(--border);
+  transform:translateX(0);
+  transition:transform .3s ease;
+  overflow-y:auto;
+}
 
-    .orbit::before {
-      content: "";
-      width: 13px;
-      height: 13px;
-      border-radius: 50%;
-      background: linear-gradient(135deg,var(--cyan),var(--blue));
-      box-shadow: 0 0 14px var(--cyan);
-    }
+.brand {
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding:5px 12px;
+  margin-bottom:45px;
+}
 
-    .orbit::after {
-      content: "";
-      position: absolute;
-      width: 55px;
-      height: 19px;
-      border: 1.5px solid var(--blue);
-      border-radius: 50%;
-      transform: rotate(-35deg);
-    }
+.orbit {
+  width:40px;height:40px;
+  border:2px solid var(--cyan);
+  border-radius:50%;
+  position:relative;
+  display:grid;
+  place-items:center;
+  box-shadow:0 0 18px rgba(57,215,244,.22);
+}
 
-    .brand-name { font-size: 21px; font-weight: 800; letter-spacing: -.8px; }
-    .brand-name span { color: var(--cyan); }
+.orbit:before {
+  content:"";
+  width:12px;height:12px;
+  border-radius:50%;
+  background:linear-gradient(135deg,var(--cyan),var(--blue));
+}
 
-    .nav-label {
-      color: #637c9e;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 1.7px;
-      padding: 0 13px;
-      margin-bottom: 13px;
-    }
+.orbit:after {
+  content:"";
+  position:absolute;
+  width:52px;height:18px;
+  border:1.5px solid var(--blue);
+  border-radius:50%;
+  transform:rotate(-35deg);
+}
 
-    .nav { display: grid; gap: 7px; }
+.brand-name {font-size:22px;font-weight:900;letter-spacing:-1px}
+.brand-name span {color:var(--cyan)}
 
-    .nav button {
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      width: 100%;
-      text-align: left;
-      padding: 14px 13px;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      gap: 13px;
-      font-size: 13px;
-      font-weight: 600;
-      transition: .2s;
-    }
+.nav-label {
+  padding:0 13px;
+  margin-bottom:13px;
+  color:#7184A5;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1.7px;
+}
 
-    .nav button:hover, .nav button.active {
-      background: linear-gradient(100deg,rgba(52,120,255,.2),rgba(0,217,255,.07));
-      color: white;
-    }
+.nav {display:grid;gap:7px}
 
-    .nav button.active { box-shadow: inset 3px 0 var(--cyan); }
-    .nav-icon { width: 21px; text-align: center; font-size: 17px; }
+.nav button {
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding:13px;
+  color:var(--muted);
+  background:transparent;
+  border:0;
+  border-radius:12px;
+  text-align:left;
+  font-size:13px;
+  font-weight:600;
+  transition:.2s;
+}
 
-    .sidebar-bottom { margin-top: auto; }
+.nav button:hover,.nav button.active {
+  color:white;
+  background:linear-gradient(100deg,rgba(36,123,250,.23),rgba(57,215,244,.08));
+}
 
-    .support-box {
-      padding: 17px;
-      background: linear-gradient(135deg,rgba(52,120,255,.15),rgba(0,217,255,.07));
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      margin-bottom: 16px;
-    }
+.nav button.active {box-shadow:inset 3px 0 var(--cyan)}
+.nav-icon {width:22px;text-align:center;font-size:18px}
 
-    .support-box strong { font-size: 12px; }
-    .support-box p { color: var(--muted); font-size: 11px; line-height: 1.6; margin-top: 7px; }
+.sidebar-bottom {margin-top:auto;padding-top:25px}
 
-    .logout {
-      width: 100%;
-      padding: 13px;
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      color: #ff9b9b;
-      background: rgba(255,90,90,.06);
-      font-weight: 600;
-      font-size: 12px;
-    }
+.support-box {
+  padding:16px;
+  margin-bottom:14px;
+  border:1px solid var(--border);
+  border-radius:15px;
+  background:linear-gradient(135deg,rgba(36,123,250,.15),rgba(57,215,244,.06));
+}
 
-    .main {
-      width: calc(100% - 255px);
-      margin-left: 255px;
-      padding: 27px 35px 50px;
-      max-width: 1700px;
-    }
+.support-box strong {font-size:12px}
+.support-box p {
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.7;
+  margin-top:7px;
+}
 
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 15px;
-      margin-bottom: 35px;
-    }
+.logout {
+  width:100%;
+  padding:13px;
+  border:1px solid rgba(255,120,140,.18);
+  border-radius:11px;
+  background:rgba(255,90,110,.07);
+  color:#FF9BAA;
+  font-size:12px;
+  font-weight:700;
+}
 
-    .top-left { display: flex; align-items: center; gap: 13px; }
-    .menu-toggle {
-      display: none;
-      border: 1px solid var(--border);
-      background: var(--panel);
-      color: white;
-      border-radius: 10px;
-      padding: 9px 12px;
-    }
+.sidebar-overlay {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:40;
+  background:rgba(0,0,0,.65);
+  backdrop-filter:blur(3px);
+}
 
-    .eyebrow { color: var(--muted); font-size: 11px; margin-bottom: 5px; }
-    .page-title { font-size: 23px; font-weight: 800; letter-spacing: -.7px; }
+.main {
+  width:calc(100% - 255px);
+  margin-left:255px;
+  padding:29px 36px 65px;
+  max-width:1700px;
+}
 
-    .user-area { display: flex; align-items: center; gap: 12px; }
-    .user-info { text-align: right; }
-    .user-info strong { font-size: 12px; display: block; }
-    .user-info small { color: var(--muted); font-size: 10px; }
+.topbar {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  margin-bottom:27px;
+}
 
-    .avatar {
-      width: 42px;
-      height: 42px;
-      display: grid;
-      place-items: center;
-      border-radius: 14px;
-      background: linear-gradient(135deg,var(--blue),#05c8e9);
-      font-weight: 800;
-      color: white;
-    }
+.top-left {display:flex;align-items:center;gap:13px}
 
-    .welcome {
-      padding: 30px;
-      border-radius: 20px;
-      border: 1px solid rgba(0,217,255,.17);
-      background:
-        radial-gradient(circle at 85% 15%,rgba(0,217,255,.17),transparent 30%),
-        linear-gradient(110deg,#102b52,#10203d 70%);
-      margin-bottom: 25px;
-      position: relative;
-      overflow: hidden;
-      animation: appear .55s ease both;
-    }
+.menu-toggle {
+  display:none;
+  border:1px solid var(--border);
+  background:var(--surface);
+  color:white;
+  border-radius:12px;
+  padding:10px 13px;
+}
 
-    .welcome::after {
-      content: "✦";
-      position: absolute;
-      right: 45px;
-      top: 13px;
-      color: rgba(0,217,255,.18);
-      font-size: 110px;
-    }
+.eyebrow {
+  color:var(--muted);
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:1.1px;
+  margin-bottom:6px;
+}
 
-    .welcome .eyebrow { color: #9bbde9; }
-    .welcome h2 { font-size: clamp(23px,3vw,31px); margin: 8px 0; letter-spacing: -1px; }
-    .welcome h2 span { color: var(--cyan); }
-    .welcome p { color: #a9bdd9; font-size: 12px; line-height: 1.7; max-width: 480px; }
+.page-title {font-size:22px;font-weight:800;letter-spacing:-.6px}
 
-    .status-row { margin-top: 18px; }
-    .status {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 8px 11px;
-      border-radius: 30px;
-      background: rgba(255,190,70,.1);
-      border: 1px solid rgba(255,190,70,.25);
-      color: #ffd17a;
-    }
+.user-area {display:flex;align-items:center;gap:12px}
+.user-info {text-align:right}
+.user-info strong {display:block;font-size:12px}
+.user-info small {color:var(--muted);font-size:10px}
 
-    .status.active {
-      background: rgba(36,214,154,.1);
-      border-color: rgba(36,214,154,.25);
-      color: #6cf0be;
-    }
+.avatar {
+  width:43px;height:43px;
+  display:grid;
+  place-items:center;
+  border-radius:14px;
+  background:linear-gradient(135deg,var(--blue),var(--cyan));
+  color:white;
+  font-weight:900;
+}
 
-    .section-heading {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin: 30px 0 15px;
-    }
+.welcome {
+  position:relative;
+  overflow:hidden;
+  padding:24px 27px;
+  margin-bottom:19px;
+  border:1px solid rgba(57,215,244,.12);
+  border-radius:20px;
+  background:linear-gradient(110deg,#11284B,#10203C 75%);
+  animation:appear .55s ease both;
+}
 
-    .section-heading h3 { font-size: 15px; font-weight: 750; }
-    .section-heading span { color: var(--muted); font-size: 10px; }
+.welcome:after {
+  content:"✦";
+  position:absolute;
+  right:35px;top:0;
+  color:rgba(57,215,244,.13);
+  font-size:105px;
+}
 
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(3,minmax(0,1fr));
-      gap: 15px;
-    }
+.welcome h2 {
+  font-size:clamp(23px,3vw,32px);
+  font-weight:850;
+  letter-spacing:-1.1px;
+  margin:7px 0;
+}
 
-    .stat-card {
-      padding: 20px;
-      min-height: 135px;
-      border-radius: 16px;
-      border: 1px solid var(--border);
-      background: linear-gradient(145deg,rgba(17,42,74,.96),rgba(11,27,51,.96));
-      transition: transform .2s,border-color .2s;
-    }
+.welcome h2 span {color:var(--cyan)}
+.welcome p {color:#B1C3DE;font-size:12px;line-height:1.7}
 
-    .stat-card:hover { transform: translateY(-3px); border-color: rgba(0,217,255,.35); }
-    .stat-top { display: flex; justify-content: space-between; align-items: center; }
-    .stat-label { color: var(--muted); font-size: 11px; font-weight: 600; }
-    .stat-icon {
-      width: 32px;
-      height: 32px;
-      display: grid;
-      place-items: center;
-      border-radius: 10px;
-      background: rgba(52,120,255,.15);
-      font-size: 15px;
-    }
+.account-notice {
+  display:none;
+  margin:0 0 17px;
+  padding:12px 15px;
+  border:1px solid rgba(255,190,70,.2);
+  border-radius:12px;
+  background:rgba(255,190,70,.07);
+  color:#FFD17A;
+  font-size:11px;
+  line-height:1.6;
+}
 
-    .stat-value { font-size: 23px; font-weight: 800; margin-top: 17px; letter-spacing: -.6px; }
-    .stat-note { font-size: 10px; color: var(--muted); margin-top: 5px; }
+.member-banner {
+  display:flex;
+  align-items:center;
+  gap:13px;
+  min-height:80px;
+  padding:18px 22px;
+  margin-bottom:27px;
+  border:1px solid rgba(57,215,244,.13);
+  border-radius:17px;
+  background:linear-gradient(105deg,#123B55,#16435C);
+  box-shadow:0 10px 30px rgba(0,0,0,.12);
+  animation:appear .65s ease both;
+}
 
-    .content-grid {
-      display: grid;
-      grid-template-columns: 1.5fr 1fr;
-      gap: 16px;
-      margin-top: 17px;
-    }
+.member-icon {font-size:25px;color:var(--cyan)}
+.member-count {font-size:clamp(19px,2.5vw,27px);font-weight:800;letter-spacing:-.6px}
+.member-count span {color:#FFFFFF}
 
-    .panel {
-      background: linear-gradient(145deg,rgba(15,37,66,.96),rgba(10,27,50,.96));
-      border: 1px solid var(--border);
-      border-radius: 17px;
-      padding: 22px;
-      min-width: 0;
-    }
+.section-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin:29px 0 17px;
+}
 
-    .panel h3 { font-size: 14px; }
-    .panel-subtitle { color: var(--muted); font-size: 10px; margin-top: 6px; }
+.section-heading h3 {font-size:21px;font-weight:800;letter-spacing:-.5px}
+.section-heading small {color:var(--muted);font-size:10px}
 
-    .chart-placeholder {
-      height: 165px;
-      margin-top: 20px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: end;
-      justify-content: space-around;
-      gap: 10px;
-      padding: 0 8px;
-      position: relative;
-      background: repeating-linear-gradient(to bottom,transparent 0,transparent 39px,rgba(143,164,194,.08) 40px);
-    }
+.wallet-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+}
 
-    .chart-bar {
-      width: 9%;
-      min-width: 12px;
-      max-width: 34px;
-      border-radius: 7px 7px 0 0;
-      background: linear-gradient(to top,var(--blue),var(--cyan));
-      opacity: .65;
-    }
+.wallet-card {
+  min-width:0;
+  padding:20px 22px;
+  border-radius:19px;
+  position:relative;
+  overflow:hidden;
+  box-shadow:0 9px 22px rgba(0,0,0,.12);
+  transition:transform .25s,filter .25s;
+}
 
-    .chart-caption { display: flex; justify-content: space-around; margin-top: 9px; color: var(--muted); font-size: 9px; }
+.wallet-card:hover {transform:translateY(-3px);filter:brightness(1.07)}
 
-    .quick-actions { display: grid; gap: 10px; margin-top: 20px; }
+.wallet-card.available {
+  grid-column:1/-1;
+  min-height:170px;
+  background:linear-gradient(125deg,#1762B7,#1D58A5);
+}
 
-    .action {
-      border: 1px solid var(--border);
-      background: rgba(255,255,255,.025);
-      border-radius: 12px;
-      padding: 14px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      text-align: left;
-      color: white;
-      transition: .2s;
-    }
+.wallet-card.total {
+  min-height:145px;
+  background:linear-gradient(135deg,#078A70,#087A66);
+}
 
-    .action:hover { background: rgba(52,120,255,.1); border-color: rgba(0,217,255,.25); }
-    .action-icon { width: 35px; height: 35px; border-radius: 10px; display: grid; place-items: center; background: rgba(52,120,255,.15); }
-    .action strong { display: block; font-size: 11px; }
-    .action small { color: var(--muted); font-size: 9px; display: block; margin-top: 4px; }
+.wallet-card.weekly {
+  min-height:145px;
+  background:linear-gradient(135deg,#6045A5,#4D3B91);
+}
 
-    .referral-panel { margin-top: 17px; }
-    .referral-link {
-      display: flex;
-      gap: 10px;
-      margin-top: 16px;
-    }
+.wallet-card.expenses {
+  grid-column:1/-1;
+  min-height:125px;
+  background:linear-gradient(125deg,#98465C,#713B52);
+}
 
-    .referral-link input {
-      min-width: 0;
-      flex: 1;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: rgba(0,0,0,.17);
-      color: #b9d2f5;
-      padding: 12px;
-      font-size: 10px;
-      outline: none;
-    }
+.wallet-card:after {
+  content:"";
+  position:absolute;
+  width:150px;height:150px;
+  border-radius:50%;
+  right:-65px;bottom:-95px;
+  background:rgba(255,255,255,.055);
+}
 
-    .copy-btn {
-      border: 0;
-      border-radius: 10px;
-      background: linear-gradient(120deg,var(--blue),#087fdf);
-      color: white;
-      padding: 0 16px;
-      font-size: 10px;
-      font-weight: 700;
-    }
+.wallet-label {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:clamp(13px,1.5vw,17px);
+  color:rgba(255,255,255,.92);
+  font-weight:500;
+}
 
-    .notice {
-      display: none;
-      padding: 13px 15px;
-      border: 1px solid rgba(255,190,70,.2);
-      background: rgba(255,190,70,.07);
-      color: #ffd17a;
-      border-radius: 12px;
-      font-size: 11px;
-      line-height: 1.6;
-      margin-bottom: 18px;
-    }
+.wallet-icon {font-size:21px}
+.wallet-value {
+  position:relative;
+  z-index:1;
+  margin-top:17px;
+  font-size:clamp(25px,3vw,37px);
+  font-weight:850;
+  letter-spacing:-1px;
+  overflow-wrap:anywhere;
+}
 
-    .view { display: none; animation: appear .3s ease; }
-    .view.active { display: block; }
+.wallet-note {
+  margin-top:8px;
+  font-size:12px;
+  color:rgba(255,255,255,.8);
+}
 
-    .empty-state {
-      margin-top: 20px;
-      padding: 28px 18px;
-      border: 1px dashed rgba(143,164,194,.2);
-      border-radius: 13px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 11px;
-      line-height: 1.8;
-    }
+.task-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+}
 
-    .profile-list { display: grid; gap: 0; margin-top: 15px; }
-    .profile-item {
-      display: flex;
-      justify-content: space-between;
-      gap: 15px;
-      padding: 15px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 11px;
-    }
-    .profile-item span { color: var(--muted); }
-    .profile-item strong { text-align: right; overflow-wrap: anywhere; }
+.task-card {
+  min-width:0;
+  padding:15px 16px;
+  border:1px solid rgba(174,199,255,.09);
+  border-radius:16px;
+  background:linear-gradient(140deg,#192B4B,#15233D);
+  transition:transform .2s,border-color .2s;
+}
 
-    .loading-screen {
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      color: var(--cyan);
-      font-size: 13px;
-      letter-spacing: .5px;
-    }
+.task-card:hover {
+  transform:translateY(-3px);
+  border-color:rgba(57,215,244,.3);
+}
 
-    .loader {
-      width: 34px;
-      height: 34px;
-      border: 3px solid rgba(0,217,255,.15);
-      border-top-color: var(--cyan);
-      border-radius: 50%;
-      animation: spin .8s linear infinite;
-      margin: 0 auto 15px;
-    }
+.task-card:nth-child(4n+1) {background:linear-gradient(140deg,#172C4B,#172640)}
+.task-card:nth-child(4n+2) {background:linear-gradient(140deg,#213052,#1A2947)}
+.task-card:nth-child(4n+3) {background:linear-gradient(140deg,#20345A,#192846)}
+.task-card:nth-child(4n+4) {background:linear-gradient(140deg,#26304D,#1B2945)}
 
-    .toast {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      padding: 13px 18px;
-      border-radius: 11px;
-      background: #12375a;
-      border: 1px solid rgba(0,217,255,.3);
-      color: white;
-      font-size: 11px;
-      z-index: 50;
-      opacity: 0;
-      transform: translateY(12px);
-      transition: .25s;
-      pointer-events: none;
-    }
-    .toast.show { opacity: 1; transform: translateY(0); }
+.task-name {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  font-size:12px;
+  font-weight:700;
+  line-height:1.5;
+}
 
-    @keyframes spin { to { transform: rotate(360deg); } }
-    @keyframes appear { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+.task-icon {color:#91B9FF;font-size:17px}
+.task-reward {
+  margin-top:12px;
+  font-size:23px;
+  font-weight:850;
+  letter-spacing:-.5px;
+}
 
-    @media(max-width:1050px) {
-      .stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
-      .content-grid { grid-template-columns: 1fr; }
-    }
+.task-note {margin-top:4px;color:var(--muted);font-size:9px}
 
-    @media(max-width:700px) {
-      .sidebar { transform: translateX(-100%); width: 265px; box-shadow: 15px 0 40px rgba(0,0,0,.3); }
-      .sidebar.open { transform: translateX(0); }
-      .main { width: 100%; margin-left: 0; padding: 20px 16px 40px; }
-      .menu-toggle { display: block; }
-      .topbar { margin-bottom: 24px; }
-      .page-title { font-size: 19px; }
-      .user-info { display: none; }
-      .welcome { padding: 23px 20px; }
-      .welcome::after { right: 15px; font-size: 75px; }
-      .stats { grid-template-columns: 1fr 1fr; gap: 10px; }
-      .stat-card { padding: 15px; min-height: 125px; }
-      .stat-value { font-size: 19px; }
-      .panel { padding: 17px; }
-      .referral-link { flex-direction: column; }
-      .copy-btn { padding: 12px; }
-    }
+.panel {
+  min-width:0;
+  padding:22px;
+  border:1px solid var(--border);
+  border-radius:19px;
+  background:linear-gradient(145deg,#192844,#14213B);
+  box-shadow:0 10px 30px rgba(0,0,0,.1);
+}
 
-    @media(max-width:390px) {
-      .stats { grid-template-columns: 1fr; }
-    }
-  </style>
+.panel h3 {font-size:17px;font-weight:800}
+.panel-subtitle {color:var(--muted);font-size:10px;margin-top:6px}
+
+.graph-panel {margin-top:27px}
+
+.graph-legend {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin-top:27px;
+  font-size:12px;
+}
+
+.legend-dot {
+  width:7px;height:30px;
+  border-radius:8px;
+  background:#80A9FF;
+}
+
+.legend-value {font-size:17px;font-weight:750;margin-top:4px}
+
+.chart-wrap {width:100%;margin-top:22px;overflow:hidden}
+.chart-wrap svg {width:100%;height:auto;display:block;overflow:visible}
+.chart-grid {stroke:rgba(178,198,231,.09);stroke-width:1;stroke-dasharray:5 7}
+.chart-line {
+  fill:none;
+  stroke:#80A9FF;
+  stroke-width:3;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.chart-area {fill:url(#chartFill)}
+.chart-point {fill:#80A9FF;stroke:#15213A;stroke-width:3}
+.chart-label {fill:#AAB9D1;font-size:11px;font-family:Inter,sans-serif}
+.chart-empty {
+  color:var(--muted);
+  font-size:10px;
+  text-align:center;
+  margin-top:10px;
+}
+
+.timetable {margin-top:27px}
+.schedule-list {display:grid;gap:10px;margin-top:17px}
+
+.schedule-row {
+  display:grid;
+  grid-template-columns:105px 1fr;
+  gap:12px;
+  padding:14px 15px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:rgba(255,255,255,.025);
+}
+
+.schedule-day {font-size:12px;font-weight:800;color:#A9CBFF}
+.schedule-activities {font-size:11px;color:#D2DCEE;line-height:1.7}
+
+.view {display:none;animation:appear .3s ease}
+.view.active {display:block}
+
+.panel-empty {
+  padding:30px 18px;
+  margin-top:17px;
+  border:1px dashed rgba(143,164,194,.2);
+  border-radius:14px;
+  text-align:center;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.8;
+}
+
+.profile-list {display:grid;margin-top:15px}
+.profile-item {
+  display:flex;
+  justify-content:space-between;
+  gap:15px;
+  padding:15px 0;
+  border-bottom:1px solid var(--border);
+  font-size:11px;
+}
+.profile-item span {color:var(--muted)}
+.profile-item strong {text-align:right;overflow-wrap:anywhere}
+
+.referral-box {margin-top:17px}
+.referral-link {display:flex;gap:10px;margin-top:15px}
+.referral-link input {
+  flex:1;min-width:0;
+  padding:13px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  outline:none;
+  background:rgba(0,0,0,.17);
+  color:#C8DCFA;
+  font-size:11px;
+}
+.copy-btn {
+  padding:0 17px;
+  border:0;
+  border-radius:10px;
+  background:linear-gradient(120deg,#247BFA,#1464D9);
+  color:white;
+  font-size:11px;
+  font-weight:800;
+}
+
+.toast {
+  position:fixed;
+  z-index:100;
+  right:22px;bottom:22px;
+  padding:14px 19px;
+  border:1px solid rgba(57,215,244,.25);
+  border-radius:12px;
+  background:#142F50;
+  color:white;
+  font-size:12px;
+  box-shadow:0 12px 35px rgba(0,0,0,.3);
+  opacity:0;
+  transform:translateY(12px);
+  pointer-events:none;
+  transition:.25s;
+}
+.toast.show {opacity:1;transform:translateY(0)}
+
+@keyframes spin {to{transform:rotate(360deg)}}
+@keyframes appear {
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+@media(max-width:1100px) {
+  .main {padding-left:25px;padding-right:25px}
+  .task-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+@media(max-width:700px) {
+  .sidebar {width:275px;transform:translateX(-105%);box-shadow:15px 0 45px rgba(0,0,0,.4)}
+  .sidebar.open {transform:translateX(0)}
+  .sidebar-overlay.show {display:block}
+  .main {width:100%;margin-left:0;padding:19px 15px 45px}
+  .menu-toggle {display:block}
+  .topbar {margin-bottom:23px}
+  .page-title {font-size:19px}
+  .user-info {display:none}
+  .welcome {padding:22px 19px}
+  .welcome:after {right:13px;font-size:75px}
+  .welcome h2 {font-size:25px}
+  .member-banner {min-height:76px;padding:16px 17px;margin-bottom:24px}
+  .member-count {font-size:21px}
+  .section-heading {margin:25px 0 14px}
+  .section-heading h3 {font-size:20px}
+  .wallet-grid {gap:10px}
+  .wallet-card {padding:17px 15px;border-radius:17px}
+  .wallet-card.available {min-height:158px}
+  .wallet-card.total,.wallet-card.weekly {min-height:145px}
+  .wallet-card.expenses {min-height:115px}
+  .wallet-value {font-size:clamp(22px,6vw,31px)}
+  .wallet-note {font-size:11px}
+  .task-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .task-card {padding:13px 12px}
+  .task-name {font-size:11px}
+  .task-reward {font-size:20px}
+  .panel {padding:17px}
+  .graph-panel,.timetable {margin-top:23px}
+  .schedule-row {grid-template-columns:76px 1fr;padding:12px 10px;gap:8px}
+  .schedule-day {font-size:11px}
+  .schedule-activities {font-size:10px}
+  .referral-link {flex-direction:column}
+  .copy-btn {padding:13px}
+}
+
+@media(max-width:360px) {
+  .main {padding-left:11px;padding-right:11px}
+  .wallet-card {padding:14px 11px}
+  .wallet-label {font-size:12px}
+  .wallet-value {font-size:22px}
+  .task-card {padding:11px 9px}
+}
+</style>
 </head>
 
 <body>
-  <div id="loading-screen" class="loading-screen">
-    <div>
-      <div class="loader"></div>
-      Loading your NovaHub dashboard...
+
+<div id="loading-screen" class="loading-screen">
+  <div>
+    <div class="loader"></div>
+    Loading your NovaHub dashboard...
+  </div>
+</div>
+
+<div class="layout" id="app" hidden>
+
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="orbit"></div>
+      <div class="brand-name">Nova<span>Hub</span></div>
     </div>
-  </div>
 
-  <div class="layout" id="app" hidden>
-    <aside class="sidebar" id="sidebar">
-      <div class="brand">
-        <div class="orbit"></div>
-        <div class="brand-name">Nova<span>Hub</span></div>
+    <div class="nav-label">MAIN MENU</div>
+
+    <nav class="nav">
+      <button class="active" data-view="overview"><span class="nav-icon">⌂</span> Dashboard</button>
+      <button data-view="tasks"><span class="nav-icon">◈</span> Tasks</button>
+      <button data-view="wallet"><span class="nav-icon">▣</span> Wallet</button>
+      <button data-view="team"><span class="nav-icon">♧</span> My Team</button>
+      <button data-view="profile"><span class="nav-icon">◎</span> My Profile</button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="support-box">
+        <strong>Welcome to NovaHub</strong>
+        <p>Your workspace for opportunities, activities and earnings.</p>
       </div>
+      <button class="logout" id="logout-button">↪ &nbsp; Sign out</button>
+    </div>
+  </aside>
 
-      <div class="nav-label">MAIN MENU</div>
-      <nav class="nav">
-        <button class="active" data-view="overview"><span class="nav-icon">⌂</span> Overview</button>
-        <button data-view="tasks"><span class="nav-icon">◈</span> Tasks</button>
-        <button data-view="wallet"><span class="nav-icon">▣</span> Wallet</button>
-        <button data-view="team"><span class="nav-icon">♧</span> My Team</button>
-        <button data-view="profile"><span class="nav-icon">◎</span> My Profile</button>
-      </nav>
+  <main class="main">
 
-      <div class="sidebar-bottom">
-        <div class="support-box">
-          <strong>Need assistance?</strong>
-          <p>We're building your NovaHub experience. More support options will be available soon.</p>
+    <header class="topbar">
+      <div class="top-left">
+        <button class="menu-toggle" id="menu-toggle" aria-label="Open menu">☰</button>
+        <div>
+          <div class="eyebrow">NOVAHUB WORKSPACE</div>
+          <h1 class="page-title" id="page-title">Dashboard</h1>
         </div>
-        <button class="logout" id="logout-button">↪ &nbsp; Sign out</button>
       </div>
-    </aside>
 
-    <main class="main">
-      <header class="topbar">
-        <div class="top-left">
-          <button class="menu-toggle" id="menu-toggle" aria-label="Open menu">☰</button>
+      <div class="user-area">
+        <div class="user-info">
+          <strong id="top-username">Member</strong>
+          <small id="top-country">NovaHub Member</small>
+        </div>
+        <div class="avatar" id="avatar">N</div>
+      </div>
+    </header>
+
+    <div class="account-notice" id="account-notice"></div>
+
+    <!-- MAIN DASHBOARD -->
+    <section class="view active" id="view-overview">
+
+      <div class="welcome">
+        <div class="eyebrow">NOVAHUB MEMBER SPACE</div>
+        <h2>Welcome, <span id="welcome-name">Member</span>!</h2>
+        <p>Your earning dashboard</p>
+      </div>
+
+      <div class="member-banner">
+        <div class="member-icon">♧</div>
+        <div class="member-count">
+          <span id="new-members-count">—</span> new members today
+        </div>
+      </div>
+
+      <div class="section-heading">
+        <h3>My Wallet</h3>
+      </div>
+
+      <div class="wallet-grid">
+
+        <article class="wallet-card available">
+          <div class="wallet-label">
+            <span class="wallet-icon">▣</span>
+            Available Balance
+          </div>
+          <div class="wallet-value" id="available-balance">—</div>
+          <div class="wallet-note">Amount available for withdrawal</div>
+        </article>
+
+        <article class="wallet-card total">
+          <div class="wallet-label">
+            <span class="wallet-icon">♜</span>
+            Total Earnings
+          </div>
+          <div class="wallet-value" id="total-earnings">—</div>
+        </article>
+
+        <article class="wallet-card weekly">
+          <div class="wallet-label">
+            <span class="wallet-icon">▦</span>
+            Weekly Earnings
+          </div>
+          <div class="wallet-value" id="weekly-earnings">—</div>
+        </article>
+
+        <article class="wallet-card expenses">
+          <div class="wallet-label">
+            <span class="wallet-icon">▤</span>
+            Expenses – Activation Fee
+          </div>
+          <div class="wallet-value" id="activation-expenses">—</div>
+        </article>
+
+      </div>
+
+      <div class="section-heading">
+        <h3>Task Earnings</h3>
+      </div>
+
+      <div class="task-grid" id="task-earnings-grid">
+
+        <article class="task-card">
+          <div class="task-name"><span class="task-icon">♧</span> Chatting</div>
+          <div class="task-reward">KES —</div>
+          <div class="task-note">Reward details to be connected</div>
+        </article>
+
+        <article class="task-card">
+          <div class="task-name"><span class="task-icon">▣</span> Teaching</div>
+          <div class="task-reward">KES —</div>
+          <div class="task-note">Reward details to be connected</div>
+        </article>
+
+        <article class="task-card">
+          <div class="task-name"><span class="task-icon">▶</span> YouTube Videos</div>
+          <div class="task-reward">KES —</div>
+          <div class="task-note">Reward details to be connected</div>
+        </article>
+
+        <article class="task-card">
+          <div class="task-name"><span class="task-icon">♪</span> TikTok Videos</div>
+          <div class="task-reward">KES —</div>
+          <div class="task-note">Reward details to be connected</div>
+        </article>
+
+        <article class="task-card">
+          <div class="task-name"><span class="task-icon">✧</span> AI Training</div>
+          <div class="task-reward">KES —</div>
+          <div class="task-note">Reward details to be connected</div>
+        </article>
+
+        <article class="task-card">
+          <div class="task-name"><span class="task-icon">▯</span> App Reviews</div>
+          <div class="task-reward">KES —</div>
+          <div class="task-note">Reward details to be connected</div>
+        </article>
+
+        <article class="task-card">
+          <div class="task-name"><span class="task-icon">✎</span> Writing &amp; Blogging</div>
+          <div class="task-reward">KES —</div>
+          <div class="task-note">Reward details to be connected</div>
+        </article>
+
+        <article class="task-card">
+          <div class="task-name"><span class="task-icon">▤</span> Surveys</div>
+          <div class="task-reward">KES —</div>
+          <div class="task-note">Reward details to be connected</div>
+        </article>
+
+      </div>
+
+      <div class="section-heading">
+        <h3>Earnings Graph</h3>
+      </div>
+
+      <div class="panel graph-panel">
+        <h3>Weekly Earnings</h3>
+
+        <div class="graph-legend">
+          <div class="legend-dot"></div>
           <div>
-            <div class="eyebrow">NOVAHUB WORKSPACE</div>
-            <h1 class="page-title" id="page-title">Overview</h1>
+            <div>Earnings</div>
+            <div class="legend-value" id="graph-total">Awaiting earnings data</div>
           </div>
         </div>
 
-        <div class="user-area">
-          <div class="user-info">
-            <strong id="top-username">Member</strong>
-            <small id="top-country">NovaHub Member</small>
+        <div class="chart-wrap">
+          <svg viewBox="0 0 650 300" role="img" aria-label="Weekly earnings graph">
+            <defs>
+              <linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stop-color="#80A9FF" stop-opacity=".20"/>
+                <stop offset="100%" stop-color="#80A9FF" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+
+            <line class="chart-grid" x1="50" y1="35" x2="625" y2="35"/>
+            <line class="chart-grid" x1="50" y1="95" x2="625" y2="95"/>
+            <line class="chart-grid" x1="50" y1="155" x2="625" y2="155"/>
+            <line class="chart-grid" x1="50" y1="215" x2="625" y2="215"/>
+            <line class="chart-grid" x1="50" y1="265" x2="625" y2="265"/>
+
+            <text class="chart-label" x="5" y="39">KES</text>
+            <text class="chart-label" x="5" y="159"> </text>
+
+            <path class="chart-area"
+              d="M50 245 C95 232 110 215 145 207 S210 190 240 173 S300 115 335 137 S390 175 425 151 S480 95 510 105 S570 63 625 35 L625 265 L50 265 Z"/>
+
+            <path class="chart-line"
+              d="M50 245 C95 232 110 215 145 207 S210 190 240 173 S300 115 335 137 S390 175 425 151 S480 95 510 105 S570 63 625 35"
+              opacity=".35" stroke-dasharray="7 7"/>
+
+            <text class="chart-label" x="50" y="288">Mon</text>
+            <text class="chart-label" x="140" y="288">Tue</text>
+            <text class="chart-label" x="230" y="288">Wed</text>
+            <text class="chart-label" x="320" y="288">Thu</text>
+            <text class="chart-label" x="410" y="288">Fri</text>
+            <text class="chart-label" x="500" y="288">Sat</text>
+            <text class="chart-label" x="585" y="288">Sun</text>
+          </svg>
+        </div>
+
+        <div class="chart-empty">
+          Your earnings graph will display recorded earnings when wallet transactions are connected.
+        </div>
+      </div>
+
+      <div class="section-heading">
+        <h3>Weekly Timetable</h3>
+      </div>
+
+      <div class="panel timetable">
+        <h3>Your suggested activities</h3>
+
+        <div class="schedule-list">
+          <div class="schedule-row">
+            <div class="schedule-day">Monday</div>
+            <div class="schedule-activities">AI Training · YouTube Videos · Surveys</div>
           </div>
-          <div class="avatar" id="avatar">N</div>
-        </div>
-      </header>
-
-      <div id="account-notice" class="notice"></div>
-
-      <section class="view active" id="view-overview">
-        <div class="welcome">
-          <div class="eyebrow">YOUR JOURNEY STARTS HERE</div>
-          <h2>Welcome to NovaHub, <span id="welcome-name">Member</span>!</h2>
-          <p>Your space to discover opportunities, complete activities and follow your progress. We're glad to have you here.</p>
-          <div class="status-row">
-            <span class="status" id="account-status">● Checking account...</span>
+          <div class="schedule-row">
+            <div class="schedule-day">Tuesday</div>
+            <div class="schedule-activities">Chatting · Learning</div>
           </div>
-        </div>
-
-        <div class="section-heading">
-          <h3>Your account</h3>
-          <span>Account overview</span>
-        </div>
-
-        <div class="stats">
-          <article class="stat-card">
-            <div class="stat-top">
-              <span class="stat-label">Available Balance</span>
-              <span class="stat-icon">▣</span>
-            </div>
-            <div class="stat-value">—</div>
-            <div class="stat-note">Wallet connection coming next</div>
-          </article>
-
-          <article class="stat-card">
-            <div class="stat-top">
-              <span class="stat-label">Total Earnings</span>
-              <span class="stat-icon">↗</span>
-            </div>
-            <div class="stat-value">—</div>
-            <div class="stat-note">Your earnings will appear here</div>
-          </article>
-
-          <article class="stat-card">
-            <div class="stat-top">
-              <span class="stat-label">Completed Tasks</span>
-              <span class="stat-icon">✓</span>
-            </div>
-            <div class="stat-value">—</div>
-            <div class="stat-note">Task tracking coming next</div>
-          </article>
-        </div>
-
-        <div class="content-grid">
-          <div class="panel">
-            <h3>Earnings overview</h3>
-            <p class="panel-subtitle">Your earnings performance will appear here.</p>
-            <div class="chart-placeholder" aria-label="Earnings chart placeholder">
-              <div class="chart-bar" style="height:25%"></div>
-              <div class="chart-bar" style="height:40%"></div>
-              <div class="chart-bar" style="height:32%"></div>
-              <div class="chart-bar" style="height:60%"></div>
-              <div class="chart-bar" style="height:48%"></div>
-              <div class="chart-bar" style="height:76%"></div>
-              <div class="chart-bar" style="height:65%"></div>
-            </div>
-            <div class="chart-caption">
-              <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
-            </div>
+          <div class="schedule-row">
+            <div class="schedule-day">Wednesday</div>
+            <div class="schedule-activities">AI Training · TikTok Videos · Writing &amp; Blogging</div>
           </div>
-
-          <div class="panel">
-            <h3>Quick access</h3>
-            <p class="panel-subtitle">Navigate your workspace.</p>
-            <div class="quick-actions">
-              <button class="action" data-go="tasks">
-                <span class="action-icon">◈</span>
-                <span><strong>Explore Tasks</strong><small>Discover available activities</small></span>
-              </button>
-              <button class="action" data-go="wallet">
-                <span class="action-icon">▣</span>
-                <span><strong>My Wallet</strong><small>View your wallet area</small></span>
-              </button>
-              <button class="action" data-go="team">
-                <span class="action-icon">♧</span>
-                <span><strong>My Team</strong><small>View your referral area</small></span>
-              </button>
-            </div>
+          <div class="schedule-row">
+            <div class="schedule-day">Thursday</div>
+            <div class="schedule-activities">App Reviews · Data &amp; Document Work</div>
+          </div>
+          <div class="schedule-row">
+            <div class="schedule-day">Friday</div>
+            <div class="schedule-activities">Chatting · Hotel Reviews · Surveys</div>
+          </div>
+          <div class="schedule-row">
+            <div class="schedule-day">Saturday</div>
+            <div class="schedule-activities">Teach Swahili · Games &amp; Challenges</div>
+          </div>
+          <div class="schedule-row">
+            <div class="schedule-day">Sunday</div>
+            <div class="schedule-activities">Language Activities · Reviews &amp; Testing</div>
           </div>
         </div>
+      </div>
 
-        <div class="panel referral-panel">
-          <h3>Your referral link</h3>
-          <p class="panel-subtitle">Share your personal invitation link when referrals are enabled.</p>
-          <div class="referral-link">
-            <input id="referral-link" type="text" readonly value="Loading referral link...">
-            <button class="copy-btn" id="copy-referral">Copy link</button>
-          </div>
+    </section>
+
+    <!-- TASKS -->
+    <section class="view" id="view-tasks">
+      <div class="welcome">
+        <div class="eyebrow">OPPORTUNITIES</div>
+        <h2>Explore <span>Tasks</span></h2>
+        <p>Choose an activity from your NovaHub workspace.</p>
+      </div>
+
+      <div class="task-grid">
+        <article class="task-card"><div class="task-name">✧ AI Training</div><div class="task-note">Training activities</div></article>
+        <article class="task-card"><div class="task-name">▶ YouTube Videos</div><div class="task-note">Video activities</div></article>
+        <article class="task-card"><div class="task-name">♪ TikTok Videos</div><div class="task-note">Video activities</div></article>
+        <article class="task-card"><div class="task-name">♧ Chatting</div><div class="task-note">Conversation activities</div></article>
+        <article class="task-card"><div class="task-name">▣ Teaching</div><div class="task-note">Language teaching</div></article>
+        <article class="task-card"><div class="task-name">⌂ Hotel Reviews</div><div class="task-note">Review activities</div></article>
+        <article class="task-card"><div class="task-name">▤ Surveys</div><div class="task-note">Survey activities</div></article>
+        <article class="task-card"><div class="task-name">▧ Learning</div><div class="task-note">Learning activities</div></article>
+        <article class="task-card"><div class="task-name">✎ Writing &amp; Blogging</div><div class="task-note">Writing activities</div></article>
+        <article class="task-card"><div class="task-name">▤ Data &amp; Documents</div><div class="task-note">Document activities</div></article>
+        <article class="task-card"><div class="task-name">▯ App Reviews</div><div class="task-note">App review activities</div></article>
+        <article class="task-card"><div class="task-name">♜ Games</div><div class="task-note">Games and challenges</div></article>
+      </div>
+    </section>
+
+    <!-- WALLET -->
+    <section class="view" id="view-wallet">
+      <div class="welcome">
+        <div class="eyebrow">YOUR FINANCES</div>
+        <h2>My <span>Wallet</span></h2>
+        <p>Your wallet balances and financial activity.</p>
+      </div>
+      <div class="panel">
+        <h3>Wallet activity</h3>
+        <div class="panel-empty">
+          Your transaction history, deposits and withdrawals will be connected in the wallet development stage.
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section class="view" id="view-tasks">
-        <div class="welcome">
-          <div class="eyebrow">OPPORTUNITIES</div>
-          <h2>Explore <span>Tasks</span></h2>
-          <p>Your earning activities will be organised here.</p>
+    <!-- TEAM -->
+    <section class="view" id="view-team">
+      <div class="welcome">
+        <div class="eyebrow">GROW TOGETHER</div>
+        <h2>My <span>Team</span></h2>
+        <p>Your referral network and team activity.</p>
+      </div>
+
+      <div class="panel referral-box">
+        <h3>Your referral link</h3>
+        <p class="panel-subtitle">Share your personal link with people you invite.</p>
+        <div class="referral-link">
+          <input id="referral-link" type="text" readonly value="Loading referral link...">
+          <button class="copy-btn" id="copy-referral">Copy link</button>
         </div>
-        <div class="panel">
-          <h3>Task centre</h3>
-          <div class="empty-state">
-            <div style="font-size:30px;margin-bottom:10px">◈</div>
-            Task categories and submission features are coming next.<br>
-            No tasks are being offered or paid through this page yet.
-          </div>
+      </div>
+    </section>
+
+    <!-- PROFILE -->
+    <section class="view" id="view-profile">
+      <div class="welcome">
+        <div class="eyebrow">YOUR ACCOUNT</div>
+        <h2>My <span>Profile</span></h2>
+        <p>Your registered account information.</p>
+      </div>
+
+      <div class="panel">
+        <h3>Personal information</h3>
+        <div class="profile-list">
+          <div class="profile-item"><span>Username</span><strong id="profile-username">—</strong></div>
+          <div class="profile-item"><span>Email</span><strong id="profile-email">—</strong></div>
+          <div class="profile-item"><span>Phone</span><strong id="profile-phone">—</strong></div>
+          <div class="profile-item"><span>Country</span><strong id="profile-country">—</strong></div>
+          <div class="profile-item"><span>Currency</span><strong id="profile-currency">—</strong></div>
+          <div class="profile-item"><span>Account status</span><strong id="profile-status">—</strong></div>
+          <div class="profile-item"><span>Member since</span><strong id="profile-created">—</strong></div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section class="view" id="view-wallet">
-        <div class="welcome">
-          <div class="eyebrow">YOUR FINANCES</div>
-          <h2>My <span>Wallet</span></h2>
-          <p>Your wallet and payment activity will be managed here.</p>
-        </div>
-        <div class="panel">
-          <h3>Wallet activity</h3>
-          <div class="empty-state">
-            <div style="font-size:30px;margin-bottom:10px">▣</div>
-            Wallet balances, transactions, deposits and withdrawals will be connected in the next development stage.
-          </div>
-        </div>
-      </section>
+  </main>
+</div>
 
-      <section class="view" id="view-team">
-        <div class="welcome">
-          <div class="eyebrow">GROW TOGETHER</div>
-          <h2>My <span>Team</span></h2>
-          <p>Your referral network and team activity will appear here.</p>
-        </div>
-        <div class="panel">
-          <h3>Team overview</h3>
-          <div class="empty-state">
-            <div style="font-size:30px;margin-bottom:10px">♧</div>
-            Team members, referral activity and network information will be connected next.
-          </div>
-        </div>
-      </section>
+<div class="toast" id="toast"></div>
 
-      <section class="view" id="view-profile">
-        <div class="welcome">
-          <div class="eyebrow">YOUR ACCOUNT</div>
-          <h2>My <span>Profile</span></h2>
-          <p>Your registered account information.</p>
-        </div>
-        <div class="panel">
-          <h3>Personal information</h3>
-          <div class="profile-list">
-            <div class="profile-item"><span>Username</span><strong id="profile-username">—</strong></div>
-            <div class="profile-item"><span>Email</span><strong id="profile-email">—</strong></div>
-            <div class="profile-item"><span>Phone</span><strong id="profile-phone">—</strong></div>
-            <div class="profile-item"><span>Country</span><strong id="profile-country">—</strong></div>
-            <div class="profile-item"><span>Currency</span><strong id="profile-currency">—</strong></div>
-            <div class="profile-item"><span>Account status</span><strong id="profile-status">—</strong></div>
-            <div class="profile-item"><span>Member since</span><strong id="profile-created">—</strong></div>
-          </div>
-        </div>
-      </section>
-    </main>
-  </div>
+<script type="module">
+import { supabase } from "./supabase.js";
 
-  <div class="toast" id="toast"></div>
+const loading = document.getElementById("loading-screen");
+const app = document.getElementById("app");
+const sidebar = document.getElementById("sidebar");
+const overlay = document.getElementById("sidebar-overlay");
 
-  <script type="module">
-    import { supabase } from "./supabase.js";
+let toastTimer;
 
-    const loading = document.getElementById("loading-screen");
-    const app = document.getElementById("app");
-    const sidebar = document.getElementById("sidebar");
+function showToast(message) {
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+}
 
-    function showToast(message) {
-      const toast = document.getElementById("toast");
-      toast.textContent = message;
-      toast.classList.add("show");
-      setTimeout(() => toast.classList.remove("show"), 2600);
-    }
+function safeText(value) {
+  return value === null || value === undefined || value === ""
+    ? "Not provided"
+    : String(value);
+}
 
-    function safeText(value) {
-      return value === null || value === undefined || value === ""
-        ? "Not provided"
-        : String(value);
-    }
+function openMenu() {
+  sidebar.classList.add("open");
+  overlay.classList.add("show");
+}
 
-    function showView(name) {
-      document.querySelectorAll(".view").forEach(view => {
-        view.classList.toggle("active", view.id === `view-${name}`);
-      });
+function closeMenu() {
+  sidebar.classList.remove("open");
+  overlay.classList.remove("show");
+}
 
-      document.querySelectorAll(".nav button").forEach(button => {
-        button.classList.toggle("active", button.dataset.view === name);
-      });
+function showView(name) {
+  document.querySelectorAll(".view").forEach(view => {
+    view.classList.toggle("active", view.id === `view-${name}`);
+  });
 
-      const titles = {
-        overview: "Overview",
-        tasks: "Tasks",
-        wallet: "My Wallet",
-        team: "My Team",
-        profile: "My Profile"
-      };
+  document.querySelectorAll(".nav button").forEach(button => {
+    button.classList.toggle("active", button.dataset.view === name);
+  });
 
-      document.getElementById("page-title").textContent =
-        titles[name] || "Overview";
+  const titles = {
+    overview:"Dashboard",
+    tasks:"Tasks",
+    wallet:"My Wallet",
+    team:"My Team",
+    profile:"My Profile"
+  };
 
-      sidebar.classList.remove("open");
-    }
+  document.getElementById("page-title").textContent =
+    titles[name] || "Dashboard";
 
-    document.querySelectorAll("[data-view]").forEach(button => {
-      button.addEventListener("click", () => showView(button.dataset.view));
-    });
+  closeMenu();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
 
-    document.querySelectorAll("[data-go]").forEach(button => {
-      button.addEventListener("click", () => showView(button.dataset.go));
-    });
+document.querySelectorAll("[data-view]").forEach(button => {
+  button.addEventListener("click", () => showView(button.dataset.view));
+});
 
-    document.getElementById("menu-toggle").addEventListener("click", () => {
-      sidebar.classList.toggle("open");
-    });
+document.getElementById("menu-toggle").addEventListener("click", openMenu);
+overlay.addEventListener("click", closeMenu);
 
-    document.getElementById("logout-button").addEventListener("click", async () => {
-      const { error } = await supabase.auth.signOut();
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeMenu();
+});
 
-      if (error) {
-        showToast("Could not sign out. Please try again.");
-        return;
-      }
+document.getElementById("logout-button").addEventListener("click", async () => {
+  const {error} = await supabase.auth.signOut();
 
+  if (error) {
+    showToast("Could not sign out. Please try again.");
+    return;
+  }
+
+  window.location.replace("./index.html");
+});
+
+document.getElementById("copy-referral").addEventListener("click", async () => {
+  const input = document.getElementById("referral-link");
+
+  if (!input.value || input.value === "Referral link unavailable") {
+    showToast("Your referral link is not available yet.");
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(input.value);
+    showToast("Referral link copied!");
+  } catch {
+    input.select();
+    showToast("Select and copy your referral link.");
+  }
+});
+
+function getLocalDayStartISO() {
+  const now = new Date();
+  const start = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate()
+  );
+  return start.toISOString();
+}
+
+async function loadNewMembers(userId) {
+  const countElement = document.getElementById("new-members-count");
+
+  try {
+    const {count,error} = await supabase
+      .from("profiles")
+      .select("id",{count:"exact",head:true})
+      .eq("referred_by",userId)
+      .gte("created_at",getLocalDayStartISO());
+
+    if (error) throw error;
+
+    countElement.textContent = String(count ?? 0);
+  } catch (error) {
+    console.warn("Could not load today's referral count:",error);
+    countElement.textContent = "—";
+  }
+}
+
+async function loadDashboard() {
+  try {
+    const {data:sessionData,error:sessionError} =
+      await supabase.auth.getSession();
+
+    if (sessionError) throw sessionError;
+
+    const user = sessionData.session?.user;
+
+    if (!user) {
       window.location.replace("./index.html");
-    });
-
-    document.getElementById("copy-referral").addEventListener("click", async () => {
-      const input = document.getElementById("referral-link");
-
-      if (!input.value || input.value === "Referral link unavailable") {
-        showToast("Your referral link is not available yet.");
-        return;
-      }
-
-      try {
-        await navigator.clipboard.writeText(input.value);
-        showToast("Referral link copied!");
-      } catch {
-        input.select();
-        showToast("Select and copy your referral link.");
-      }
-    });
-
-    async function loadDashboard() {
-      try {
-        const { data: sessionData, error: sessionError } =
-          await supabase.auth.getSession();
-
-        if (sessionError) throw sessionError;
-
-        const user = sessionData.session?.user;
-
-        if (!user) {
-          window.location.replace("./index.html");
-          return;
-        }
-
-        const { data: profile, error: profileError } = await supabase
-          .from("profiles")
-          .select("*")
-          .eq("id", user.id)
-          .single();
-
-        if (profileError) {
-          console.error("Profile loading error:", profileError);
-          throw new Error("We could not load your profile. Please try again.");
-        }
-
-        const username = profile.username || "Member";
-        const country = profile.country || "Country not provided";
-        const status = profile.account_status || "pending";
-
-        document.getElementById("welcome-name").textContent = username;
-        document.getElementById("top-username").textContent = username;
-        document.getElementById("top-country").textContent = country;
-        document.getElementById("avatar").textContent =
-          username.charAt(0).toUpperCase();
-
-        const statusElement = document.getElementById("account-status");
-        statusElement.textContent = "● " + status.charAt(0).toUpperCase() + status.slice(1);
-        statusElement.classList.toggle("active", status === "active");
-
-        if (status !== "active") {
-          const notice = document.getElementById("account-notice");
-          notice.style.display = "block";
-          notice.textContent =
-            status === "pending"
-              ? "Your account is awaiting activation. Some features will become available after your account has been approved."
-              : "Your account is currently " + status + ". Please contact the administrator for assistance.";
-        }
-
-        document.getElementById("profile-username").textContent = safeText(profile.username);
-        document.getElementById("profile-email").textContent = safeText(profile.email || user.email);
-        document.getElementById("profile-phone").textContent = safeText(profile.phone);
-        document.getElementById("profile-country").textContent = safeText(profile.country);
-        document.getElementById("profile-currency").textContent = safeText(profile.currency);
-        document.getElementById("profile-status").textContent = safeText(profile.account_status);
-
-        document.getElementById("profile-created").textContent =
-          profile.created_at
-            ? new Date(profile.created_at).toLocaleDateString()
-            : "Not available";
-
-        const referralInput = document.getElementById("referral-link");
-
-        if (profile.referral_code) {
-          referralInput.value =
-            `${window.location.origin}/?ref=${encodeURIComponent(profile.referral_code)}`;
-        } else {
-          referralInput.value = "Referral link unavailable";
-        }
-
-        loading.hidden = true;
-        app.hidden = false;
-
-      } catch (error) {
-        console.error(error);
-        loading.innerHTML = `
-          <div style="text-align:center;padding:25px">
-            <p style="color:#ff9b9b;margin-bottom:12px">
-              ${error.message || "Something went wrong."}
-            </p>
-            <button onclick="location.reload()"
-              style="padding:11px 18px;border:0;border-radius:9px;background:#3478ff;color:white">
-              Try again
-            </button>
-          </div>`;
-      }
+      return;
     }
 
-    loadDashboard();
+    const {data:profile,error:profileError} = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("id",user.id)
+      .single();
 
-    supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_OUT" || !session) {
-        window.location.replace("./index.html");
-      }
+    if (profileError) throw profileError;
+
+    const username = profile.username || "Member";
+    const country = profile.country || "Country not provided";
+    const currency = profile.currency || "KES";
+    const status = profile.account_status || "pending";
+
+    document.getElementById("welcome-name").textContent = username;
+    document.getElementById("top-username").textContent = username;
+    document.getElementById("top-country").textContent =
+      `${country} · ${currency}`;
+
+    document.getElementById("avatar").textContent =
+      username.charAt(0).toUpperCase();
+
+    document.getElementById("profile-username").textContent =
+      safeText(profile.username);
+
+    document.getElementById("profile-email").textContent =
+      safeText(profile.email || user.email);
+
+    document.getElementById("profile-phone").textContent =
+      safeText(profile.phone);
+
+    document.getElementById("profile-country").textContent =
+      safeText(profile.country);
+
+    document.getElementById("profile-currency").textContent =
+      safeText(profile.currency);
+
+    document.getElementById("profile-status").textContent =
+      safeText(profile.account_status);
+
+    document.getElementById("profile-created").textContent =
+      profile.created_at
+        ? new Date(profile.created_at).toLocaleDateString()
+        : "Not available";
+
+    if (status !== "active") {
+      const notice = document.getElementById("account-notice");
+      notice.style.display = "block";
+      notice.textContent =
+        status === "pending"
+          ? "Your account is awaiting activation. Some features will become available after approval."
+          : `Your account is currently ${status}. Please contact the administrator for assistance.`;
+    }
+
+    const referralInput = document.getElementById("referral-link");
+
+    referralInput.value = profile.referral_code
+      ? `${window.location.origin}/?ref=${encodeURIComponent(profile.referral_code)}`
+      : "Referral link unavailable";
+
+    await loadNewMembers(user.id);
+
+    loading.hidden = true;
+    app.hidden = false;
+
+  } catch (error) {
+    console.error("NovaHub dashboard error:",error);
+
+    loading.innerHTML = `
+      <div style="text-align:center;padding:25px;max-width:420px">
+        <p style="color:#FF9BAA;margin-bottom:15px">
+          ${String(error.message || "Something went wrong.").replace(/[<>]/g,"")}
+        </p>
+        <button id="retry-button"
+          style="padding:12px 20px;border:0;border-radius:10px;background:#247BFA;color:white;font-weight:700">
+          Try again
+        </button>
+        <p style="color:#9EACC5;font-size:11px;margin-top:13px">
+          If the problem continues, check your Supabase connection.
+        </p>
+      </div>`;
+
+    document.getElementById("retry-button").addEventListener("click",() => {
+      window.location.reload();
     });
-  </script>
+  }
+}
+
+loadDashboard();
+
+supabase.auth.onAuthStateChange((event,session) => {
+  if (event === "SIGNED_OUT" || !session) {
+    window.location.replace("./index.html");
+  }
+});
+</script>
+
 </body>
 </html>
