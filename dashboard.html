@@ -195,7 +195,7 @@ input{font:inherit}
 .chart-empty{text-align:center;color:var(--muted);font-size:10px;margin-top:10px}
 .quick-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
 .quick-action{min-width:0;min-height:83px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:1px solid var(--border);border-radius:15px;background:var(--panel);color:var(--text);text-decoration:none}
-.quick-action span{font-size:22px;color:#d9c28a}.quick-action strong{font-size:11px}.quick-action.primary{background:linear-gradient(135deg,#286e4d,#1d5139);border-color:#d9c28a55;color:white}
+.quick-action span{width:25px;height:25px;display:grid;place-items:center;color:#d9c28a}.quick-action span svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.quick-action strong{font-size:11px}.quick-action.primary{background:linear-gradient(135deg,#286e4d,#1d5139);border-color:#d9c28a55;color:white}
 .earnings-breakdown{display:flex;align-items:center;gap:25px;margin-top:20px}.pie-chart{width:190px;height:190px;flex:none;border-radius:50%;display:grid;place-items:center}
 .pie-hole{width:112px;height:112px;border-radius:50%;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px}
 .pie-hole strong{font-size:13px;overflow-wrap:anywhere}.pie-hole small{font-size:9px;color:var(--muted);margin-top:5px}
@@ -711,11 +711,11 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
    <div class="section-heading"><h3>My Wallet</h3></div>
    <div class="wallet-grid">
     <article class="wallet-card total">
-     <div class="wallet-label"><span class="wallet-icon">♜</span>Total Earnings</div>
+     <div class="wallet-label"><span class="wallet-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h18v13H3zM3 7l2-3h14l2 3" /><path d="M7 12h4m-4 4h10" /></svg></span>Total Earnings</div>
      <div class="wallet-value" id="total-earnings">—</div>
     </article>
     <article class="wallet-card available">
-     <div class="wallet-label"><span class="wallet-icon">▣</span>Balance</div>
+     <div class="wallet-label"><span class="wallet-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" /><path d="M2.5 9h19m-5 5h2" /></svg></span>Balance</div>
      <div class="wallet-value" id="available-balance">—</div>
     </article>
     <article class="wallet-card withdrawn">
@@ -723,7 +723,7 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
      <div class="wallet-value" id="withdrawn-total">—</div>
     </article>
     <article class="wallet-card weekly">
-     <div class="wallet-label"><span class="wallet-icon">▦</span>This Week's Earnings</div>
+     <div class="wallet-label"><span class="wallet-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 3v18h18" /><path d="m7 14 4-4 3 3 6-7" /></svg></span>This Week's Earnings</div>
      <div class="wallet-value" id="weekly-earnings">—</div>
     </article>
    </div>
@@ -740,10 +740,10 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
 
    <div class="section-heading"><h3>Quick Actions</h3></div>
    <div class="quick-actions">
-    <a class="quick-action primary" href="./withdraw-request.html"><span>↗</span><strong>Withdraw</strong></a>
-    <button class="quick-action" id="quick-deposit" type="button"><span>＋</span><strong>Deposit</strong></button>
-    <a class="quick-action" href="./wallet.html"><span>▣</span><strong>My Wallet</strong></a>
-    <a class="quick-action" href="./wallet.html#transactionHistory"><span>↻</span><strong>Transactions</strong></a>
+    <a class="quick-action primary" href="./withdraw-request.html"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10" /></svg></span><strong>Withdraw</strong></a>
+    <button class="quick-action" id="quick-deposit" type="button"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg></span><strong>Deposit</strong></button>
+    <a class="quick-action" href="./wallet.html"><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" /><path d="M2.5 9h19m-5 5h2" /></svg></span><strong>My Wallet</strong></a>
+    <a class="quick-action" href="./wallet.html#transactionHistory"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l3 2" /></svg></span><strong>Transactions</strong></a>
    </div>
    <div class="section-heading"><h3>Earnings Overview</h3></div>
    <div class="panel graph-panel">
@@ -1396,12 +1396,15 @@ async function loadDashboardBalances(userId,currency){
  const total=earned.reduce((sum,t)=>sum+Number(t.amount||0),0);
  const weekStart=Date.now()-7*24*60*60*1000;
  const weekly=earned.filter(t=>new Date(t.created_at).getTime()>=weekStart).reduce((sum,t)=>sum+Number(t.amount||0),0);
- const {data:withdrawals,error:withdrawalError}=await supabase.from("withdrawal_requests").select("amount,currency,status").eq("user_id",userId);\n if(withdrawalError)throw withdrawalError;\n const withdrawn=(withdrawals||[]).filter(w=>!["rejected","cancelled","canceled"].includes(String(w.status||"").toLowerCase())&&String(w.currency||currencyCode).toUpperCase()===currencyCode).reduce((sum,w)=>sum+Number(w.amount||0),0);
+ const {data:withdrawals,error:withdrawalError}=await supabase.from("withdrawal_requests").select("amount,currency,status").eq("user_id",userId);
+ if(withdrawalError)throw withdrawalError;
+ const withdrawn=(withdrawals||[]).filter(w=>!["rejected","cancelled","canceled"].includes(String(w.status||"").toLowerCase())&&String(w.currency||currencyCode).toUpperCase()===currencyCode).reduce((sum,w)=>sum+Number(w.amount||0),0);
  renderEarningsCharts(earned,currencyCode);
  $("available-balance").textContent=formatDashboardMoney(available,currencyCode);
  $("total-earnings").textContent=formatDashboardMoney(total,currencyCode);
  $("weekly-earnings").textContent=formatDashboardMoney(weekly,currencyCode);
- $("withdrawn-total").textContent=formatDashboardMoney(withdrawn,currencyCode);\n $("task-balance-affiliate").textContent=formatDashboardMoney(balanceByType.affiliate||0,currencyCode);
+ $("withdrawn-total").textContent=formatDashboardMoney(withdrawn,currencyCode);
+ $("task-balance-affiliate").textContent=formatDashboardMoney(balanceByType.affiliate||0,currencyCode);
  ["chatting","teaching","surveys","app_reviews","hotel_reviews"].forEach(type=>{
   const node=$("task-balance-"+type);
   if(node)node.textContent=formatDashboardMoney(balanceByType[type]||0,currencyCode);
