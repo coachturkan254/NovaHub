@@ -520,6 +520,36 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
   .task-card{min-height:46px;padding:6px 8px}
 }
 
+
+/* FINAL WALLET ORDER + COMPACT TASK SECTION */
+.wallet-card.weekly{grid-column:1/-1;min-height:145px}
+.wallet-card.expenses{grid-column:auto;min-height:145px;padding:17px 18px}
+.wallet-card.expenses .wallet-value{margin-top:17px;font-size:clamp(20px,2.4vw,30px)}
+.wallet-card.expenses .wallet-label{font-size:clamp(12px,1.4vw,16px)}
+.wallet-card.expenses .wallet-icon{font-size:19px}
+.task-grid{
+  width:min(70vw,420px);
+  margin-right:auto;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  gap:7px;
+}
+.task-card{min-width:0;padding:6px 8px;min-height:48px}
+@media(max-width:700px){
+  .wallet-card.weekly{grid-column:1/-1;min-height:132px}
+  .wallet-card.expenses{grid-column:auto;min-height:118px;padding:13px 11px}
+  .wallet-card.expenses .wallet-value{font-size:clamp(17px,4.6vw,23px);margin-top:9px}
+  .wallet-card.expenses .wallet-label{font-size:11px}
+  .wallet-card.expenses .wallet-icon{font-size:15px}
+  .task-grid{
+    width:min(70vw,300px);
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:6px;
+  }
+  .task-card{min-height:46px;padding:6px 7px}
+  .task-name{font-size:8px}
+  .task-reward{font-size:10px}
+}
+
 </style>
 </head>
 
@@ -665,14 +695,14 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
      <div class="wallet-value" id="available-balance">—</div>
      <div class="wallet-note">Amount available for withdrawal</div>
     </article>
-    <article class="wallet-card weekly">
-     <div class="wallet-label"><span class="wallet-icon">▦</span>Weekly Earnings</div>
-     <div class="wallet-value" id="weekly-earnings">—</div>
-    </article>
     <article class="wallet-card expenses">
      <div class="wallet-label"><span class="wallet-icon">▤</span>Expense</div>
      <div class="wallet-value" id="activation-expenses">—</div>
      <div class="wallet-note">Total activation fees recorded as paid on your account. Country fee details will be added when provided.</div>
+    </article>
+    <article class="wallet-card weekly">
+     <div class="wallet-label"><span class="wallet-icon">▦</span>Weekly Earnings</div>
+     <div class="wallet-value" id="weekly-earnings">—</div>
     </article>
    </div>
 
