@@ -109,7 +109,7 @@ input{font:inherit}
 .member-meta small{display:block;color:var(--muted);font-size:9px;margin-top:4px}
 
 .main{max-width:1700px;margin:auto;padding:24px 34px 65px}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:25px}
+.topbar{position:sticky;top:0;z-index:75;display:flex;align-items:center;justify-content:space-between;gap:12px;margin: -24px 0 25px;padding:16px 0 12px;background:var(--bg);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
 .top-left{display:flex;align-items:center;gap:13px}
 .menu-button,.top-action{
  border:1px solid var(--border);background:var(--surface);color:var(--text);
@@ -224,7 +224,7 @@ input{font:inherit}
 @media(max-width:700px){
  .main{padding:17px 14px 45px}
  .page-title{font-size:19px}
- .topbar{margin-bottom:22px}
+ .topbar{top:0;margin:-17px 0 22px;padding:12px 0 10px}
  .welcome{padding:22px 19px}
  .welcome h2{font-size:25px}
  .welcome:after{right:12px;font-size:75px}
@@ -1153,10 +1153,11 @@ async function loadHotelReviews(force=false){
    list.innerHTML='<div class="hotel-review-empty">Hotel listings are being prepared. Please check again soon.</div>';
    hotelReviewsLoaded=true;return;
   }
+  const fallbackHotelImage=hotels.find(item=>item.image_url)?.image_url||"";
   list.innerHTML=hotels.map(hotel=>{
    const previous=completed.get(hotel.id);
    const done=previous?.claimed_at;
-   const image=hotel.image_url?'<img class="hotel-review-photo" src="'+taskEscape(hotel.image_url)+'" alt="'+taskEscape(hotel.hotel_name)+'" loading="lazy">':'<div class="hotel-review-photo"></div>';
+   const image=hotel.image_url?'<img class="hotel-review-photo" src="'+taskEscape(hotel.image_url)+'" alt="'+taskEscape(hotel.hotel_name)+'" loading="lazy" onerror="this.onerror=null;this.src=\''+taskEscape(fallbackHotelImage)+'\'">':'<img class="hotel-review-photo" src="'+taskEscape(fallbackHotelImage)+'" alt="'+taskEscape(hotel.hotel_name)+'" loading="lazy">';
    return '<article class="hotel-review-card" data-hotel-card="'+taskEscape(hotel.id)+'">'+image+
     '<div class="hotel-review-body"><h3>'+taskEscape(hotel.hotel_name)+'</h3><div class="hotel-review-location">⌖ '+taskEscape(hotel.location)+'</div><p class="hotel-review-description">'+taskEscape(hotel.description)+'</p>'+
     (done?'<div class="hotel-claimed">✓ Review reward already claimed</div>':
