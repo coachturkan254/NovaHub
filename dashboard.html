@@ -619,6 +619,29 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
 .app-review-empty{padding:22px;text-align:center;color:var(--muted);font-size:13px}
 @media(max-width:700px){.app-review-list{grid-template-columns:1fr;gap:13px}.app-review-head{padding:14px 14px 10px}.app-review-body{padding:0 14px 14px}}
 
+
+/* TIMED SURVEYS */
+.survey-panel{margin-top:18px}.survey-instructions{display:grid;gap:15px}
+.survey-instructions h3,.survey-results h3,.survey-timeup h3{font-size:19px;font-weight:850}
+.survey-instructions p,.survey-results p,.survey-timeup p{font-size:12px;line-height:1.75;color:var(--muted)}
+.survey-guidelines{display:grid;gap:10px;margin:3px 0}
+.survey-guideline{display:flex;align-items:flex-start;gap:11px;padding:12px;border:1px solid var(--border);border-radius:13px;background:#ffffff06;font-size:12px;line-height:1.55}
+.survey-guideline>span{width:25px;height:25px;flex:none;display:grid;place-items:center;border-radius:9px;background:rgba(217,194,138,.14);color:#d9c28a;font-weight:850}
+.survey-start,.survey-submit{width:100%;min-height:48px;border:0;border-radius:13px;background:linear-gradient(120deg,#2d7958,#1d6043);color:white;font-weight:850;font-size:13px}
+.survey-quiz-top{position:sticky;top:66px;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;margin:0 0 18px;border:1px solid var(--border);border-radius:13px;background:var(--surface);box-shadow:0 6px 18px #0002}
+.survey-progress{font-size:11px;color:var(--muted);line-height:1.5}.survey-timer{font-size:20px;font-weight:900;color:#d9c28a;font-variant-numeric:tabular-nums}
+.survey-timer.danger{color:#ff5968;animation:surveyPulse .8s ease-in-out infinite alternate}@keyframes surveyPulse{to{opacity:.55}}
+.survey-question-list{display:grid;gap:14px}.survey-question{padding:16px;border:1px solid var(--border);border-radius:15px;background:var(--panel)}
+.survey-question h4{font-size:13px;line-height:1.55;margin-bottom:12px}.survey-question-number{display:block;margin-bottom:5px;color:#d9c28a;font-size:10px;font-weight:900;letter-spacing:1px;text-transform:uppercase}
+.survey-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}.survey-option{display:flex;align-items:center;gap:9px;min-height:43px;padding:9px 10px;border:1px solid var(--border);border-radius:11px;background:#ffffff05;color:var(--text);font-size:11px;line-height:1.4;cursor:pointer}
+.survey-option:has(input:checked){border-color:#d9c28a;background:rgba(217,194,138,.12)}.survey-option input{accent-color:#d9c28a;flex:none}.survey-option strong{color:#d9c28a}
+.survey-submit{margin-top:17px}.survey-submit:disabled{opacity:.6;cursor:wait}
+.survey-results,.survey-timeup{padding:24px 15px;text-align:center}.survey-result-score{margin:18px 0 8px;font-size:44px;font-weight:950;color:#d9c28a}
+.survey-result-reward{margin:14px 0;font-size:29px;font-weight:900;color:#83d6a5}.survey-result-note{max-width:420px;margin:0 auto}
+.survey-timeup-icon{width:62px;height:62px;margin:0 auto 15px;display:grid;place-items:center;border-radius:50%;background:rgba(255,89,104,.13);color:#ff6875;font-size:29px}
+.survey-restart{margin-top:18px;padding:13px 20px;border:1px solid #d9c28a66;border-radius:12px;background:rgba(217,194,138,.12);color:var(--text);font-size:12px;font-weight:800}
+@media(max-width:500px){.survey-options{grid-template-columns:1fr}.survey-question{padding:14px}.survey-quiz-top{top:58px}.survey-timer{font-size:18px}}
+
 </style>
 </head>
 
@@ -849,7 +872,39 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
    <div class="welcome"><h2><span>Teaching</span></h2><p>Share a language you know and help someone practise for three minutes.</p></div>
    <div class="panel"><h3>Language teaching partners</h3><p class="panel-subtitle">Choose a learner and the language lesson you'd like to teach.</p><div id="teaching-profiles" class="people-grid"></div></div>
   </section>
-  <section class="view" id="view-surveys"><div class="welcome"><h2><span>Surveys</span></h2><p>Survey opportunities.</p></div><div class="panel"><h3>Available surveys</h3><div class="empty-panel">Your available surveys will appear here when the task system is connected.</div></div></section>
+  <section class="view" id="view-surveys">
+    <div class="welcome"><h2><span>Surveys</span></h2><p>Answer five simple questions, beat the timer and earn for every correct answer.</p></div>
+    <div class="panel survey-panel">
+     <div id="survey-instructions" class="survey-instructions">
+      <h3>Survey Instructions</h3><p>Please read these guidelines carefully before beginning your survey.</p>
+      <div class="survey-guidelines">
+       <div class="survey-guideline"><span>1</span><div>There are <strong>5 multiple-choice questions</strong>. Every question has four options: A, B, C and D.</div></div>
+       <div class="survey-guideline"><span>2</span><div>You have <strong>2 minutes</strong> to answer all five questions. The countdown begins when you press Start.</div></div>
+       <div class="survey-guideline"><span>3</span><div>Each correct answer earns the equivalent of <strong>KES 30</strong> in your registered currency. You can earn up to the equivalent of KES 150.</div></div>
+       <div class="survey-guideline"><span>4</span><div>Select one answer for each question. Unanswered questions are marked incorrect.</div></div>
+       <div class="survey-guideline"><span>5</span><div>The timer turns red when 30 seconds remain. Submit your answers before the timer reaches zero.</div></div>
+       <div class="survey-guideline"><span>6</span><div>If time runs out before you submit, the questions close and the survey is marked as time up. No reward is issued for an expired survey.</div></div>
+      </div>
+      <button id="survey-start" class="survey-start" type="button">Start Survey</button>
+     </div>
+     <div id="survey-quiz" hidden>
+      <div class="survey-quiz-top"><div class="survey-progress"><strong>Answer all five questions</strong><br><span id="survey-reward-hint">Earn for each correct answer</span></div><div id="survey-timer" class="survey-timer" aria-live="off">02:00</div></div>
+      <div id="survey-questions" class="survey-question-list"></div>
+      <button id="survey-submit" class="survey-submit" type="button">Submit Answers</button>
+     </div>
+     <div id="survey-results" class="survey-results" hidden>
+      <h3 id="survey-result-heading">Survey Results</h3><div id="survey-result-score" class="survey-result-score">0/5</div>
+      <p id="survey-result-message" class="survey-result-note"></p><div id="survey-result-reward" class="survey-result-reward">KES 0.00</div>
+      <p id="survey-result-caption">Your reward has been added to your Surveys wallet and Total Earnings.</p>
+      <button id="survey-restart" class="survey-restart" type="button">Take Another Survey</button>
+     </div>
+     <div id="survey-timeup" class="survey-timeup" hidden>
+      <div class="survey-timeup-icon">⌛</div><h3>Time is up!</h3>
+      <p>Your two-minute survey time has ended. Your answers were not submitted and no reward was issued.</p>
+      <button id="survey-timeup-restart" class="survey-restart" type="button">Try Another Survey</button>
+     </div>
+    </div>
+   </section>
   <section class="view" id="view-hotel">
    <div class="welcome"><h2><span>Hotel Reviews</span></h2><p>Explore hotel listings, share your impressions and earn rewards.</p></div>
    <div class="panel">
@@ -1140,6 +1195,77 @@ $("practice-claim")?.addEventListener("click",async()=>{
 $("practice-close")?.addEventListener("click",()=>$("practice-modal").classList.remove("open"));
 $("practice-modal")?.addEventListener("click",e=>{if(e.target.id==="practice-modal")$("practice-modal").classList.remove("open")});
 renderPeople();
+
+
+let activeSurveySession=null;
+let surveyCountdown=null;
+let surveyAnswers={};
+function stopSurveyCountdown(){if(surveyCountdown){clearInterval(surveyCountdown);surveyCountdown=null;}}
+function showSurveyInstructions(){
+ stopSurveyCountdown();activeSurveySession=null;surveyAnswers={};
+ $("survey-instructions").hidden=false;$("survey-quiz").hidden=true;$("survey-results").hidden=true;$("survey-timeup").hidden=true;
+ $("survey-timer").classList.remove("danger");$("survey-timer").textContent="02:00";
+}
+function showSurveyTimeUp(){
+ stopSurveyCountdown();activeSurveySession=null;
+ $("survey-instructions").hidden=true;$("survey-quiz").hidden=true;$("survey-results").hidden=true;$("survey-timeup").hidden=false;
+}
+function runSurveyCountdown(){
+ const timer=$("survey-timer"),expires=Date.parse(activeSurveySession.expires_at);
+ const tick=()=>{
+  const remaining=Math.max(0,Math.ceil((expires-Date.now())/1000));
+  timer.textContent=String(Math.floor(remaining/60)).padStart(2,"0")+":"+String(remaining%60).padStart(2,"0");
+  timer.classList.toggle("danger",remaining<=30);
+  if(remaining<=0){
+   stopSurveyCountdown();const expired=activeSurveySession;showSurveyTimeUp();
+   if(expired)supabase.rpc("submit_survey",{p_session_id:expired.session_id,p_answers:{}}).catch(()=>{});
+  }
+ };
+ tick();surveyCountdown=setInterval(tick,250);
+}
+async function beginSurvey(){
+ const button=$("survey-start");button.disabled=true;button.textContent="Preparing your questions…";
+ try{
+  const {data,error}=await supabase.rpc("start_survey");if(error)throw error;
+  const payload=Array.isArray(data)?data[0]:data;
+  if(!payload?.session_id||!Array.isArray(payload.questions)||payload.questions.length!==5)throw new Error("The survey could not be started. Please try again.");
+  activeSurveySession=payload;surveyAnswers={};
+  $("survey-reward-hint").textContent="Each correct answer earns "+payload.currency+" "+Number(payload.reward_per_correct).toFixed(2);
+  $("survey-questions").innerHTML=payload.questions.map((q,index)=>
+   '<article class="survey-question"><span class="survey-question-number">Question '+(index+1)+' of 5</span><h4>'+taskEscape(q.question)+'</h4><div class="survey-options">'+q.options.map(option=>
+    '<label class="survey-option"><input type="radio" name="survey-'+taskEscape(q.id)+'" value="'+taskEscape(option.key)+'" data-question="'+taskEscape(q.id)+'"><strong>'+taskEscape(option.key)+'.</strong><span>'+taskEscape(option.text)+'</span></label>'
+   ).join("")+'</div></article>'
+  ).join("");
+  $("survey-questions").querySelectorAll('input[type="radio"]').forEach(input=>input.addEventListener("change",()=>{surveyAnswers[input.dataset.question]=input.value;}));
+  $("survey-instructions").hidden=true;$("survey-results").hidden=true;$("survey-timeup").hidden=true;$("survey-quiz").hidden=false;
+  $("survey-submit").disabled=false;$("survey-submit").textContent="Submit Answers";runSurveyCountdown();
+ }catch(error){toast(error.message||"Could not start the survey.");}
+ finally{button.disabled=false;button.textContent="Start Survey";}
+}
+async function submitSurveyAnswers(){
+ if(!activeSurveySession)return;
+ const button=$("survey-submit");button.disabled=true;button.textContent="Submitting…";
+ try{
+  const {data,error}=await supabase.rpc("submit_survey",{p_session_id:activeSurveySession.session_id,p_answers:surveyAnswers});
+  if(error)throw error;
+  const result=Array.isArray(data)?data[0]:data;
+  if(result?.status==="expired"){showSurveyTimeUp();return;}
+  if(result?.status!=="submitted")throw new Error("The survey could not be submitted. Please try again.");
+  stopSurveyCountdown();activeSurveySession=null;
+  $("survey-quiz").hidden=true;$("survey-instructions").hidden=true;$("survey-timeup").hidden=true;$("survey-results").hidden=false;
+  const score=Number(result.score||0),reward=Number(result.reward_amount||0),currency=String(result.currency||"KES");
+  $("survey-result-heading").textContent=score===5?"Congratulations!":"Survey Completed!";
+  $("survey-result-score").textContent=score+"/5";
+  $("survey-result-message").textContent=score===5?"Excellent work! You answered all five questions correctly.":score===0?"You did not get any answers correct this time. Keep practising and try again.":"You answered "+score+" out of 5 questions correctly. Well done!";
+  $("survey-result-reward").textContent=currency+" "+reward.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+  $("survey-result-caption").textContent=reward>0?"Your reward has been credited to your Surveys wallet and included in Total Earnings.":"No reward was earned this time because there were no correct answers.";
+  await loadDashboard();
+ }catch(error){button.disabled=false;button.textContent="Submit Answers";toast(error.message||"Could not submit your survey.");}
+}
+$("survey-start")?.addEventListener("click",beginSurvey);
+$("survey-submit")?.addEventListener("click",submitSurveyAnswers);
+$("survey-restart")?.addEventListener("click",showSurveyInstructions);
+$("survey-timeup-restart")?.addEventListener("click",showSurveyInstructions);
 
 function showView(name){
  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));
