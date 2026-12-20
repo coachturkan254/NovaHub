@@ -77,6 +77,17 @@ input{font:inherit}
 .nav-submenu[hidden]{display:none}
 .nav-subitem{display:block;padding:9px 11px;border-radius:8px;color:var(--muted);font-size:12px;font-weight:600;text-decoration:none;transition:background .2s,color .2s}
 .nav-subitem:hover{background:rgba(45,121,88,.20);color:var(--text)}
+.team-submenu{padding-left:22px}
+.team-status-submenu{padding:2px 0 5px 18px}
+.team-status-submenu .nav-subitem{font-size:11px;padding:8px 10px}
+.team-table-wrap{width:100%;overflow-x:auto}
+.team-table{width:100%;min-width:560px;border-collapse:collapse;font-size:12px}
+.team-table th,.team-table td{padding:13px 12px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap}
+.team-table th{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.6px}
+.team-table td{color:var(--text)}
+.team-status-pill{display:inline-block;padding:5px 9px;border-radius:20px;font-size:10px;font-weight:800;text-transform:capitalize;background:rgba(45,121,88,.18);color:#75d5a7}
+.team-status-pill.inactive{background:rgba(217,194,138,.15);color:#d9c28a}
+
 .menu-chevron{margin-left:auto;font-size:15px;transition:transform .2s}
 .withdraw-menu-toggle[aria-expanded="true"] .menu-chevron{transform:rotate(180deg)}
 
@@ -305,10 +316,22 @@ button:focus-visible{outline:2px solid #d9c28a;outline-offset:3px}
    <nav class="nav-list">
     <button class="nav-item active" data-view="overview"><span class="nav-ico">⌂</span>Dashboard</button>
     <button class="nav-item team-menu-toggle" id="team-menu-toggle" type="button" aria-expanded="false" aria-controls="team-submenu"><span class="nav-ico">♧</span>Team <span class="menu-chevron" aria-hidden="true">⌄</span></button>
-     <div class="nav-submenu" id="team-submenu" hidden>
-      <button class="nav-subitem" type="button" data-view="team-level-1">Level 1</button>
-      <button class="nav-subitem" type="button" data-view="team-level-2">Level 2</button>
-      <button class="nav-subitem" type="button" data-view="team-level-3">Level 3</button>
+     <div class="nav-submenu team-submenu" id="team-submenu" hidden>
+      <button class="nav-subitem team-level-toggle" type="button" aria-expanded="false" aria-controls="team-level-1-submenu">Level 1 <span class="menu-chevron">⌄</span></button>
+      <div class="nav-submenu team-status-submenu" id="team-level-1-submenu" hidden>
+       <button class="nav-subitem" type="button" data-view="team-level-1-active">Active</button>
+       <button class="nav-subitem" type="button" data-view="team-level-1-inactive">Inactive</button>
+      </div>
+      <button class="nav-subitem team-level-toggle" type="button" aria-expanded="false" aria-controls="team-level-2-submenu">Level 2 <span class="menu-chevron">⌄</span></button>
+      <div class="nav-submenu team-status-submenu" id="team-level-2-submenu" hidden>
+       <button class="nav-subitem" type="button" data-view="team-level-2-active">Active</button>
+       <button class="nav-subitem" type="button" data-view="team-level-2-inactive">Inactive</button>
+      </div>
+      <button class="nav-subitem team-level-toggle" type="button" aria-expanded="false" aria-controls="team-level-3-submenu">Level 3 <span class="menu-chevron">⌄</span></button>
+      <div class="nav-submenu team-status-submenu" id="team-level-3-submenu" hidden>
+       <button class="nav-subitem" type="button" data-view="team-level-3-active">Active</button>
+       <button class="nav-subitem" type="button" data-view="team-level-3-inactive">Inactive</button>
+      </div>
      </div>
    </nav>
   </div>
@@ -527,9 +550,42 @@ button:focus-visible{outline:2px solid #d9c28a;outline-offset:3px}
   <section class="view" id="view-download"><div class="welcome"><h2><span>Download App</span></h2><p>Access NovaHub on your device.</p></div><div class="panel"><h3>NovaHub Download</h3><div class="empty-panel">The official app or installation link will be added here when available.</div></div></section>
 
   <section class="view" id="view-team"><div class="welcome"><h2>My <span>Team</span></h2><p>Your referral network.</p></div><div class="panel"><h3>Your referral link</h3><div class="referral-link"><input id="referral-link" readonly value="Loading referral link"><button class="primary-button" id="copy-link">Copy link</button></div><div class="empty-panel">Your team network details will appear here.</div></div></section>
-   <section class="view" id="view-team-level-1"><div class="welcome"><h2>Team <span>Level 1</span></h2><p>Members you personally invited.</p></div><div class="panel"><h3>Level 1 Members</h3><div class="empty-panel">Your directly invited members will appear here.</div></div></section>
-   <section class="view" id="view-team-level-2"><div class="welcome"><h2>Team <span>Level 2</span></h2><p>Members invited by your Level 1 team.</p></div><div class="panel"><h3>Level 2 Members</h3><div class="empty-panel">Members invited by your Level 1 team will appear here.</div></div></section>
-   <section class="view" id="view-team-level-3"><div class="welcome"><h2>Team <span>Level 3</span></h2><p>Members invited by your Level 2 team.</p></div><div class="panel"><h3>Level 3 Members</h3><div class="empty-panel">Members invited by your Level 2 team will appear here.</div></div></section>
+   <section class="view team-members-view" id="view-team-level-1-active" data-team-level="1" data-team-status="active">
+    <div class="welcome"><h2>Team <span>Level 1 — Active</span></h2><p>Members you personally invited.</p></div>
+    <div class="panel"><h3>Level 1 Active Members</h3>
+     <div class="team-table-wrap"><table class="team-table"><thead><tr><th>No.</th><th>Username</th><th>Country</th><th>Date Joined</th><th>Status</th></tr></thead><tbody id="team-level-1-active-rows"><tr><td colspan="5">Loading team members…</td></tr></tbody></table></div>
+    </div>
+   </section>
+   <section class="view team-members-view" id="view-team-level-1-inactive" data-team-level="1" data-team-status="inactive">
+    <div class="welcome"><h2>Team <span>Level 1 — Inactive</span></h2><p>Members you personally invited.</p></div>
+    <div class="panel"><h3>Level 1 Inactive Members</h3>
+     <div class="team-table-wrap"><table class="team-table"><thead><tr><th>No.</th><th>Username</th><th>Country</th><th>Date Joined</th><th>Status</th></tr></thead><tbody id="team-level-1-inactive-rows"><tr><td colspan="5">Loading team members…</td></tr></tbody></table></div>
+    </div>
+   </section>
+   <section class="view team-members-view" id="view-team-level-2-active" data-team-level="2" data-team-status="active">
+    <div class="welcome"><h2>Team <span>Level 2 — Active</span></h2><p>Members invited by your Level 1 team.</p></div>
+    <div class="panel"><h3>Level 2 Active Members</h3>
+     <div class="team-table-wrap"><table class="team-table"><thead><tr><th>No.</th><th>Username</th><th>Country</th><th>Date Joined</th><th>Status</th></tr></thead><tbody id="team-level-2-active-rows"><tr><td colspan="5">Loading team members…</td></tr></tbody></table></div>
+    </div>
+   </section>
+   <section class="view team-members-view" id="view-team-level-2-inactive" data-team-level="2" data-team-status="inactive">
+    <div class="welcome"><h2>Team <span>Level 2 — Inactive</span></h2><p>Members invited by your Level 1 team.</p></div>
+    <div class="panel"><h3>Level 2 Inactive Members</h3>
+     <div class="team-table-wrap"><table class="team-table"><thead><tr><th>No.</th><th>Username</th><th>Country</th><th>Date Joined</th><th>Status</th></tr></thead><tbody id="team-level-2-inactive-rows"><tr><td colspan="5">Loading team members…</td></tr></tbody></table></div>
+    </div>
+   </section>
+   <section class="view team-members-view" id="view-team-level-3-active" data-team-level="3" data-team-status="active">
+    <div class="welcome"><h2>Team <span>Level 3 — Active</span></h2><p>Members invited by your Level 2 team.</p></div>
+    <div class="panel"><h3>Level 3 Active Members</h3>
+     <div class="team-table-wrap"><table class="team-table"><thead><tr><th>No.</th><th>Username</th><th>Country</th><th>Date Joined</th><th>Status</th></tr></thead><tbody id="team-level-3-active-rows"><tr><td colspan="5">Loading team members…</td></tr></tbody></table></div>
+    </div>
+   </section>
+   <section class="view team-members-view" id="view-team-level-3-inactive" data-team-level="3" data-team-status="inactive">
+    <div class="welcome"><h2>Team <span>Level 3 — Inactive</span></h2><p>Members invited by your Level 2 team.</p></div>
+    <div class="panel"><h3>Level 3 Inactive Members</h3>
+     <div class="team-table-wrap"><table class="team-table"><thead><tr><th>No.</th><th>Username</th><th>Country</th><th>Date Joined</th><th>Status</th></tr></thead><tbody id="team-level-3-inactive-rows"><tr><td colspan="5">Loading team members…</td></tr></tbody></table></div>
+    </div>
+   </section>
 
   <!-- PROFILE AND SETTINGS -->
   <section class="view" id="view-profile">
@@ -580,7 +636,7 @@ backdrop.addEventListener("click",closeMenu);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});
 
 const titles={
- overview:"Dashboard",team:"Team","team-level-1":"Team Level 1","team-level-2":"Team Level 2","team-level-3":"Team Level 3",chatting:"Chatting",teaching:"Teaching",
+ overview:"Dashboard",team:"Team","team-level-1-active":"Team Level 1 Active","team-level-1-inactive":"Team Level 1 Inactive","team-level-2-active":"Team Level 2 Active","team-level-2-inactive":"Team Level 2 Inactive","team-level-3-active":"Team Level 3 Active","team-level-3-inactive":"Team Level 3 Inactive",chatting:"Chatting",teaching:"Teaching",
  surveys:"Surveys",hotel:"Hotel Reviews",youtube:"YouTube Videos",
  tiktok:"TikTok Videos",ai:"AI Training",writing:"Writing & Blogging",
  apps:"App Reviews",games:"Games",loans:"Loans",spin:"Spin & Win",
@@ -599,6 +655,35 @@ function showView(name){
  window.scrollTo({top:0,behavior:"smooth"});
 }
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
+async function loadTeamMembers(level,status){
+ const tbody=$(`team-level-${level}-${status}-rows`);
+ if(!tbody)return;
+ tbody.innerHTML='<tr><td colspan="5">Loading team members…</td></tr>';
+ const {data,error}=await supabase.rpc("get_my_team_members",{p_level:level,p_status:status});
+ if(error){
+  console.error("Team members load failed:",error);
+  tbody.innerHTML='<tr><td colspan="5">Team list is not connected yet. Please try again later.</td></tr>';
+  return;
+ }
+ if(!data||!data.length){
+  tbody.innerHTML='<tr><td colspan="5">No '+status+' members found in this level.</td></tr>';
+  return;
+ }
+ tbody.innerHTML=data.map((member,index)=>{
+  const joined=member.created_at?new Date(member.created_at).toLocaleDateString():"—";
+  const username=String(member.username||"—").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  const country=String(member.country||"—").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  const memberStatus=String(member.account_status||status);
+  return `<tr><td>${index+1}</td><td>${username}</td><td>${country}</td><td>${joined}</td><td><span class="team-status-pill ${memberStatus==="active"?"":"inactive"}">${memberStatus}</span></td></tr>`;
+ }).join("");
+}
+document.querySelectorAll(".team-members-view").forEach(view=>{
+ const observer=new MutationObserver(()=>{
+  if(view.classList.contains("active"))loadTeamMembers(Number(view.dataset.teamLevel),view.dataset.teamStatus);
+ });
+ observer.observe(view,{attributes:true,attributeFilter:["class"]});
+});
+
 const teamToggle=$("team-menu-toggle");
 const teamSubmenu=$("team-submenu");
 teamToggle.addEventListener("click",()=>{
@@ -606,6 +691,15 @@ teamToggle.addEventListener("click",()=>{
  teamToggle.setAttribute("aria-expanded",String(!expanded));
  teamSubmenu.hidden=expanded;
 });
+document.querySelectorAll(".team-level-toggle").forEach(toggle=>{
+ toggle.addEventListener("click",()=>{
+  const target=$(toggle.getAttribute("aria-controls"));
+  const expanded=toggle.getAttribute("aria-expanded")==="true";
+  toggle.setAttribute("aria-expanded",String(!expanded));
+  target.hidden=expanded;
+ });
+});
+
 
 const withdrawToggle=$("withdraw-menu-toggle");
 const withdrawSubmenu=$("withdraw-submenu");
