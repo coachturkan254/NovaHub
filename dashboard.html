@@ -982,6 +982,42 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
 .settings-logout{color:#ff9baa;border-color:#ff879044}
 @media(max-width:760px){.settings-layout{grid-template-columns:1fr}.settings-card{padding:17px}}
 
+
+/* Compact, viewport-safe fixed dashboard header */
+.topbar{
+ position:sticky;
+ top:0;
+ z-index:75;
+ width:100%;
+ min-width:0;
+ box-sizing:border-box;
+ gap:8px;
+ background:var(--bg);
+}
+.top-left{min-width:0;flex:1 1 auto;gap:10px}
+.top-left>div{min-width:0}
+.page-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.membership-indicator{flex:0 1 auto;min-width:0;max-width:112px;padding:7px 9px;font-size:9px;gap:5px}
+.membership-indicator #membership-indicator-label{overflow:hidden;text-overflow:ellipsis}
+.top-actions{flex:0 0 auto;gap:6px}
+@media(max-width:430px){
+ .topbar{gap:5px;padding-top:9px;padding-bottom:9px;margin-bottom:18px}
+ .top-left{gap:7px}
+ .menu-button,.top-action{min-width:36px;width:36px;height:36px;padding:0;border-radius:10px;font-size:17px}
+ .page-eyebrow{display:none}
+ .page-title{font-size:15px;max-width:104px}
+ .membership-indicator{max-width:78px;padding:6px 6px;font-size:8px;letter-spacing:0;gap:3px}
+ .membership-indicator .membership-crown{font-size:10px}
+ .top-actions{gap:4px}
+ .country-flag{font-size:18px}
+ .profile-button{width:36px;height:36px;font-size:15px}
+}
+@media(max-width:360px){
+ .page-title{max-width:78px;font-size:14px}
+ .membership-indicator{max-width:68px;padding:5px 5px}
+ .membership-indicator .membership-crown{display:none}
+}
+
 </style>
 </head>
 
