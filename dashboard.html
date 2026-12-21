@@ -834,6 +834,8 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
     <article class="task-card"><div class="task-name"><span class="task-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 7h8M8 11h8M8 15h5" /></svg></span>App Reviews</div><div class="task-reward" id="task-balance-app_reviews">KES 0.00</div></article>
     <article class="task-card"><div class="task-name"><span class="task-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z" /><path d="M8 8h8M8 12h8M8 16h5" /></svg></span>Surveys</div><div class="task-reward" id="task-balance-surveys">KES 0.00</div></article>
     <article class="task-card"><div class="task-name"><span class="task-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M8 10h.01M16 10h.01" /></svg></span>Hotel Reviews</div><div class="task-reward" id="task-balance-hotel_reviews">KES 0.00</div></article>
+    <article class="task-card"><div class="task-name"><span class="task-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="m10 9 5 3-5 3z"/></svg></span>YouTube Videos</div><div class="task-reward" id="task-balance-youtube">KES 0.00</div></article>
+    <article class="task-card"><div class="task-name"><span class="task-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 4v11.5a3.5 3.5 0 1 1-3-3.46V7l8-2v8.5a3.5 3.5 0 1 1-3-3.46V4z"/></svg></span>TikTok Videos</div><div class="task-reward" id="task-balance-tiktok">KES 0.00</div></article>
    </div>
 
    <div class="section-heading"><h3>Quick Actions</h3></div>
@@ -2104,7 +2106,7 @@ async function loadDashboardBalances(userId,currency){
  $("weekly-earnings").textContent=formatDashboardMoney(weekly,currencyCode);
  $("withdrawn-total").textContent=formatDashboardMoney(withdrawn,currencyCode);
  $("task-balance-affiliate").textContent=formatDashboardMoney(balanceByType.affiliate||0,currencyCode);
- ["chatting","teaching","surveys","app_reviews","hotel_reviews"].forEach(type=>{
+ ["chatting","teaching","surveys","app_reviews","hotel_reviews","youtube","tiktok"].forEach(type=>{
   const node=$("task-balance-"+type);
   if(node)node.textContent=formatDashboardMoney(balanceByType[type]||0,currencyCode);
  });
