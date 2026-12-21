@@ -104,7 +104,7 @@ with seed(category,title,instructions,prompt,options,answer,display_order) as (
  on conflict(category,title) do nothing returning id,title
 )
 insert into public.ai_training_answer_keys(task_id,correct_answer)
-select t.id,r.answer from public.ai_training_tasks t join rows r on t.title=r.title
+select t.id,r.answer from public.ai_training_tasks t join seed r on t.title=r.title
 on conflict(task_id) do nothing;
 
 -- Five Image Labelling exercises. The member identifies the main subject in each image.
@@ -121,7 +121,7 @@ with seed(title,instructions,prompt,image_url,options,answer,display_order) as (
  on conflict(category,title) do nothing returning id,title
 )
 insert into public.ai_training_answer_keys(task_id,correct_answer)
-select t.id,r.answer from public.ai_training_tasks t join rows r on t.title=r.title
+select t.id,r.answer from public.ai_training_tasks t join seed r on t.title=r.title
 on conflict(task_id) do nothing;
 
 -- Five Text Classification exercises.
@@ -138,7 +138,7 @@ with seed(title,instructions,prompt,options,answer,display_order) as (
  on conflict(category,title) do nothing returning id,title
 )
 insert into public.ai_training_answer_keys(task_id,correct_answer)
-select t.id,r.answer from public.ai_training_tasks t join rows r on t.title=r.title
+select t.id,r.answer from public.ai_training_tasks t join seed r on t.title=r.title
 on conflict(task_id) do nothing;
 
 -- Five Audio Transcription exercises. The browser reads the supplied short recording script aloud.
@@ -155,7 +155,7 @@ with seed(title,instructions,prompt,answer,display_order) as (
  on conflict(category,title) do nothing returning id,title
 )
 insert into public.ai_training_answer_keys(task_id,correct_answer,audio_script)
-select t.id,r.answer,r.answer from public.ai_training_tasks t join rows r on t.title=r.title
+select t.id,r.answer,r.answer from public.ai_training_tasks t join seed r on t.title=r.title
 on conflict(task_id) do nothing;
 
 -- Five AI Response Evaluation exercises.
@@ -172,7 +172,7 @@ with seed(title,instructions,prompt,options,answer,display_order) as (
  on conflict(category,title) do nothing returning id,title
 )
 insert into public.ai_training_answer_keys(task_id,correct_answer)
-select t.id,r.answer from public.ai_training_tasks t join rows r on t.title=r.title
+select t.id,r.answer from public.ai_training_tasks t join seed r on t.title=r.title
 on conflict(task_id) do nothing;
 
 -- Server-side task feed keeps answer keys private; audio scripts are returned only when requested for playback.
