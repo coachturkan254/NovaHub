@@ -55,10 +55,10 @@ function render(){
  document.querySelectorAll(".delete-btn").forEach(b=>b.addEventListener("click",()=>deleteInactive(b.dataset.id,b.dataset.username,b)));
 }
 async function loadAccounts(){
- $("refreshBtn").disabled=true;$("accountRows").innerHTML='<tr><td colspan="7" class="loading">Refreshing accounts…</td></tr>';
+ $("refreshBtn").disabled=true;$("accountRows").innerHTML='<tr><td colspan="9" class="loading">Refreshing accounts…</td></tr>';
  const {data,error}=await supabase.from("profiles").select("id,username,email,phone,country,created_at,account_status,referred_by").order("created_at",{ascending:false}).limit(1000);
  $("refreshBtn").disabled=false;
- if(error){$("accountRows").innerHTML='<tr><td colspan="7" class="empty">Unable to load accounts. '+esc(error.message)+'</td></tr>';showNotice("Account loading failed: "+error.message,"error");return;}
+ if(error){$("accountRows").innerHTML='<tr><td colspan="9" class="empty">Unable to load accounts. '+esc(error.message)+'</td></tr>';showNotice("Account loading failed: "+error.message,"error");return;}
  accounts=data||[];const sponsorIds=[...new Set(accounts.map(a=>a.referred_by).filter(Boolean))];if(sponsorIds.length){const {data:sponsors,error:sponsorError}=await supabase.from("profiles").select("id,username").in("id",sponsorIds);if(sponsorError){showNotice("Sponsor names could not be loaded: "+sponsorError.message,"error");}const sponsorMap=new Map((sponsors||[]).map(s=>[s.id,s.username]));accounts=accounts.map(a=>({...a,sponsor_username:sponsorMap.get(a.referred_by)||"—"}));}else{accounts=accounts.map(a=>({...a,sponsor_username:"—"}));}render();
 }
 async function activate(id,username,button){
