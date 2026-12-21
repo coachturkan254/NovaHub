@@ -116,6 +116,12 @@ h1{font-size:clamp(24px,4vw,34px);margin:0 0 8px}.intro{color:var(--muted);font-
  <div class="loan-admin-table"><table><thead><tr><th>Member</th><th>Amount</th><th>M-Pesa transaction code</th><th>Submitted</th><th>Status</th><th>Admin note</th><th>Actions</th></tr></thead><tbody id="deposit-admin-rows"><tr><td colspan="7" class="empty">Loading deposit requests…</td></tr></tbody></table></div>
  <p class="footnote">Till Number: 1885896 · Business name: Ian Mawira. Never verify a code based only on the member's submitted text; confirm the payment in the M-Pesa Till statement.</p>
 </section>
+<section class="loan-admin-panel" id="membership-upgrade-management">
+ <h2>Membership Upgrade Verification</h2>
+ <p>Check each payment reference against the M-Pesa Till statement. Approval updates the member's membership tier; a submitted code alone is not proof of payment.</p>
+ <div class="loan-admin-table"><table><thead><tr><th>Member</th><th>Package</th><th>Amount</th><th>Payment code</th><th>Submitted</th><th>Status</th><th>Actions</th></tr></thead><tbody id="membership-upgrade-admin-rows"><tr><td colspan="7" class="empty">Loading membership upgrade requests…</td></tr></tbody></table></div>
+ <p class="footnote">Member payment instructions: M-Pesa Buy Goods and Services · Till 1885896 · Ian Mawira. Confirm the received amount before approving.</p>
+</section>
 <section class="loan-admin-panel" id="fixed-odds-management">
  <h2>Premier League Fixture Management</h2>
  <p>Publish Premier League matchups, enter simple 1X2 comparison odds, and record final results. Members only view fixtures, badges, odds and results. There are no betting or wallet actions.</p>
@@ -341,6 +347,36 @@ $("fixed-admin-rows")?.addEventListener("click",event=>{
 $("fixed-reset-button")?.addEventListener("click",resetFixedOddsForm);
 $("fixed-refresh")?.addEventListener("click",()=>loadFixedOddsAdmin().catch(error=>show(error.message||"Could not refresh fixtures.","error")));
 
+let membershipUpgradeRows=[];
+async function loadMembershipUpgradeRequests(){
+ const body=$("membership-upgrade-admin-rows");if(!body)return;
+ body.innerHTML='<tr><td colspan="7" class="empty">Loading membership upgrade requests…</td></tr>';
+ const {data,error}=await supabase.from("membership_upgrade_requests").select("*").order("requested_at",{ascending:false}).limit(500);
+ if(error)throw error;membershipUpgradeRows=data||[];
+ const ids=[...new Set(membershipUpgradeRows.map(r=>r.user_id))],profiles={};
+ if(ids.length){const {data:items,error:profileError}=await supabase.from("profiles").select("id,username,phone,country,currency,membership_tier").in("id",ids);if(profileError)throw profileError;for(const p of items||[])profiles[p.id]=p;}
+ if(!membershipUpgradeRows.length){body.innerHTML='<tr><td colspan="7" class="empty">No membership upgrade requests yet.</td></tr>';return;}
+ body.innerHTML=membershipUpgradeRows.map(r=>{
+  const p=profiles[r.user_id]||{},amount=money(r.quoted_amount,r.currency);
+  const actions=r.status==="pending_verification"?'<div class="loan-admin-actions"><button class="btn primary" data-membership-action="verify" data-id="'+r.id+'">Verify & upgrade</button><button class="btn danger" data-membership-action="reject" data-id="'+r.id+'">Reject</button></div>':'<span class="muted">Reviewed</span>';
+  return '<tr><td><strong>'+escapeHtml(p.username||"Member")+'</strong><br><span class="muted">'+escapeHtml(p.phone||"")+' · '+escapeHtml(p.country||"")+'</span><br><span class="muted">Current: '+escapeHtml(p.membership_tier||"standard")+'</span></td><td><strong>'+escapeHtml(r.tier.toUpperCase())+'</strong></td><td class="amount">'+escapeHtml(amount)+'</td><td><strong>'+escapeHtml(r.payment_reference)+'</strong><br><span class="muted">Base KES '+Number(r.base_amount_kes).toLocaleString()+'</span></td><td>'+escapeHtml(new Date(r.requested_at).toLocaleString())+'</td><td><span class="loan-admin-status '+escapeHtml(r.status)+'">'+escapeHtml(r.status.replace(/_/g," "))+'</span></td><td>'+actions+'</td></tr>';
+ }).join("");
+}
+$("membership-upgrade-admin-rows")?.addEventListener("click",async event=>{
+ const button=event.target.closest("button[data-membership-action]");if(!button)return;
+ const approve=button.dataset.membershipAction==="verify",id=button.dataset.id;
+ if(approve&&!confirm("Have you confirmed the exact membership fee and transaction code in the payment statement? This will activate the member's new tier."))return;
+ const note=approve?(prompt("Optional admin note:")||null):prompt("Enter the reason for rejecting this upgrade payment.");
+ if(!approve&&(!note||!note.trim()))return;
+ button.disabled=true;
+ try{
+  const {error}=await supabase.rpc("admin_review_membership_upgrade",{p_request_id:id,p_approve:approve,p_admin_note:note});
+  if(error)throw error;
+  show(approve?"Payment verified. The member's membership tier has been upgraded.":"Upgrade payment rejected. The member's tier was not changed.","success");
+  await loadMembershipUpgradeRequests();
+ }catch(error){show(error.message||"Unable to review this membership upgrade.","error");button.disabled=false;}
+});
+
 async function load(){
  $("requests").innerHTML='<tr><td colspan="8" class="empty">Loading withdrawal requests…</td></tr>';
  const {data,error}=await supabase.from("withdrawal_requests").select("*").order("created_at",{ascending:false}).limit(500);
@@ -357,6 +393,7 @@ async function load(){
  await Promise.all([loadPracticeRewards(),loadTaskRewards()]);
   await loadLoans().catch(error=>show(error.message||'Loan applications could not be loaded.','error'));
   await loadDeposits().catch(error=>show(error.message||'Deposit requests could not be loaded.','error'));
+  await loadMembershipUpgradeRequests().catch(error=>show(error.message||"Membership upgrade requests could not be loaded. Apply the membership upgrades SQL migration first.","error"));
   await loadFixedOddsAdmin().catch(error=>show(error.message||"Fixed Odds fixtures could not be loaded. Apply the Fixed Odds migration first.","error"));
   await loadMembershipGroupSettings().catch(error=>{const status=$("membership-group-link-status");status.className="membership-link-status error";status.textContent=error.message||"Could not load membership group settings. Apply the membership group SQL query first.";});
 }
