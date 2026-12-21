@@ -995,11 +995,7 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
  margin:-24px 0 25px;
  padding:16px 0 12px;
  gap:8px;
- background:
-  radial-gradient(ellipse at 8% 5%,rgba(0,213,255,.19),transparent 31%),
-  radial-gradient(ellipse at 92% 8%,rgba(164,76,255,.20),transparent 32%),
-  radial-gradient(ellipse at 80% 88%,rgba(255,74,142,.12),transparent 30%),
-  radial-gradient(ellipse at 12% 90%,rgba(255,190,65,.09),transparent 28%),var(--bg);
+ background:radial-gradient(ellipse at 80% 0%,rgba(36,123,250,.13),transparent 35%),var(--bg);
  background-attachment:fixed;
  border-bottom:1px solid var(--border);
 }
@@ -1028,11 +1024,12 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
 }
 
 
-/* Keep every dashboard section aligned to the same viewport width */
+/* Keep dashboard content within the viewport without creating a
+   nested scrolling container that can disable the sticky top bar. */
 html,body{
  width:100%;
  max-width:100%;
- overflow-x:hidden;
+ overflow-x:clip;
 }
 #app,.main,.view,.view.active{
  width:100%;
@@ -1055,9 +1052,6 @@ html,body{
  min-width:0;
  max-width:100%;
  box-sizing:border-box;
-}
-@supports not (overflow:clip){
- .main{overflow-x:hidden}
 }
 
 </style>
