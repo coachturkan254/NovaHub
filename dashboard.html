@@ -883,6 +883,26 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
 .draughts-piece.black{background:radial-gradient(circle at 35% 25%,#71849a,#263a52 70%);color:#f4d27e}
 .draughts-piece.crowned{border:3px solid #f4d27e}
 @media(max-width:420px){.games-draughts-board{border-width:3px}.draughts-square.selected{box-shadow:inset 0 0 0 2px #f0ca67}}
+/* Brain Games mini arcade */
+.games-brain-panel{margin-top:22px}
+.brain-score-line{display:flex;justify-content:space-between;align-items:center;margin:14px 0;padding:11px 13px;border:1px solid var(--border);border-radius:11px;background:var(--surface2);font-size:12px;color:var(--muted)}
+.brain-score-line strong{font-size:22px;color:#e5bf78}
+.brain-mode-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.brain-mode-buttons button,.brain-answer-grid button,.brain-word-form button{border:1px solid var(--border);border-radius:9px;padding:10px 5px;background:var(--surface2);color:var(--text);font-size:11px;font-weight:800}
+.brain-mode-buttons button:focus,.brain-mode-buttons button:hover{border-color:#7edfc2;color:#7edfc2}
+.games-brain-area{min-height:180px;display:grid;align-content:center;gap:14px;padding:15px;border-radius:13px;background:var(--surface2);border:1px solid var(--border)}
+.brain-memory-grid{width:min(100%,270px);margin:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.brain-memory-grid button{aspect-ratio:1;border:1px solid #64728b;border-radius:11px;background:#253a58;color:#fff;font-size:22px;font-weight:900}
+.brain-memory-grid button.brain-flash{background:#d9bb76;color:#172b3d;box-shadow:0 0 18px #d9bb7688}
+.brain-memory-grid button.brain-correct{background:#267b67}
+.brain-question{text-align:center;font-size:clamp(27px,7vw,42px);font-weight:900;letter-spacing:2px;color:#e5bf78}
+.brain-answer-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.brain-answer-grid button{font-size:16px;padding:13px 4px}
+.brain-hint{text-align:center;color:var(--muted);font-size:11px}
+.brain-word-form{display:flex;gap:8px}
+.brain-word-form input{flex:1;min-width:0;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);padding:11px;font-size:13px}
+.brain-word-form button{padding:0 17px;background:linear-gradient(110deg,#247bfa,#168d91);color:white}
+@media(max-width:380px){.brain-mode-buttons{gap:4px}.brain-mode-buttons button{font-size:9px}.brain-memory-grid{max-width:230px}}
 </style>
 </head>
 
@@ -1227,8 +1247,16 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
      <article class="game-card"><div class="game-card-art chess-art"><svg viewBox="0 0 180 110" role="img" aria-label="Chess knight piece on a chessboard"><defs><linearGradient id="chessGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8e2a1"/><stop offset="1" stop-color="#b88a3e"/></linearGradient></defs><g opacity=".34" transform="translate(12 62)"><path fill="#c6d5e9" d="M0 0h156v7H0zM8 7h140v7H8z"/><path fill="#c6d5e9" d="M18 0v7h16V0zm32 0v7h16V0zm32 0v7h16V0zm32 0v7h16V0z"/></g><path d="M55 83h70l-6 9H61z" fill="url(#chessGold)"/><path d="M63 76h54v7H63z" fill="#e4c47b"/><path d="M69 72c2-8 8-13 15-17-6-7-9-15-7-24 2-10 11-17 24-18l-4 13 12-5 12 10-4 12-10 9 8 19z" fill="url(#chessGold)" stroke="#fff0c7" stroke-width="2" stroke-linejoin="round"/><path d="m91 18 9 8-11 3z" fill="#172e55"/><circle cx="103" cy="31" r="2.5" fill="#172e55"/><path d="M83 46q13 7 27-2" fill="none" stroke="#805d2c" stroke-width="2"/></svg></div><div class="game-card-body"><span class="game-status-live">PLAY NOW</span><h4>Chess</h4><p>Play a full rules-based game against the computer.</p><button class="game-launch-button" id="games-open-chess" type="button">Play Chess</button></div></article>
      <article class="game-card"><div class="game-card-art draughts-art"><svg viewBox="0 0 180 110" role="img" aria-label="Draughts board and playing pieces"><g transform="translate(48 10)"><rect width="84" height="84" rx="5" fill="#e8d5b2"/><path fill="#49364a" d="M0 0h21v21H0zm42 0h21v21H42zM21 21h21v21H21zm42 0h21v21H63zM0 42h21v21H0zm42 0h21v21H42zM21 63h21v21H21zm42 0h21v21H63z"/><g stroke="#f6e8d0" stroke-width="2"><circle cx="10.5" cy="10.5" r="7" fill="#a84d42"/><circle cx="52.5" cy="31.5" r="7" fill="#a84d42"/><circle cx="31.5" cy="52.5" r="7" fill="#253a58"/><circle cx="73.5" cy="73.5" r="7" fill="#253a58"/></g><circle cx="73.5" cy="73.5" r="3" fill="#f4d27e"/></g></svg></div><div class="game-card-body"><span class="game-status-live">PLAY NOW</span><h4>Draughts</h4><p>Play classic checkers against the computer with compulsory captures.</p><button class="game-launch-button" id="games-open-draughts" type="button">Play Draughts</button></div></article>
      <article class="game-card"><div class="game-card-art ttt-art"><svg viewBox="0 0 180 110" role="img" aria-label="Tic-Tac-Toe board with X and O"><g stroke="#b6f1e6" stroke-width="5" stroke-linecap="round"><path d="M68 20v70M112 20v70M46 42h88M46 68h88"/></g><g fill="none" stroke-width="6"><circle cx="57" cy="31" r="9" stroke="#f2c875"/><path d="m78 48 18 18m0-18L78 66" stroke="#d8f4ff"/><circle cx="124" cy="79" r="9" stroke="#f2c875"/></g></svg></div><div class="game-card-body"><span class="game-status-live">PLAY NOW</span><h4>Tic-Tac-Toe</h4><p>Quick strategy game against the computer or a friend beside you.</p><button class="game-launch-button" id="games-open-ttt" type="button">Play Tic-Tac-Toe</button></div></article>
-     <article class="game-card"><div class="game-card-art brain-art"><svg viewBox="0 0 180 110" role="img" aria-label="Brain puzzle illustration"><path d="M89 22c-9-13-27-7-28 6-13-2-21 12-14 23-10 10-4 26 8 28 2 13 18 17 27 7 3-3 5-8 7-12z" fill="#f1b4cf" stroke="#ffe1ed" stroke-width="2"/><path d="M91 22c9-13 27-7 28 6 13-2 21 12 14 23 10 10 4 26-8 28-2 13-18 17-27 7-3-3-5-8-7-12z" fill="#c7a9f3" stroke="#eadcff" stroke-width="2"/><path d="M90 22v52M67 34q14 3 10 17m-20 3q15-4 18 10m40-30q-14 3-10 17m20 3q-15-4-18 10" fill="none" stroke="#795d9c" stroke-width="2" stroke-linecap="round"/><path d="m35 25 5-8 5 8 8 5-8 5-5 8-5-8-8-5zm105 45 4-6 4 6 6 4-6 4-4 6-4-6-6-4z" fill="#f4d27e"/></svg></div><div class="game-card-body"><span class="game-status-soon">IN DEVELOPMENT</span><h4>Brain Games</h4><p>Word puzzles, memory challenges and number quizzes.</p><button class="game-launch-button" type="button" disabled>Coming soon</button></div></article>
+     <article class="game-card"><div class="game-card-art brain-art"><svg viewBox="0 0 180 110" role="img" aria-label="Brain puzzle illustration"><path d="M89 22c-9-13-27-7-28 6-13-2-21 12-14 23-10 10-4 26 8 28 2 13 18 17 27 7 3-3 5-8 7-12z" fill="#f1b4cf" stroke="#ffe1ed" stroke-width="2"/><path d="M91 22c9-13 27-7 28 6 13-2 21 12 14 23 10 10 4 26-8 28-2 13-18 17-27 7-3-3-5-8-7-12z" fill="#c7a9f3" stroke="#eadcff" stroke-width="2"/><path d="M90 22v52M67 34q14 3 10 17m-20 3q15-4 18 10m40-30q-14 3-10 17m20 3q-15-4-18 10" fill="none" stroke="#795d9c" stroke-width="2" stroke-linecap="round"/><path d="m35 25 5-8 5 8 8 5-8 5-5 8-5-8-8-5zm105 45 4-6 4 6 6 4-6 4-4 6-4-6-6-4z" fill="#f4d27e"/></svg></div><div class="game-card-body"><span class="game-status-live">PLAY NOW</span><h4>Brain Games</h4><p>Train your memory, solve number puzzles and unscramble words.</p><button class="game-launch-button" id="games-open-brain" type="button">Play Brain Games</button></div></article>
     </div>
+    <section class="games-play-panel games-brain-panel" id="games-brain-panel" hidden>
+     <div class="games-play-header"><div><h3>🧠 Brain Games</h3><p>Quick challenges to sharpen your mind</p></div><button class="games-close-button" id="games-brain-close" type="button" aria-label="Close Brain Games">×</button></div>
+     <div class="brain-score-line"><span>Practice score</span><strong id="games-brain-score">0</strong></div>
+     <div class="brain-mode-buttons"><button id="games-brain-memory" type="button">Memory</button><button id="games-brain-number" type="button">Number Quiz</button><button id="games-brain-word" type="button">Word Puzzle</button></div>
+     <p class="games-turn-message" id="games-brain-status" aria-live="polite">Memorise the pattern…</p>
+     <div id="games-brain-area" class="games-brain-area"></div>
+     <div class="games-ttt-actions"><button class="game-launch-button" id="games-brain-reset" type="button">Play Again</button><span>Practice only · Scores have no cash value.</span></div>
+    </section>
     <section class="games-play-panel games-chess-panel" id="games-chess-panel" hidden>
      <div class="games-play-header"><div><h3>♟ Chess vs Computer</h3><p>Full legal chess moves · You play White</p></div><button class="games-close-button" id="games-chess-close" type="button" aria-label="Close Chess">×</button></div>
      <p class="games-turn-message" id="games-chess-status" aria-live="polite">Your turn — White to move.</p>
@@ -3218,6 +3246,7 @@ loadDashboard();
 
 <script type="module" src="./chess-game.js"></script>
 <script type="module" src="./draughts-game.js"></script>
+<script type="module" src="./brain-games.js"></script>
 <script type="module" src="./games-online.js"></script>
 </body>
 </html>
