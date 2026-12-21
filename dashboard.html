@@ -1457,7 +1457,7 @@ async function startVideoTaskWatch(video,card){
   const state=videoTaskRuntime[video.id]||{watchedSeconds:0,playing:false,interval:null,claimed:false};
   state.sessionId=result.session_id;state.watchedSeconds=Number(result.watched_seconds)||0;videoTaskRuntime[video.id]=state;
   const iframe=card.querySelector("iframe");
-  if(!iframe.src)iframe.src=iframe.dataset.videoSrc;
+  iframe.src=iframe.dataset.videoSrc;
   button.textContent="Watch the video";
   button.disabled=true;
   await attachVideoPlaybackTracker(video,iframe);
