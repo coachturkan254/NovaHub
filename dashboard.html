@@ -126,6 +126,9 @@ input{font:inherit}
 .page-eyebrow{font-size:9px;letter-spacing:1.4px;color:var(--muted);font-weight:800;margin-bottom:5px}
 .page-title{font-size:21px;font-weight:800}
 .top-actions{display:flex;align-items:center;gap:9px}
+.membership-indicator{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid rgba(217,194,138,.42);border-radius:10px;background:rgba(217,194,138,.10);color:#e6d19e;font-size:10px;font-weight:850;letter-spacing:.45px;white-space:nowrap}.membership-indicator .membership-crown{font-size:14px}
+.membership-indicator.silver{color:#dce5ee;border-color:#b9c8d955;background:#b9c8d914}.membership-indicator.gold{color:#f4cf75;border-color:#e8b84e66;background:#e8b84e18}.membership-indicator.platinum{color:#d8e6ff;border-color:#a9c8ff88;background:linear-gradient(110deg,#6f85a933,#b7c9e522)}
+@media(max-width:430px){.membership-indicator{padding:7px 8px;font-size:9px;gap:5px}.membership-indicator .membership-crown{font-size:12px}}
 .country-flag{font-size:23px;line-height:1}
 .profile-button{width:43px;height:43px;border:2px solid #39d7f480;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,var(--blue),var(--cyan));color:white;display:grid;place-items:center;font-size:17px}
 .profile-button img{width:100%;height:100%;object-fit:cover}
@@ -1062,6 +1065,7 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
     <button class="menu-button" id="menu-button" aria-label="Open main menu">☰</button>
     <div><div class="page-eyebrow">NOVAHUB WORKSPACE</div><h1 class="page-title" id="page-title">Dashboard</h1></div>
    </div>
+   <div class="membership-indicator" id="membership-indicator" title="Your current membership package"><span class="membership-crown">♛</span><span id="membership-indicator-label">Standard</span></div>
    <div class="top-actions">
     <button class="top-action" id="theme-toggle" aria-label="Switch theme" title="Switch dark or light mode">☼</button>
     <span class="country-flag" id="country-flag" title="Your country">🌍</span>
@@ -3488,6 +3492,12 @@ async function loadDashboard(){
   if(error)throw error;
 
   currentMemberProfile=profile;
+  const membershipTier=String(profile.membership_tier||"standard").toLowerCase();
+  const membershipBadge=$("membership-indicator");
+  if(membershipBadge){
+   membershipBadge.className="membership-indicator "+(["silver","gold","platinum"].includes(membershipTier)?membershipTier:"");
+   $("membership-indicator-label").textContent=membershipTier.charAt(0).toUpperCase()+membershipTier.slice(1);
+  }
   const username=profile.username||"Member";
   const country=profile.country||"";
   const status=profile.account_status||"pending";
