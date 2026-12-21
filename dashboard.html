@@ -738,7 +738,7 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
 @media(max-width:420px){.loan-package-card{padding:14px}.loan-package-details{gap:7px}.loan-package-detail{padding:9px}.loan-package-amount{font-size:23px}}
 
 .deposit-panel{margin-bottom:18px}.deposit-till{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;margin:16px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface2)}.deposit-till small{display:block;color:var(--muted);font-size:10px;line-height:1.6}.deposit-till strong{display:block;font-size:28px;letter-spacing:2px;margin:5px 0}.deposit-steps{padding-left:22px;display:grid;gap:10px;line-height:1.55;font-size:13px;color:var(--text)}.deposit-form{display:grid;gap:9px;margin-top:20px}.deposit-form label{font-size:12px;font-weight:700}.deposit-form input{width:100%;padding:13px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);outline:none}.deposit-form .primary-button{margin-top:7px}.deposit-note,.deposit-message{font-size:11px;line-height:1.6;color:var(--muted);margin-top:7px}.deposit-message.error{color:#f08b8b}.deposit-message.success{color:#65d6a0}.deposit-history{display:grid;gap:10px}.deposit-history-item{padding:13px;border:1px solid var(--border);border-radius:12px;background:var(--surface2);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.deposit-history-item strong{display:block}.deposit-history-item small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.deposit-status{font-size:10px;font-weight:800;text-transform:uppercase}.deposit-status.verified{color:#65d6a0}.deposit-status.rejected{color:#f08b8b}.deposit-status.pending_verification{color:#e4c77e}@media(max-width:520px){.deposit-till{align-items:flex-start;flex-direction:column}.deposit-till strong{font-size:25px}}
-/* Premier League Match Centre — information only */
+.transaction-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}.transaction-summary-card{padding:16px;border:1px solid var(--border);border-radius:15px;background:var(--panel)}.transaction-summary-card small{display:block;color:var(--muted);font-size:9px;font-weight:850;letter-spacing:1px}.transaction-summary-card strong{display:block;margin:8px 0 3px;font-size:25px;font-weight:900}.transaction-summary-card span{font-size:10px;color:var(--muted)}.transaction-history-heading,.transaction-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}.transaction-heading h3{margin:0}.transaction-filters{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.transaction-filter{padding:8px 13px;border:1px solid var(--border);border-radius:20px;background:var(--surface2);color:var(--muted);font-size:10px;font-weight:800}.transaction-filter.active{background:#285f9c;color:#fff;border-color:#8dc4ff}.transaction-history-list{display:grid;gap:10px}.transaction-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;border:1px solid var(--border);border-radius:13px;background:var(--surface2)}.transaction-item-main{display:flex;align-items:center;gap:11px;min-width:0}.transaction-icon{width:37px;height:37px;flex:0 0 37px;display:grid;place-items:center;border-radius:11px;font-size:18px;background:rgba(101,214,160,.12);color:#65d6a0}.transaction-icon.withdrawal{background:rgba(240,139,139,.12);color:#f08b8b}.transaction-item-main strong{display:block;font-size:12px}.transaction-item-main small{display:block;margin-top:4px;color:var(--muted);font-size:10px;overflow-wrap:anywhere}.transaction-item-side{text-align:right;flex:0 0 auto}.transaction-item-side strong{display:block;font-size:12px}.transaction-status{display:inline-block;margin-top:5px;font-size:9px;font-weight:850;text-transform:uppercase;color:var(--muted)}.transaction-status.verified,.transaction-status.completed,.transaction-status.paid,.transaction-status.approved{color:#65d6a0}.transaction-status.rejected,.transaction-status.failed,.transaction-status.cancelled{color:#f08b8b}.transaction-status.pending,.transaction-status.pending_verification,.transaction-status.processing{color:#e4c77e}.transaction-empty{padding:24px 15px;text-align:center;color:var(--muted);font-size:11px;border:1px dashed var(--border);border-radius:12px;line-height:1.6}@media(max-width:420px){.transaction-summary-card{padding:13px}.transaction-summary-card strong{font-size:22px}.transaction-item{align-items:flex-start}.transaction-item-main{gap:8px}.transaction-item-side strong{font-size:11px}}\n/* Premier League Match Centre — information only */
 .fixed-odds-hero{position:relative;overflow:hidden;margin-bottom:18px;padding:24px;border:1px solid rgba(83,155,255,.28);border-radius:22px;background:linear-gradient(115deg,#102d4b,#1a2850 58%,#34265a)}
 .fixed-odds-hero:after{content:"⚽";position:absolute;right:22px;top:8px;font-size:76px;opacity:.12}
 .fixed-odds-hero .eyebrow{color:#9fc9ff;font-size:10px;font-weight:850;letter-spacing:1.5px}
@@ -1393,7 +1393,22 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
 <div class="deposit-form"><label for="deposit-amount">Amount to deposit (KES)</label><input id="deposit-amount" type="number" min="1" max="1000000" step="0.01" inputmode="decimal" placeholder="Enter amount, e.g. 500"><label for="deposit-reference">M-Pesa transaction code</label><input id="deposit-reference" type="text" maxlength="24" autocapitalize="characters" placeholder="e.g. QWX123ABC4"><button class="primary-button" id="deposit-submit" type="button">Submit Deposit for Verification</button><p class="deposit-note">Your deposit remains pending until an administrator checks the payment against the M-Pesa Till statement. Your wallet is credited only after successful verification. Never share your M-Pesa PIN.</p><div id="deposit-message" class="deposit-message" role="status"></div></div></div>
 <div class="panel"><h3>My deposit history</h3><div id="deposit-history" class="deposit-history"><div class="empty-panel">Loading deposit history…</div></div></div></section>
   <section class="view" id="view-withdraw"><div class="welcome"><h2><span>Withdraw</span></h2><p>Withdraw your available earnings.</p></div><div class="panel"><h3>Withdraw funds</h3><div class="empty-panel">Withdrawal requests and payment processing will be connected here.</div></div></section>
-  <section class="view" id="view-transactions"><div class="welcome"><h2><span>Transactions</span></h2><p>Your account transaction history.</p></div><div class="panel"><h3>Recent transactions</h3><div class="empty-panel">Your transaction history will appear here.</div></div></section>
+  <section class="view" id="view-transactions">
+ <div class="welcome"><h2><span>Transactions</span></h2><p>Keep track of money deposited into and withdrawn from your Nova Hub account.</p></div>
+ <div class="transaction-summary-grid">
+  <article class="transaction-summary-card"><small>DEPOSITS</small><strong id="transaction-deposit-count">—</strong><span>Deposit requests</span></article>
+  <article class="transaction-summary-card"><small>WITHDRAWALS</small><strong id="transaction-withdrawal-count">—</strong><span>Withdrawal requests</span></article>
+ </div>
+ <div class="panel transaction-history-panel">
+  <div class="transaction-heading"><div><h3>Transaction History</h3><p class="panel-subtitle">Only deposits and withdrawals are shown here.</p></div><button class="primary-button" id="transaction-refresh" type="button">Refresh</button></div>
+  <div class="transaction-filters" role="group" aria-label="Filter transactions">
+   <button class="transaction-filter active" type="button" data-transaction-filter="all">All</button>
+   <button class="transaction-filter" type="button" data-transaction-filter="deposit">Deposits</button>
+   <button class="transaction-filter" type="button" data-transaction-filter="withdrawal">Withdrawals</button>
+  </div>
+  <div id="transaction-history-list" class="transaction-history-list"><div class="empty-panel">Loading your transactions…</div></div>
+ </div>
+</section>
   <section class="view" id="view-bonuses">
  <div class="welcome"><h2><span>Bonuses</span></h2><p>Earn milestone rewards by growing your active Level 1 team.</p></div>
  <div class="bonus-summary panel">
@@ -2358,6 +2373,69 @@ async function loadMyCommissions(){
  }
 }
 $("commission-refresh")?.addEventListener("click",loadMyCommissions);
+let memberTransactionFilter="all";
+function transactionDate(item){
+ const raw=item.requested_at||item.created_at||item.submitted_at||item.created_on||item.updated_at;
+ if(!raw)return "Date not available";
+ const date=new Date(raw);
+ return Number.isNaN(date.getTime())?"Date not available":date.toLocaleString(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});
+}
+function transactionStatus(value){
+ return String(value||"submitted").toLowerCase().replace(/[_-]+/g," ");
+}
+function renderTransactionHistory(){
+ const host=$("transaction-history-list");if(!host)return;
+ const items=window.memberWalletTransactions||[];
+ const filtered=memberTransactionFilter==="all"?items:items.filter(item=>item.kind===memberTransactionFilter);
+ if(!filtered.length){
+  host.innerHTML='<div class="transaction-empty">'+(items.length?'No '+(memberTransactionFilter==="deposit"?"deposit":"withdrawal")+' records found.':'No deposits or withdrawals have been recorded yet.')+'</div>';
+  return;
+ }
+ host.innerHTML=filtered.map(item=>{
+  const isDeposit=item.kind==="deposit";
+  const status=transactionStatus(item.status);
+  const statusClass=String(item.status||"submitted").toLowerCase().replace(/[^a-z0-9_-]/g,"");
+  const ref=item.payment_reference||item.mpesa_reference||item.transaction_reference||item.reference||item.mpesa_receipt||"";
+  const meta=[transactionDate(item),ref?("Reference: "+ref):""].filter(Boolean).join(" · ");
+  const amount=formatDashboardMoney(item.amount,item.currency||currentMemberProfile?.currency||"KES");
+  return '<article class="transaction-item"><div class="transaction-item-main"><span class="transaction-icon '+(isDeposit?"":"withdrawal")+'">'+(isDeposit?"↓":"↑")+'</span><div><strong>'+(isDeposit?"Deposit":"Withdrawal")+'</strong><small>'+taskEscape(meta)+'</small></div></div><div class="transaction-item-side"><strong>'+(isDeposit?"+":"−")+taskEscape(amount)+'</strong><span class="transaction-status '+taskEscape(statusClass)+'">'+taskEscape(status)+'</span></div></article>';
+ }).join("");
+}
+async function loadWalletTransactions(){
+ const host=$("transaction-history-list");
+ if(host)host.innerHTML='<div class="empty-panel">Loading your transactions…</div>';
+ try{
+  const {data:userData,error:userError}=await supabase.auth.getUser();
+  if(userError)throw userError;
+  const user=userData.user;
+  if(!user)throw new Error("Please sign in again to view your transactions.");
+  const [depositResult,withdrawalResult]=await Promise.all([
+   supabase.from("deposit_requests").select("*").eq("user_id",user.id),
+   supabase.from("withdrawal_requests").select("*").eq("user_id",user.id)
+  ]);
+  if(depositResult.error)throw depositResult.error;
+  if(withdrawalResult.error)throw withdrawalResult.error;
+  const deposits=(depositResult.data||[]).map(item=>({...item,kind:"deposit"}));
+  const withdrawals=(withdrawalResult.data||[]).map(item=>({...item,kind:"withdrawal"}));
+  window.memberWalletTransactions=[...deposits,...withdrawals].sort((a,b)=>{
+   const da=new Date(a.requested_at||a.created_at||a.submitted_at||a.updated_at||0).getTime();
+   const db=new Date(b.requested_at||b.created_at||b.submitted_at||b.updated_at||0).getTime();
+   return db-da;
+  });
+  $("transaction-deposit-count").textContent=String(deposits.length);
+  $("transaction-withdrawal-count").textContent=String(withdrawals.length);
+  renderTransactionHistory();
+ }catch(error){
+  console.error("Transaction history could not be loaded:",error);
+  if(host)host.innerHTML='<div class="transaction-empty">'+taskEscape(error.message||"Unable to load transaction history. Please refresh and try again.")+'</div>';
+ }
+}
+document.querySelectorAll("[data-transaction-filter]").forEach(button=>button.addEventListener("click",()=>{
+ memberTransactionFilter=button.dataset.transactionFilter;
+ document.querySelectorAll("[data-transaction-filter]").forEach(item=>item.classList.toggle("active",item===button));
+ renderTransactionHistory();
+}));
+$("transaction-refresh")?.addEventListener("click",loadWalletTransactions);
 function showView(name){
  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));
  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
@@ -2366,6 +2444,7 @@ function showView(name){
  window.scrollTo({top:0,behavior:"smooth"});
  if(name==="chatting"||name==="teaching")renderPeople();
  if(name==="commissions")loadMyCommissions();
+ if(name==="transactions")loadWalletTransactions();
  if(name==="surveys")showSurveyInstructions();
  if(name==="hotel")loadHotelReviews();
  if(name==="apps")loadAppReviews();
