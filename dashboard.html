@@ -672,6 +672,9 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
 .video-task-note{margin:0 0 14px;color:var(--muted);font-size:12px;line-height:1.55}
 @media(max-width:680px){.video-task-list{grid-template-columns:1fr}.video-task-frame{max-height:480px}}
 
+
+/* Writing & Blogging task */
+.writing-panel{margin-top:18px}.writing-guidelines{display:grid;gap:12px;margin:18px 0 22px}.writing-guideline{display:grid;grid-template-columns:28px 1fr;gap:11px;align-items:start;color:var(--muted);font-size:12px;line-height:1.7}.writing-guideline>span{width:27px;height:27px;display:grid;place-items:center;border-radius:9px;background:rgba(45,121,88,.22);color:#d9c28a;font-weight:900}.writing-workspace-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.writing-reward-label{flex:none;padding:8px 10px;border-radius:10px;background:rgba(45,121,88,.2);color:#d9c28a;font-size:11px;font-weight:850}.writing-blog-list{display:grid;gap:15px;margin-top:18px}.writing-blog-card{padding:17px;border:1px solid var(--border);border-radius:15px;background:var(--surface)}.writing-blog-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.writing-blog-top h4{font-size:15px;font-weight:850}.writing-blog-status{color:var(--muted);font-size:10px}.writing-blog-text{display:block;width:100%;min-height:170px;resize:vertical;padding:13px;border:1px solid var(--border);border-radius:11px;background:var(--bg);color:var(--text);font:inherit;font-size:12px;line-height:1.7;outline:none}.writing-blog-text:focus{border-color:#d9c28a88}.writing-blog-text:disabled{opacity:.65;cursor:not-allowed}.writing-blog-meta{display:flex;justify-content:space-between;gap:10px;margin:9px 0 12px;color:var(--muted);font-size:10px}.writing-claim{padding:11px 15px;border:0;border-radius:10px;background:linear-gradient(120deg,#2d7958,#1d5139);color:#fff;font-size:11px;font-weight:850}.writing-claim:disabled{opacity:.55;cursor:not-allowed}.writing-blog-claimed{padding:13px;border-radius:10px;background:rgba(45,121,88,.18);color:#a9dfbd;font-size:11px;line-height:1.6}@media(max-width:600px){.writing-workspace-head{align-items:flex-start;flex-direction:column}.writing-blog-card{padding:13px}.writing-blog-text{min-height:150px}}
 </style>
 </head>
 
@@ -836,6 +839,7 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
     <article class="task-card"><div class="task-name"><span class="task-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M8 10h.01M16 10h.01" /></svg></span>Hotel Reviews</div><div class="task-reward" id="task-balance-hotel_reviews">KES 0.00</div></article>
     <article class="task-card"><div class="task-name"><span class="task-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="m10 9 5 3-5 3z"/></svg></span>YouTube Videos</div><div class="task-reward" id="task-balance-youtube">KES 0.00</div></article>
     <article class="task-card"><div class="task-name"><span class="task-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 4v11.5a3.5 3.5 0 1 1-3-3.46V7l8-2v8.5a3.5 3.5 0 1 1-3-3.46V4z"/></svg></span>TikTok Videos</div><div class="task-reward" id="task-balance-tiktok">KES 0.00</div></article>
+    <article class="task-card"><div class="task-name"><span class="task-icon" aria-hidden="true">✎</span>Writing &amp; Blogging</div><div class="task-reward" id="task-balance-writing_blogging">KES 0.00</div></article>
    </div>
 
    <div class="section-heading"><h3>Quick Actions</h3></div>
@@ -949,7 +953,28 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
   <section class="view" id="view-youtube"><div class="welcome"><h2><span>YouTube Videos</span></h2><p>Watch business and motivational videos and earn rewards.</p></div><div id="youtube-video-list" class="video-task-list"><div class="video-task-empty">Loading videos…</div></div></section>
   <section class="view" id="view-tiktok"><div class="welcome"><h2><span>TikTok Videos</span></h2><p>Watch short business and motivational videos and earn rewards.</p></div><div id="tiktok-video-list" class="video-task-list"><div class="video-task-empty">Loading videos…</div></div></section>
   <section class="view" id="view-ai"><div class="welcome"><h2><span>AI Training</span></h2><p>AI training activities.</p></div><div class="panel"><h3>AI tasks</h3><div class="empty-panel">Your available AI training activities will appear here when the task system is connected.</div></div></section>
-  <section class="view" id="view-writing"><div class="welcome"><h2><span>Writing &amp; Blogging</span></h2><p>Writing opportunities.</p></div><div class="panel"><h3>Writing tasks</h3><div class="empty-panel">Your available writing activities will appear here when the task system is connected.</div></div></section>
+   <section class="view" id="view-writing">
+    <div class="welcome"><h2><span>Writing &amp; Blogging</span></h2><p>Create original blog posts, complete each writing slot and earn a reward for every eligible blog.</p></div>
+    <div id="writing-schedule-status"></div>
+    <div class="panel writing-panel">
+     <div id="writing-instructions">
+      <h3>Writing &amp; Blogging Instructions</h3>
+      <p class="panel-subtitle">Read these guidelines before starting your writing session.</p>
+      <div class="writing-guidelines">
+       <div class="writing-guideline"><span>1</span><div>Write an original blog post in each slot. You may choose a useful topic such as business, education, technology, health, travel or personal development.</div></div>
+       <div class="writing-guideline"><span>2</span><div>Every blog must contain at least <strong>200 words</strong>. Longer, well-developed posts are welcome.</div></div>
+       <div class="writing-guideline"><span>3</span><div>Give your writing a clear focus, use paragraphs, and check spelling and grammar before claiming.</div></div>
+       <div class="writing-guideline"><span>4</span><div>Submit your own work. Do not copy articles, repeat the same blog in multiple slots or use meaningless repeated words to reach the minimum.</div></div>
+       <div class="writing-guideline"><span>5</span><div>Each of the ten blogs is checked and claimed separately. A reward is issued only after that blog reaches 200 words.</div></div>
+      </div>
+      <button id="writing-start" class="survey-start" type="button">Start Now</button>
+     </div>
+     <div id="writing-workspace" hidden>
+      <div class="writing-workspace-head"><div><h3>Your ten blog slots</h3><p class="panel-subtitle">Write at least 200 words in each slot. Your writing is saved as you work.</p></div><span id="writing-reward-label" class="writing-reward-label">KES 100 per blog</span></div>
+      <div id="writing-blog-list" class="writing-blog-list"><div class="empty-panel">Loading your blog slots…</div></div>
+     </div>
+    </div>
+   </section>
   <section class="view" id="view-apps">
    <div class="welcome"><h2><span>App Reviews</span></h2><p>Explore popular apps, share honest feedback and earn rewards.</p></div>
    <div class="panel">
@@ -1535,6 +1560,7 @@ function showView(name){
  if(name==="apps")loadAppReviews();
  if(name==="youtube")loadVideoTasks("youtube");
  if(name==="tiktok")loadVideoTasks("tiktok");
+ if(name==="writing")loadWritingBlogs();
 }
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
 
@@ -1805,6 +1831,110 @@ async function loadAppReviews(force=false){
   appReviewsLoaded=true;
  }catch(error){
   list.innerHTML='<div class="app-review-empty">'+taskEscape(error.message||"Could not load app listings.")+'</div>';
+ }
+}
+
+let writingBlogsLoadToken=0;
+function writingWordCount(value){
+ const text=String(value||"").trim();
+ return text?text.split(/\s+/).length:0;
+}
+async function loadWritingBlogs(){
+ const token=++writingBlogsLoadToken;
+ const status=$("writing-schedule-status"),instructions=$("writing-instructions"),workspace=$("writing-workspace"),list=$("writing-blog-list");
+ if(!status||!list)return;
+ status.innerHTML="";instructions.hidden=false;workspace.hidden=true;
+ list.innerHTML='<div class="empty-panel">Loading your blog slots…</div>';
+ try{
+  const {data:{session},error:sessionError}=await supabase.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!session)throw new Error("Please sign in again.");
+  if(!currentMemberProfile||!currentMemberProfile.country){
+   const {data:profile,error:profileError}=await supabase.from("profiles").select("country,currency,account_status").eq("id",session.user.id).single();
+   if(profileError)throw profileError;
+   currentMemberProfile={...currentMemberProfile,...profile};
+  }
+  const profile=currentMemberProfile,schedule=await getTaskScheduleStatus("writing_blogging");
+  const scheduleDate=schedule.schedule_date||getNairobiScheduleDate();
+  const [{data:submissions,error:submissionError},{data:completed,error:completedError},{data:reward,error:rewardError}]=await Promise.all([
+   supabase.from("writing_blog_submissions").select("id,slot_number,blog_text,claimed_at,schedule_date").eq("user_id",session.user.id).eq("schedule_date",scheduleDate),
+   supabase.from("task_schedule_completions").select("item_key").eq("user_id",session.user.id).eq("task_key","writing_blogging").eq("schedule_date",scheduleDate),
+   supabase.from("writing_blog_rewards").select("reward_amount,currency").eq("country",profile.country).eq("currency",String(profile.currency||"KES").toUpperCase()).eq("is_active",true).maybeSingle()
+  ]);
+  if(token!==writingBlogsLoadToken)return;
+  if(submissionError)throw submissionError;if(completedError)throw completedError;if(rewardError)throw rewardError;
+  const rows=new Map((submissions||[]).map(row=>[Number(row.slot_number),row]));
+  const completedSlots=new Set((completed||[]).map(row=>Number(String(row.item_key).replace("blog-",""))));
+  const isActive=profile.account_status==="active",available=!!schedule.is_scheduled_today&&isActive;
+  const rewardAmount=Number(reward?.reward_amount||0),rewardCurrency=reward?.currency||profile.currency||"KES";
+  const allDone=Array.from({length:10},(_,i)=>i+1).every(n=>completedSlots.has(n)||!!rows.get(n)?.claimed_at);
+  $("writing-reward-label").textContent=rewardAmount>0?formatDashboardMoney(rewardAmount,rewardCurrency)+" per blog":"Reward not configured for your country";
+  if(schedule.is_scheduled_today)status.innerHTML=allDone?"":sessionCountdownHtml(schedule,"Writing & Blogging");
+  else status.innerHTML='<div class="schedule-locked-message">Writing &amp; Blogging is visible, but writing and claiming are disabled until the next scheduled session.</div>';
+  if(!isActive)status.innerHTML='<div class="schedule-locked-message">Your account must be active before you can save or claim writing rewards.</div>';
+  if(!rewardAmount)status.innerHTML+='<div class="schedule-locked-message">A Writing &amp; Blogging reward has not yet been configured for your registered country and currency.</div>';
+  const start=$("writing-start");
+  start.disabled=!available;
+  start.textContent=available?"Start Now":(isActive?"Available on the next scheduled day":"Account activation required");
+  start.onclick=()=>{instructions.hidden=true;workspace.hidden=false;list.scrollIntoView({behavior:"smooth",block:"start"});};
+  list.innerHTML=Array.from({length:10},(_,i)=>{
+   const slot=i+1,row=rows.get(slot),done=!!row?.claimed_at||completedSlots.has(slot),count=writingWordCount(row?.blog_text||"");
+   return '<article class="writing-blog-card" data-blog-card="'+slot+'">'+
+    '<div class="writing-blog-top"><h4>Blog '+slot+'</h4><span class="writing-blog-status">'+(done?"✓ Reward claimed":count>=200?"Ready to claim":"Minimum 200 words")+'</span></div>'+
+    (done?'<div class="writing-blog-claimed">✓ This blog has been completed. Its reward has already been credited.</div>':
+    '<textarea class="writing-blog-text" data-blog-text="'+slot+'" rows="8" placeholder="Write your original blog post here…">'+taskEscape(row?.blog_text||"")+'</textarea>'+
+    '<div class="writing-blog-meta"><span class="writing-word-count">'+count+' / 200 words</span><span class="writing-save-status">Draft saved</span></div>'+
+    '<button class="writing-claim" type="button" hidden disabled>Claim Reward · '+(rewardAmount>0?taskEscape(formatDashboardMoney(rewardAmount,rewardCurrency)):"Unavailable")+'</button>')+
+    '</article>';
+  }).join("");
+  list.querySelectorAll(".writing-blog-card").forEach(card=>{
+   const slot=Number(card.dataset.blogCard),textarea=card.querySelector(".writing-blog-text");
+   if(!textarea)return;
+   const countNode=card.querySelector(".writing-word-count"),saveNode=card.querySelector(".writing-save-status"),claim=card.querySelector(".writing-claim");
+   textarea.disabled=!available;
+   let saveTimer=null,saving=false;
+   const saveDraft=async()=>{
+    if(!available)return null;
+    if(saving){for(let i=0;i<12&&saving;i++)await new Promise(resolve=>setTimeout(resolve,100));if(saving)return null;}
+    saving=true;saveNode.textContent="Saving…";
+    try{
+     const {data,error}=await supabase.from("writing_blog_submissions").upsert({
+      user_id:session.user.id,slot_number:slot,schedule_date:scheduleDate,blog_text:textarea.value.trim(),updated_at:new Date().toISOString()
+     },{onConflict:"user_id,slot_number,schedule_date"}).select("id,claimed_at").single();
+     if(error)throw error;saveNode.textContent="Draft saved";return data;
+    }catch(error){saveNode.textContent="Save failed";toast(error.message||"Could not save this blog draft.");return null;}
+    finally{saving=false;}
+   };
+   const refreshCount=()=>{
+    const count=writingWordCount(textarea.value);
+    countNode.textContent=count+" / 200 words";
+    claim.hidden=count<200;claim.disabled=count<200||!available||!rewardAmount;
+    card.querySelector(".writing-blog-status").textContent=count>=200?"Ready to claim":"Minimum 200 words";
+    if(count>=200&&available&&rewardAmount)claim.hidden=false;
+   };
+   textarea.addEventListener("input",()=>{refreshCount();saveNode.textContent="Unsaved changes";clearTimeout(saveTimer);saveTimer=setTimeout(saveDraft,900);});
+   textarea.addEventListener("blur",()=>{clearTimeout(saveTimer);saveDraft();});
+   claim.addEventListener("click",async()=>{
+    if(writingWordCount(textarea.value)<200)return;
+    claim.disabled=true;claim.textContent="Claiming…";clearTimeout(saveTimer);
+    try{
+     const saved=await saveDraft();if(!saved?.id)throw new Error("Your blog could not be saved. Please try again.");
+     const {data,error}=await supabase.rpc("claim_writing_blog_reward",{p_submission_id:saved.id});
+     if(error)throw error;
+     const result=Array.isArray(data)?data[0]:data;
+     toast("Blog "+slot+" reward credited: "+result.currency+" "+Number(result.reward_amount).toFixed(2));
+     const {data:{session:activeSession}}=await supabase.auth.getSession();
+     if(activeSession)await loadDashboardBalances(activeSession.user.id,currentMemberProfile.currency);
+     await loadWritingBlogs();instructions.hidden=true;workspace.hidden=false;
+    }catch(error){claim.disabled=false;claim.textContent="Claim Reward · "+formatDashboardMoney(rewardAmount,rewardCurrency);toast(error.message||"Could not claim this blog reward.");}
+   });
+   refreshCount();
+  });
+  if(!schedule.is_scheduled_today||allDone)appendCategoryCountdown(list,schedule,"Writing & Blogging");
+  else startScheduleCountdowns(status);
+ }catch(error){
+  if(token!==writingBlogsLoadToken)return;
+  status.innerHTML="";list.innerHTML='<div class="empty-panel">'+taskEscape(error.message||"Could not load Writing & Blogging.")+'</div>';
  }
 }
 
@@ -2120,7 +2250,7 @@ async function loadDashboardBalances(userId,currency){
  $("weekly-earnings").textContent=formatDashboardMoney(weekly,currencyCode);
  $("withdrawn-total").textContent=formatDashboardMoney(withdrawn,currencyCode);
  $("task-balance-affiliate").textContent=formatDashboardMoney(balanceByType.affiliate||0,currencyCode);
- ["chatting","teaching","surveys","app_reviews","hotel_reviews","youtube","tiktok"].forEach(type=>{
+ ["chatting","teaching","surveys","app_reviews","hotel_reviews","youtube","tiktok","writing_blogging"].forEach(type=>{
   const node=$("task-balance-"+type);
   if(node)node.textContent=formatDashboardMoney(balanceByType[type]||0,currencyCode);
  });
