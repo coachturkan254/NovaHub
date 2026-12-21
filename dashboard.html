@@ -903,7 +903,7 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
 .brain-word-form input{flex:1;min-width:0;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);padding:11px;font-size:13px}
 .brain-word-form button{padding:0 17px;background:linear-gradient(110deg,#247bfa,#168d91);color:white}
 @media(max-width:380px){.brain-mode-buttons{gap:4px}.brain-mode-buttons button{font-size:9px}.brain-memory-grid{max-width:230px}}
-</style>
+\n.commission-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 20px}.commission-summary-card{min-width:0;padding:17px 15px;border:1px solid var(--border);border-radius:15px;background:var(--panel)}.commission-summary-card small{display:block;color:var(--muted);font-size:9px;font-weight:850;letter-spacing:.7px}.commission-summary-card strong{display:block;margin-top:11px;color:#d9c28a;font-size:clamp(16px,2vw,23px);font-weight:850;overflow-wrap:anywhere}.commission-history-panel{margin-top:8px}.commission-history-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.commission-history-heading h3{font-size:17px}.commission-table{min-width:460px}.commission-level-pill{display:inline-block;padding:6px 10px;border-radius:20px;background:rgba(45,121,88,.2);color:#a8d9b7;font-size:10px;font-weight:800}.commission-amount{font-weight:850;color:#d9c28a}.commission-empty{padding:24px 12px;text-align:center;color:var(--muted);font-size:11px;line-height:1.7}\n</style>
 </head>
 
 <body>
@@ -1401,7 +1401,18 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
  <div class="bonus-grid" id="affiliate-bonus-grid"><div class="panel empty-panel">Loading your bonus packages…</div></div>
  <p class="bonus-footnote">Each package can be claimed once. When you claim an unlocked package, its reward is added automatically to your Available Balance.</p>
 </section>
-  <section class="view" id="view-commissions"><div class="welcome"><h2>My <span>Commissions</span></h2><p>Your team commissions.</p></div><div class="panel"><div class="empty-panel">Your commission records will appear here.</div></div></section>
+  <section class="view" id="view-commissions">
+ <div class="welcome"><h2>My <span>Commissions</span></h2><p>Track every affiliate commission earned from your Level 1, Level 2 and Level 3 team.</p></div>
+ <div class="commission-summary-grid">
+  <article class="commission-summary-card"><small>LEVEL 1 COMMISSIONS</small><strong id="commission-level-1-total">—</strong></article>
+  <article class="commission-summary-card"><small>LEVEL 2 COMMISSIONS</small><strong id="commission-level-2-total">—</strong></article>
+  <article class="commission-summary-card"><small>LEVEL 3 COMMISSIONS</small><strong id="commission-level-3-total">—</strong></article>
+ </div>
+ <div class="panel commission-history-panel">
+  <div class="commission-history-heading"><div><h3>Commission History</h3><p class="panel-subtitle">Your affiliate payouts, newest first.</p></div><button class="primary-button" id="commission-refresh" type="button">Refresh</button></div>
+  <div class="team-table-wrap"><table class="team-table commission-table"><thead><tr><th>Date earned</th><th>Commission level</th><th>Amount earned</th></tr></thead><tbody id="commission-history-rows"><tr><td colspan="3">Loading your commissions…</td></tr></tbody></table></div>
+ </div>
+</section>
   <section class="view" id="view-membership"><div class="welcome"><h2>Join <span>Membership Group</span></h2><p>Connect with the NovaHub membership community.</p></div><div class="panel"><h3>Membership Group</h3><div class="empty-panel">The official membership group link will be added here.</div></div></section>
   <section class="view" id="view-download"><div class="welcome"><h2><span>Download App</span></h2><p>Access NovaHub on your device.</p></div><div class="panel"><h3>NovaHub Download</h3><div class="empty-panel">The official app or installation link will be added here when available.</div></div></section>
 
@@ -2301,13 +2312,57 @@ $("dating-profile-form").addEventListener("submit",async event=>{
  $("games-close-ttt").addEventListener("click",()=>{panel.hidden=true;});
  mode.addEventListener("change",reset);render();
 })();
+async function loadMyCommissions(){
+ const rows=$("commission-history-rows");
+ if(!rows)return;
+ rows.innerHTML='<tr><td colspan="3">Loading your commissions…</td></tr>';
+ try{
+  const {data:userData,error:userError}=await supabase.auth.getUser();
+  if(userError)throw userError;
+  const user=userData.user;
+  if(!user)throw new Error("Please sign in again to view your commissions.");
+  const {data,error}=await supabase.from("wallet_transactions")
+   .select("amount,currency,transaction_type,wallet_type,created_at,description")
+   .eq("user_id",user.id)
+   .eq("transaction_type","referral_reward")
+   .eq("wallet_type","affiliate")
+   .order("created_at",{ascending:false});
+  if(error)throw error;
+  const commissions=(data||[]).map(item=>{
+   const description=String(item.description||"");
+   const levelMatch=description.match(/\\blevel\\s*([123])\\b/i)||description.match(/referral_reward_level([23])/i);
+   return {...item,level:levelMatch?Number(levelMatch[1]||levelMatch[0].slice(-1)):1};
+  }).filter(item=>[1,2,3].includes(item.level));
+  const totals={1:{},2:{},3:{}};
+  commissions.forEach(item=>{
+   const currency=String(item.currency||currentMemberProfile?.currency||"KES").toUpperCase();
+   totals[item.level][currency]=(totals[item.level][currency]||0)+Number(item.amount||0);
+  });
+  [1,2,3].forEach(level=>{
+   const total=Object.entries(totals[level]).map(([currency,amount])=>formatDashboardMoney(amount,currency)).join(" + ");
+   $("commission-level-"+level+"-total").textContent=total||formatDashboardMoney(0,currentMemberProfile?.currency||"KES");
+  });
+  if(!commissions.length){
+   rows.innerHTML='<tr><td colspan="3"><div class="commission-empty">No affiliate commissions have been recorded yet. Your Level 1, Level 2 and Level 3 commissions will appear here when earned.</div></td></tr>';
+   return;
+  }
+  rows.innerHTML=commissions.map(item=>{
+   const date=item.created_at?new Date(item.created_at).toLocaleString(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}):"—";
+   return '<tr><td>'+taskEscape(date)+'</td><td><span class="commission-level-pill">Level '+item.level+'</span></td><td><span class="commission-amount">'+taskEscape(formatDashboardMoney(item.amount,item.currency||currentMemberProfile?.currency||"KES"))+'</span></td></tr>';
+  }).join("");
+ }catch(error){
+  console.error("My Commissions could not be loaded:",error);
+  rows.innerHTML='<tr><td colspan="3"><div class="commission-empty">'+taskEscape(error.message||"Unable to load commission history.")+'</div></td></tr>';
+ }
+}
+$("commission-refresh")?.addEventListener("click",loadMyCommissions);
 function showView(name){
  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));
  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
  $("page-title").textContent=titles[name]||"Dashboard";
  closeMenu();
  window.scrollTo({top:0,behavior:"smooth"});
- if(name==="chatting"||name==="teaching")renderPeople();
+ if(name==="chatting"||name==="teaching")renderPeople();\n if(name==="commissions")loadMyCommissions();
  if(name==="surveys")showSurveyInstructions();
  if(name==="hotel")loadHotelReviews();
  if(name==="apps")loadAppReviews();
