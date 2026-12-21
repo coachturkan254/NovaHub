@@ -2647,7 +2647,7 @@ async function loadSupportContact(){
  try{
   const {data,error}=await supabase.from("support_contact_settings").select("whatsapp_number").eq("id",1).maybeSingle();
   if(error)throw error;
-  const raw=String(data?.whatsapp_number||"").trim(),digits=raw.replace(/\\D/g,"");
+  const raw=String(data?.whatsapp_number||"").trim(),digits=raw.replace(/\D/g,"");
   if(!digits){message.textContent="Our WhatsApp customer-service number has not been configured yet. Please check again later.";return;}
   message.textContent="You can reach the NovaHub customer-service team directly on WhatsApp:";
   numberNode.textContent=raw;numberNode.hidden=false;
