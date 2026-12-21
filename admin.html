@@ -85,6 +85,14 @@ h1{font-size:clamp(24px,4vw,34px);margin:0 0 8px}.intro{color:var(--muted);font-
   </table></div>
   <p class="footnote">Till: 1885896 · Account name: Ian Mawira. A submitted transaction code is not proof of payment; verify the actual M-Pesa receipt before confirming.</p>
  </section>
+<section class="loan-admin-panel" id="deposit-management">
+ <h2>Deposit Management</h2>
+ <p>Review member M-Pesa Till payments. Match each amount and transaction code against the Till statement before verifying. Only verified deposits are credited to the member's available wallet.</p>
+ <div class="loan-admin-stats"><div class="loan-admin-stat"><small>Awaiting verification</small><strong id="deposit-pending-count">—</strong></div><div class="loan-admin-stat"><small>Verified deposits</small><strong id="deposit-verified-count">—</strong></div><div class="loan-admin-stat"><small>Total verified value (KES)</small><strong id="deposit-verified-value">—</strong></div></div>
+ <div class="loan-admin-toolbar"><select id="deposit-status-filter"><option value="all">All deposit statuses</option><option value="pending_verification">Pending verification</option><option value="verified">Verified</option><option value="rejected">Rejected</option></select><input id="deposit-search" type="search" placeholder="Search member, phone or M-Pesa code"></div>
+ <div class="loan-admin-table"><table><thead><tr><th>Member</th><th>Amount</th><th>M-Pesa transaction code</th><th>Submitted</th><th>Status</th><th>Admin note</th><th>Actions</th></tr></thead><tbody id="deposit-admin-rows"><tr><td colspan="7" class="empty">Loading deposit requests…</td></tr></tbody></table></div>
+ <p class="footnote">Till Number: 1885896 · Business name: Ian Mawira. Never verify a code based only on the member's submitted text; confirm the payment in the M-Pesa Till statement.</p>
+</section>
 <section class="stats">
  <div class="stat"><small>Pending requests</small><strong id="pending-count">—</strong></div>
  <div class="stat"><small>Pending value</small><strong id="pending-value">—</strong></div>
@@ -148,6 +156,47 @@ async function guard(){
  if(!admin){document.body.innerHTML='<main style="font-family:Inter,sans-serif;color:#f7f3e8;background:#0b1713;min-height:100vh;display:grid;place-items:center;text-align:center;padding:25px"><div><h2>Administrator access required</h2><p style="color:#b4c1b5">This account is not listed as a NovaHub administrator.</p><a style="color:#d9c28a" href="./dashboard.html">Return to dashboard</a></div></main>';return false}
  return true;
 }
+let depositRows=[];let depositProfileMap={};
+function renderDeposits(){
+ const filter=$("deposit-status-filter").value,term=$("deposit-search").value.trim().toLowerCase();
+ const pending=depositRows.filter(r=>r.status==="pending_verification");
+ const verified=depositRows.filter(r=>r.status==="verified");
+ $("deposit-pending-count").textContent=pending.length;
+ $("deposit-verified-count").textContent=verified.length;
+ $("deposit-verified-value").textContent="KES "+verified.reduce((s,r)=>s+Number(r.amount||0),0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+ const list=depositRows.filter(r=>(filter==="all"||r.status===filter)&&(!term||[(depositProfileMap[r.user_id]||{}).username,(depositProfileMap[r.user_id]||{}).phone,r.payment_reference].join(" ").toLowerCase().includes(term)));
+ if(!list.length){$("deposit-admin-rows").innerHTML='<tr><td colspan="7" class="empty">No deposit requests found.</td></tr>';return;}
+ $("deposit-admin-rows").innerHTML=list.map(r=>{
+  const p=depositProfileMap[r.user_id]||{};
+  const actions=r.status==="pending_verification"?'<div class="loan-admin-actions"><button class="btn primary" data-deposit-action="verify" data-id="'+r.id+'">Verify & credit</button><button class="btn danger" data-deposit-action="reject" data-id="'+r.id+'">Reject</button></div>':'<span class="muted">Reviewed</span>';
+  return '<tr><td><strong>'+escapeHtml(p.username||"Member")+'</strong><br><span class="muted">'+escapeHtml(p.phone||"")+'</span></td><td class="amount">KES '+Number(r.amount).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+'</td><td><strong>'+escapeHtml(r.payment_reference)+'</strong></td><td>'+escapeHtml(new Date(r.requested_at).toLocaleString())+'</td><td><span class="loan-admin-status '+escapeHtml(r.status)+'">'+escapeHtml(r.status.replace(/_/g," "))+'</span></td><td>'+escapeHtml(r.admin_note||"—")+'</td><td>'+actions+'</td></tr>';
+ }).join("");
+}
+async function loadDeposits(){
+ $("deposit-admin-rows").innerHTML='<tr><td colspan="7" class="empty">Loading deposit requests…</td></tr>';
+ const {data,error}=await supabase.from("deposit_requests").select("*").order("requested_at",{ascending:false}).limit(500);
+ if(error)throw error;depositRows=data||[];
+ const ids=[...new Set(depositRows.map(r=>r.user_id))];depositProfileMap={};
+ if(ids.length){const {data:profiles,error:profileError}=await supabase.from("profiles").select("id,username,phone,country,currency").in("id",ids);if(profileError)throw profileError;for(const p of profiles||[])depositProfileMap[p.id]=p;}
+ renderDeposits();
+}
+$("deposit-admin-rows").addEventListener("click",async event=>{
+ const button=event.target.closest("button[data-deposit-action]");if(!button)return;
+ const id=button.dataset.id,approve=button.dataset.depositAction==="verify";
+ if(approve&&!confirm("Have you checked the M-Pesa Till statement and confirmed this exact amount and transaction code? The member's available wallet will be credited immediately."))return;
+ const note=approve?(prompt("Optional admin note (leave blank if none):")||null):prompt("Enter the reason for rejecting this deposit.");
+ if(!approve&&(!note||!note.trim()))return;
+ button.disabled=true;
+ try{
+  const {error}=await supabase.rpc("admin_review_deposit",{p_deposit_id:id,p_approve:approve,p_admin_note:note});
+  if(error)throw error;
+  show(approve?"Deposit verified and credited to the member's available wallet.":"Deposit rejected. No wallet credit was made.","success");
+  await loadDeposits();
+ }catch(error){show(error.message||"Unable to review this deposit.","error");button.disabled=false;}
+});
+$("deposit-status-filter").addEventListener("change",renderDeposits);
+$("deposit-search").addEventListener("input",renderDeposits);
+
 async function load(){
  $("requests").innerHTML='<tr><td colspan="8" class="empty">Loading withdrawal requests…</td></tr>';
  const {data,error}=await supabase.from("withdrawal_requests").select("*").order("created_at",{ascending:false}).limit(500);
@@ -163,6 +212,7 @@ async function load(){
  render();
  await Promise.all([loadPracticeRewards(),loadTaskRewards()]);
   await loadLoans().catch(error=>show(error.message||'Loan applications could not be loaded.','error'));
+  await loadDeposits().catch(error=>show(error.message||'Deposit requests could not be loaded.','error'));
 }
 const taskCurrencyByCountry={"Kenya":"KES","Uganda":"UGX","Tanzania":"TZS","Rwanda":"RWF","Nigeria":"NGN","Ghana":"GHS","United States":"USD","United Kingdom":"GBP","South Africa":"ZAR","Ethiopia":"ETB","Somalia":"SOS","Burundi":"BIF","South Sudan":"SSP","Zambia":"ZMW","Zimbabwe":"USD","Malawi":"MWK","Cameroon":"XAF","Senegal":"XOF","India":"INR","Philippines":"PHP","Pakistan":"PKR"};
 const taskCountries=["Afghanistan","Albania","Algeria","Andorra","Angola","Antigua and Barbuda","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burundi","Cabo Verde","Cambodia","Cameroon","Canada","Central African Republic","Chad","Chile","China","Colombia","Comoros","Costa Rica","Croatia","Cuba","Cyprus","Czechia","DR Congo","Denmark","Djibouti","Dominica","Dominican Republic","Ecuador","Egypt","El Salvador","Equatorial Guinea","Eritrea","Estonia","Eswatini","Ethiopia","Fiji","Finland","France","Gabon","Gambia","Georgia","Germany","Ghana","Greece","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti","Honduras","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Ivory Coast","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kiribati","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Liechtenstein","Lithuania","Luxembourg","Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Marshall Islands","Mauritania","Mauritius","Mexico","Micronesia","Moldova","Monaco","Mongolia","Montenegro","Morocco","Mozambique","Myanmar","Namibia","Nauru","Nepal","Netherlands","New Zealand","Nicaragua","Niger","Nigeria","North Korea","North Macedonia","Norway","Oman","Pakistan","Palau","Palestine","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Republic of the Congo","Romania","Russia","Rwanda","Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines","Samoa","San Marino","Sao Tome and Principe","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Solomon Islands","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand","Timor-Leste","Togo","Tonga","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Tuvalu","Uganda","Ukraine","United Arab Emirates","United Kingdom","United States","Uruguay","Uzbekistan","Vanuatu","Vatican City","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe"];
