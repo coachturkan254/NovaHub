@@ -1,0 +1,22 @@
+const byId = id => document.getElementById(id);
+const panel=byId("games-brain-panel"), launch=byId("games-open-brain");
+if(panel&&launch){
+ const status=byId("games-brain-status"), area=byId("games-brain-area"), scoreEl=byId("games-brain-score");
+ let mode="memory",score=0,sequence=[],inputIndex=0,locked=false,wordIndex=0,quizAnswer=0;
+ const words=[["PLANET","TENPLA"],["GARDEN","DREGAN"],["PUZZLE","ZLEPUZ"],["BRIDGE","GIDREB"],["ORANGE","NAGERO"],["POCKET","KETPOC"]];
+ function scoreUpdate(){scoreEl.textContent=score;}
+ function choose(next){mode=next;score=0;scoreUpdate();if(mode==="memory")memoryStart();else if(mode==="number")numberStart();else wordStart();}
+ function show(t){status.textContent=t;}
+ function memoryStart(){sequence=[];inputIndex=0;locked=false;for(let i=0;i<3;i++)sequence.push(Math.floor(Math.random()*9));memoryRound();}
+ function memoryRound(){inputIndex=0;locked=true;area.innerHTML="";const grid=document.createElement("div");grid.className="brain-memory-grid";for(let i=0;i<9;i++){const b=document.createElement("button");b.type="button";b.textContent=String(i+1);b.dataset.n=i; b.addEventListener("click",()=>memoryTap(i,b));grid.appendChild(b);}area.appendChild(grid);show("Memorise the pattern…");sequence.forEach((n,i)=>window.setTimeout(()=>{const b=grid.children[n];if(b){b.classList.add("brain-flash");window.setTimeout(()=>b.classList.remove("brain-flash"),330);}if(i===sequence.length-1)window.setTimeout(()=>{locked=false;show("Now repeat the pattern in the same order.");},500);},650+i*650));}
+ function memoryTap(n,b){if(locked)return;if(n!==sequence[inputIndex]){locked=true;show("Not quite! Your score: "+score+". Tap Play Again to retry.");return;}b.classList.add("brain-correct");window.setTimeout(()=>b.classList.remove("brain-correct"),180);inputIndex++;if(inputIndex===sequence.length){score+=sequence.length*5;scoreUpdate();locked=true;show("Excellent memory! Next round…");sequence.push(Math.floor(Math.random()*9));window.setTimeout(memoryRound,850);}}
+ function numberStart(){quizNext();}
+ function quizNext(){const a=1+Math.floor(Math.random()*20),b=1+Math.floor(Math.random()*15),op=Math.random()<.5?"+":"−";quizAnswer=op==="+"?a+b:a-b;area.innerHTML="";const q=document.createElement("div");q.className="brain-question";q.textContent=a+" "+op+" "+b+" = ?";area.appendChild(q);const choices=document.createElement("div");choices.className="brain-answer-grid";const opts=new Set([quizAnswer]);while(opts.size<4)opts.add(quizAnswer+Math.floor(Math.random()*11)-5);[...opts].sort(()=>Math.random()-.5).forEach(v=>{const btn=document.createElement("button");btn.type="button";btn.textContent=v;btn.addEventListener("click",()=>{if(v===quizAnswer){score+=10;scoreUpdate();show("Correct! +10 points.");window.setTimeout(quizNext,550);}else{show("Not quite. Try another question.");btn.disabled=true;}});choices.appendChild(btn);});area.appendChild(choices);show("Choose the correct answer.");}
+ function wordStart(){wordIndex=Math.floor(Math.random()*words.length);wordNext();}
+ function wordNext(){const item=words[wordIndex%words.length];wordIndex++;area.innerHTML="";const q=document.createElement("div");q.className="brain-question";q.textContent=item[1];area.appendChild(q);const hint=document.createElement("p");hint.className="brain-hint";hint.textContent="Unscramble the letters to make a word.";area.appendChild(hint);const form=document.createElement("div");form.className="brain-word-form";const input=document.createElement("input");input.type="text";input.maxLength=10;input.placeholder="Your answer";input.autocomplete="off";const btn=document.createElement("button");btn.type="button";btn.textContent="Check";btn.addEventListener("click",()=>{if(input.value.trim().toUpperCase()===item[0]){score+=15;scoreUpdate();show("Correct! +15 points.");window.setTimeout(wordNext,650);}else show("Try again — rearrange the letters.");});form.append(input,btn);area.appendChild(form);show("What word are these letters hiding?");}
+ byId("games-brain-memory").addEventListener("click",()=>choose("memory"));byId("games-brain-number").addEventListener("click",()=>choose("number"));byId("games-brain-word").addEventListener("click",()=>choose("word"));
+ byId("games-brain-reset").addEventListener("click",()=>choose(mode));
+ launch.addEventListener("click",()=>{panel.hidden=false;choose("memory");panel.scrollIntoView({behavior:"smooth",block:"start"});});
+ byId("games-brain-close").addEventListener("click",()=>{panel.hidden=true;locked=true;});
+ choose("memory");
+}
