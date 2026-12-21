@@ -188,7 +188,7 @@ returns integer
 language plpgsql
 security definer
 set search_path=''
-as $
+as $$
 declare
   v_user uuid:=auth.uid();
   v_session public.video_watch_sessions%rowtype;
@@ -215,7 +215,7 @@ begin
   end if;
   return v_session.watched_seconds;
 end;
-$;
+$$;
 
 create or replace function public.claim_video_watch_reward(p_session_id uuid)
 returns jsonb
