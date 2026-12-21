@@ -65,6 +65,7 @@ h1{font-size:clamp(24px,4vw,34px);margin:0 0 8px}.intro{color:var(--muted);font-
 @media(max-width:700px){.fixed-admin-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:430px){.fixed-admin-form{grid-template-columns:1fr}.fixed-admin-wide,.fixed-admin-actions{grid-column:auto}}
 
+.membership-link-admin{margin:24px 0;padding:18px;border:1px solid var(--border);border-radius:15px;background:var(--surface)}.membership-link-admin h2{font-size:18px;margin:0 0 7px}.membership-link-admin p{font-size:11px;color:var(--muted);line-height:1.6;margin:0 0 14px}.membership-link-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}.membership-link-form label{display:flex;flex-direction:column;gap:7px;color:var(--muted);font-size:10px;font-weight:750}.membership-link-form input{width:100%;min-width:0;padding:12px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);font:inherit;font-size:12px}.membership-link-status{margin-top:10px;font-size:11px;color:var(--muted);overflow-wrap:anywhere}.membership-link-status.success{color:#b9e4c7}.membership-link-status.error{color:#ffc0c0}@media(max-width:600px){.membership-link-form{grid-template-columns:1fr}.membership-link-form .btn{width:100%}}
 </style>
 </head>
 <body>
@@ -76,6 +77,17 @@ h1{font-size:clamp(24px,4vw,34px);margin:0 0 8px}.intro{color:var(--muted);font-
 <h1>Withdrawal requests</h1>
 <p class="intro">Review requests, send M-Pesa manually, then record the transaction code. Only authorized NovaHub administrators can access this page.</p>
 <div id="notice" class="notice" role="status"></div>
+<section class="membership-link-admin" id="membership-group-settings">
+ <h2>Membership / Mentorship Group Link</h2>
+ <p>Paste the invite URL for your official mentorship group below. Members will see a Join Membership Group button on their dashboard. Saving a new URL replaces the previous link.</p>
+ <form class="membership-link-form" id="membership-group-link-form">
+  <label>Group invite URL
+   <input id="membership-group-url" type="url" inputmode="url" placeholder="https://chat.whatsapp.com/…" autocomplete="url" required>
+  </label>
+  <button class="btn primary" id="membership-group-save" type="submit">Save group link</button>
+ </form>
+ <div id="membership-group-link-status" class="membership-link-status" role="status">Loading saved group link…</div>
+</section>
  <section class="loan-admin-panel">
   <h2>Loan Management</h2>
   <p>Verify processing-fee payments against your M-Pesa Till statement before reviewing applications. Approve or reject verified applications, manually send approved loans, then record the disbursement code. Record each manual repayment to update the outstanding balance.</p>
@@ -189,6 +201,29 @@ async function guard(){
  if(!admin){document.body.innerHTML='<main style="font-family:Inter,sans-serif;color:#f7f3e8;background:#0b1713;min-height:100vh;display:grid;place-items:center;text-align:center;padding:25px"><div><h2>Administrator access required</h2><p style="color:#b4c1b5">This account is not listed as a NovaHub administrator.</p><a style="color:#d9c28a" href="./dashboard.html">Return to dashboard</a></div></main>';return false}
  return true;
 }
+async function loadMembershipGroupSettings(){
+ const status=$("membership-group-link-status"),input=$("membership-group-url");
+ const {data,error}=await supabase.from("membership_group_settings").select("group_url,updated_at").eq("id",1).maybeSingle();
+ if(error)throw error;
+ input.value=data?.group_url||"";
+ status.className="membership-link-status";
+ status.textContent=data?.group_url?"Current link saved. Last updated: "+new Date(data.updated_at).toLocaleString():"No membership group link has been saved yet.";
+}
+$("membership-group-link-form").addEventListener("submit",async event=>{
+ event.preventDefault();
+ const input=$("membership-group-url"),button=$("membership-group-save"),status=$("membership-group-link-status");
+ let url;
+ try{url=new URL(input.value.trim());}catch{status.className="membership-link-status error";status.textContent="Enter a valid group invite URL.";return;}
+ if(url.protocol!=="https:"){status.className="membership-link-status error";status.textContent="For security, the group link must begin with https://.";return;}
+ button.disabled=true;button.textContent="Saving…";status.className="membership-link-status";
+ try{
+  const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user)throw new Error("Please sign in again.");
+  const {error}=await supabase.from("membership_group_settings").upsert({id:1,group_url:url.toString(),updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:"id"});
+  if(error)throw error;
+  status.className="membership-link-status success";status.textContent="Membership group link saved. Members will now see the updated invite link.";
+ }catch(error){status.className="membership-link-status error";status.textContent=error.message||"Unable to save the membership group link.";}
+ finally{button.disabled=false;button.textContent="Save group link";}
+});
 let depositRows=[];let depositProfileMap={};
 function renderDeposits(){
  const filter=$("deposit-status-filter").value,term=$("deposit-search").value.trim().toLowerCase();
@@ -323,6 +358,7 @@ async function load(){
   await loadLoans().catch(error=>show(error.message||'Loan applications could not be loaded.','error'));
   await loadDeposits().catch(error=>show(error.message||'Deposit requests could not be loaded.','error'));
   await loadFixedOddsAdmin().catch(error=>show(error.message||"Fixed Odds fixtures could not be loaded. Apply the Fixed Odds migration first.","error"));
+  await loadMembershipGroupSettings().catch(error=>{const status=$("membership-group-link-status");status.className="membership-link-status error";status.textContent=error.message||"Could not load membership group settings. Apply the membership group SQL query first.";});
 }
 const taskCurrencyByCountry={"Kenya":"KES","Uganda":"UGX","Tanzania":"TZS","Rwanda":"RWF","Nigeria":"NGN","Ghana":"GHS","United States":"USD","United Kingdom":"GBP","South Africa":"ZAR","Ethiopia":"ETB","Somalia":"SOS","Burundi":"BIF","South Sudan":"SSP","Zambia":"ZMW","Zimbabwe":"USD","Malawi":"MWK","Cameroon":"XAF","Senegal":"XOF","India":"INR","Philippines":"PHP","Pakistan":"PKR"};
 const taskCountries=["Afghanistan","Albania","Algeria","Andorra","Angola","Antigua and Barbuda","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burundi","Cabo Verde","Cambodia","Cameroon","Canada","Central African Republic","Chad","Chile","China","Colombia","Comoros","Costa Rica","Croatia","Cuba","Cyprus","Czechia","DR Congo","Denmark","Djibouti","Dominica","Dominican Republic","Ecuador","Egypt","El Salvador","Equatorial Guinea","Eritrea","Estonia","Eswatini","Ethiopia","Fiji","Finland","France","Gabon","Gambia","Georgia","Germany","Ghana","Greece","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti","Honduras","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Ivory Coast","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kiribati","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Liechtenstein","Lithuania","Luxembourg","Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Marshall Islands","Mauritania","Mauritius","Mexico","Micronesia","Moldova","Monaco","Mongolia","Montenegro","Morocco","Mozambique","Myanmar","Namibia","Nauru","Nepal","Netherlands","New Zealand","Nicaragua","Niger","Nigeria","North Korea","North Macedonia","Norway","Oman","Pakistan","Palau","Palestine","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Republic of the Congo","Romania","Russia","Rwanda","Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines","Samoa","San Marino","Sao Tome and Principe","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Solomon Islands","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand","Timor-Leste","Togo","Tonga","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Tuvalu","Uganda","Ukraine","United Arab Emirates","United Kingdom","United States","Uruguay","Uzbekistan","Vanuatu","Vatican City","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe"];
