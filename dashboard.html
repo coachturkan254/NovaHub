@@ -1260,7 +1260,10 @@ async function updateSurveyAvailability(containerId){
  if(!node){
   node=document.createElement("div");node.id=containerId+"-schedule-status";
   const container=$(containerId);
-  if(container)container.insertBefore(node,container.firstChild);
+  if(container){if(locked)container.appendChild(node);else container.insertBefore(node,container.firstChild);}
+ }else{
+  const container=$(containerId);
+  if(container){if(locked)container.appendChild(node);else container.insertBefore(node,container.firstChild);}
  }
  if(locked){
   node.innerHTML=(completed
