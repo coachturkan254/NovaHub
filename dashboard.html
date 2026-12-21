@@ -1625,7 +1625,9 @@ $("spin-button")?.addEventListener("click",()=>{
  });
  const prize=weighted[Math.floor(Math.random()*weighted.length)]??0;
  const index=spinWheelValues.indexOf(prize),step=360/spinWheelValues.length;
- const target=360*6+(360-(index+.5)*step);
+ const desired=((360-(index+.5)*step)%360+360)%360;
+ const current=((spinRotation%360)+360)%360;
+ const target=360*6+((desired-current+360)%360);
  spinRotation+=target;
  $("spin-wheel").style.transform="rotate("+spinRotation+"deg)";
  $("spin-result").textContent="The wheel is spinning…";
