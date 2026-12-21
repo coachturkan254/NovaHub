@@ -1857,13 +1857,17 @@ async function loadWritingBlogs(){
   const profile=currentMemberProfile,schedule=await getTaskScheduleStatus("writing_blogging");
   const scheduleDate=schedule.schedule_date||getNairobiScheduleDate();
   const [{data:submissions,error:submissionError},{data:completed,error:completedError},{data:reward,error:rewardError}]=await Promise.all([
-   supabase.from("writing_blog_submissions").select("id,slot_number,blog_text,claimed_at,schedule_date").eq("user_id",session.user.id).eq("schedule_date",scheduleDate),
+   supabase.from("writing_blog_submissions").select("id,slot_number,blog_text,claimed_at,schedule_date").eq("user_id",session.user.id).order("schedule_date",{ascending:false}),
    supabase.from("task_schedule_completions").select("item_key").eq("user_id",session.user.id).eq("task_key","writing_blogging").eq("schedule_date",scheduleDate),
    supabase.from("writing_blog_rewards").select("reward_amount,currency").eq("country",profile.country).eq("currency",String(profile.currency||"KES").toUpperCase()).eq("is_active",true).maybeSingle()
   ]);
   if(token!==writingBlogsLoadToken)return;
   if(submissionError)throw submissionError;if(completedError)throw completedError;if(rewardError)throw rewardError;
-  const rows=new Map((submissions||[]).map(row=>[Number(row.slot_number),row]));
+  const rows=new Map();
+  (submissions||[]).forEach(row=>{
+   const slot=Number(row.slot_number),existing=rows.get(slot);
+   if(row.schedule_date===scheduleDate||(!existing&&!row.claimed_at))rows.set(slot,row);
+  });
   const completedSlots=new Set((completed||[]).map(row=>Number(String(row.item_key).replace("blog-",""))));
   const isActive=profile.account_status==="active",available=!!schedule.is_scheduled_today&&isActive;
   const rewardAmount=Number(reward?.reward_amount||0),rewardCurrency=reward?.currency||profile.currency||"KES";
@@ -1874,11 +1878,11 @@ async function loadWritingBlogs(){
   if(!isActive)status.innerHTML='<div class="schedule-locked-message">Your account must be active before you can save or claim writing rewards.</div>';
   if(!rewardAmount)status.innerHTML+='<div class="schedule-locked-message">A Writing &amp; Blogging reward has not yet been configured for your registered country and currency.</div>';
   const start=$("writing-start");
-  start.disabled=!available;
-  start.textContent=available?"Start Now":(isActive?"Available on the next scheduled day":"Account activation required");
+  start.disabled=false;
+  start.textContent=available?"Start Now":"View Writing Slots";
   start.onclick=()=>{instructions.hidden=true;workspace.hidden=false;list.scrollIntoView({behavior:"smooth",block:"start"});};
   list.innerHTML=Array.from({length:10},(_,i)=>{
-   const slot=i+1,row=rows.get(slot),done=!!row?.claimed_at||completedSlots.has(slot),count=writingWordCount(row?.blog_text||"");
+   const slot=i+1,row=rows.get(slot),done=completedSlots.has(slot)||(row?.schedule_date===scheduleDate&&!!row?.claimed_at),count=writingWordCount(row?.blog_text||"");
    return '<article class="writing-blog-card" data-blog-card="'+slot+'">'+
     '<div class="writing-blog-top"><h4>Blog '+slot+'</h4><span class="writing-blog-status">'+(done?"✓ Reward claimed":count>=200?"Ready to claim":"Minimum 200 words")+'</span></div>'+
     (done?'<div class="writing-blog-claimed">✓ This blog has been completed. Its reward has already been credited.</div>':
@@ -1892,18 +1896,21 @@ async function loadWritingBlogs(){
    if(!textarea)return;
    const countNode=card.querySelector(".writing-word-count"),saveNode=card.querySelector(".writing-save-status"),claim=card.querySelector(".writing-claim");
    textarea.disabled=!available;
-   let saveTimer=null,saving=false;
-   const saveDraft=async()=>{
-    if(!available)return null;
-    if(saving){for(let i=0;i<12&&saving;i++)await new Promise(resolve=>setTimeout(resolve,100));if(saving)return null;}
-    saving=true;saveNode.textContent="Saving…";
-    try{
-     const {data,error}=await supabase.from("writing_blog_submissions").upsert({
-      user_id:session.user.id,slot_number:slot,schedule_date:scheduleDate,blog_text:textarea.value.trim(),updated_at:new Date().toISOString()
-     },{onConflict:"user_id,slot_number,schedule_date"}).select("id,claimed_at").single();
-     if(error)throw error;saveNode.textContent="Draft saved";return data;
-    }catch(error){saveNode.textContent="Save failed";toast(error.message||"Could not save this blog draft.");return null;}
-    finally{saving=false;}
+   let saveTimer=null,savePromise=null;
+   const saveDraft=()=>{
+    if(!available)return Promise.resolve(null);
+    if(savePromise)return savePromise;
+    saveNode.textContent="Saving…";
+    savePromise=(async()=>{
+     try{
+      const {data,error}=await supabase.from("writing_blog_submissions").upsert({
+       user_id:session.user.id,slot_number:slot,schedule_date:scheduleDate,blog_text:textarea.value.trim(),updated_at:new Date().toISOString()
+      },{onConflict:"user_id,slot_number,schedule_date"}).select("id,claimed_at").single();
+      if(error)throw error;saveNode.textContent="Draft saved";return data;
+     }catch(error){saveNode.textContent="Save failed";toast(error.message||"Could not save this blog draft.");return null;}
+     finally{savePromise=null;}
+    })();
+    return savePromise;
    };
    const refreshCount=()=>{
     const count=writingWordCount(textarea.value);
@@ -1916,8 +1923,9 @@ async function loadWritingBlogs(){
    textarea.addEventListener("blur",()=>{clearTimeout(saveTimer);saveDraft();});
    claim.addEventListener("click",async()=>{
     if(writingWordCount(textarea.value)<200)return;
-    claim.disabled=true;claim.textContent="Claiming…";clearTimeout(saveTimer);
+    claim.disabled=true;claim.textContent="Claiming…";textarea.disabled=true;clearTimeout(saveTimer);
     try{
+     await saveDraft();
      const saved=await saveDraft();if(!saved?.id)throw new Error("Your blog could not be saved. Please try again.");
      const {data,error}=await supabase.rpc("claim_writing_blog_reward",{p_submission_id:saved.id});
      if(error)throw error;
@@ -1926,7 +1934,7 @@ async function loadWritingBlogs(){
      const {data:{session:activeSession}}=await supabase.auth.getSession();
      if(activeSession)await loadDashboardBalances(activeSession.user.id,currentMemberProfile.currency);
      await loadWritingBlogs();instructions.hidden=true;workspace.hidden=false;
-    }catch(error){claim.disabled=false;claim.textContent="Claim Reward · "+formatDashboardMoney(rewardAmount,rewardCurrency);toast(error.message||"Could not claim this blog reward.");}
+    }catch(error){textarea.disabled=!available;claim.disabled=false;claim.textContent="Claim Reward · "+formatDashboardMoney(rewardAmount,rewardCurrency);toast(error.message||"Could not claim this blog reward.");}
    });
    refreshCount();
   });
