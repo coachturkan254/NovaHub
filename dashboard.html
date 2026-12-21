@@ -651,6 +651,27 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
 .survey-restart{margin-top:18px;padding:13px 20px;border:1px solid #d9c28a66;border-radius:12px;background:rgba(217,194,138,.12);color:var(--text);font-size:12px;font-weight:800}
 @media(max-width:500px){.survey-options{grid-template-columns:1fr}.survey-question{padding:14px}.survey-quiz-top{top:58px}.survey-timer{font-size:18px}}
 
+
+.video-task-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+.video-task-card{min-width:0;overflow:hidden;border:1px solid rgba(255,255,255,.08);border-radius:18px;background:linear-gradient(145deg,rgba(20,38,72,.96),rgba(10,23,48,.96));padding:14px}
+.video-task-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.video-task-speaker{font-size:13px;font-weight:800;color:var(--text)}
+.video-task-duration{font-size:11px;color:var(--muted);white-space:nowrap}
+.video-task-title{font-size:13px;font-weight:700;line-height:1.45;margin:0 0 12px;color:var(--text)}
+.video-task-frame{position:relative;width:100%;aspect-ratio:9/16;max-height:430px;background:#050b18;border-radius:13px;overflow:hidden}
+.video-task-frame iframe{width:100%;height:100%;border:0;display:block}
+.video-task-actions{display:grid;gap:9px;margin-top:12px}
+.video-task-progress{height:7px;border-radius:20px;background:rgba(255,255,255,.1);overflow:hidden}
+.video-task-progress>span{height:100%;width:0;display:block;border-radius:20px;background:linear-gradient(90deg,#14c98b,#b8d69c);transition:width .25s}
+.video-task-status{font-size:11px;color:var(--muted);line-height:1.45}
+.video-task-button{width:100%;border:0;border-radius:11px;padding:12px 14px;background:linear-gradient(100deg,#1678f8,#17a6d8);color:#fff;font-size:13px;font-weight:800;cursor:pointer}
+.video-task-button.claim{background:linear-gradient(100deg,#0eaa70,#16c78b)}
+.video-task-button:disabled{opacity:.42;cursor:not-allowed}
+.video-task-done{padding:12px;border-radius:11px;background:rgba(20,201,139,.1);color:#65e2ad;font-size:12px;font-weight:800;text-align:center}
+.video-task-empty{padding:22px;border:1px solid rgba(255,255,255,.08);border-radius:16px;background:rgba(15,30,58,.7);color:var(--muted);font-size:13px;line-height:1.6}
+.video-task-note{margin:0 0 14px;color:var(--muted);font-size:12px;line-height:1.55}
+@media(max-width:680px){.video-task-list{grid-template-columns:1fr}.video-task-frame{max-height:480px}}
+
 </style>
 </head>
 
@@ -923,8 +944,8 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
    </div>
    <div id="hotel-review-list" class="hotel-review-list"><div class="hotel-review-empty">Loading hotel listings…</div></div>
   </section>
-  <section class="view" id="view-youtube"><div class="welcome"><h2><span>YouTube Videos</span></h2><p>YouTube video activities.</p></div><div class="panel"><h3>YouTube tasks</h3><div class="empty-panel">Your available YouTube activities will appear here when the task system is connected.</div></div></section>
-  <section class="view" id="view-tiktok"><div class="welcome"><h2><span>TikTok Videos</span></h2><p>TikTok video activities.</p></div><div class="panel"><h3>TikTok tasks</h3><div class="empty-panel">Your available TikTok activities will appear here when the task system is connected.</div></div></section>
+  <section class="view" id="view-youtube"><div class="welcome"><h2><span>YouTube Videos</span></h2><p>Watch business and motivational videos and earn rewards.</p></div><div id="youtube-video-list" class="video-task-list"><div class="video-task-empty">Loading videos…</div></div></section>
+  <section class="view" id="view-tiktok"><div class="welcome"><h2><span>TikTok Videos</span></h2><p>Watch short business and motivational videos and earn rewards.</p></div><div id="tiktok-video-list" class="video-task-list"><div class="video-task-empty">Loading videos…</div></div></section>
   <section class="view" id="view-ai"><div class="welcome"><h2><span>AI Training</span></h2><p>AI training activities.</p></div><div class="panel"><h3>AI tasks</h3><div class="empty-panel">Your available AI training activities will appear here when the task system is connected.</div></div></section>
   <section class="view" id="view-writing"><div class="welcome"><h2><span>Writing &amp; Blogging</span></h2><p>Writing opportunities.</p></div><div class="panel"><h3>Writing tasks</h3><div class="empty-panel">Your available writing activities will appear here when the task system is connected.</div></div></section>
   <section class="view" id="view-apps">
@@ -1338,6 +1359,153 @@ $("survey-submit")?.addEventListener("click",submitSurveyAnswers);
 $("survey-restart")?.addEventListener("click",showSurveyInstructions);
 $("survey-timeup-restart")?.addEventListener("click",showSurveyInstructions);
 
+
+const videoTaskRuntime={};
+let videoYoutubeApiPromise=null;
+function loadYouTubePlayerApi(){
+ if(window.YT&&window.YT.Player)return Promise.resolve(window.YT);
+ if(videoYoutubeApiPromise)return videoYoutubeApiPromise;
+ videoYoutubeApiPromise=new Promise(resolve=>{
+  const previous=window.onYouTubeIframeAPIReady;
+  window.onYouTubeIframeAPIReady=function(){if(typeof previous==="function")previous();resolve(window.YT);};
+  if(!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')){
+   const script=document.createElement("script");script.src="https://www.youtube.com/iframe_api";document.head.appendChild(script);
+  }
+ });
+ return videoYoutubeApiPromise;
+}
+function videoTaskSetPlaying(videoId,playing){
+ const state=videoTaskRuntime[videoId];if(!state||!state.sessionId||state.claimed)return;
+ state.playing=!!playing;
+ if(state.playing&&!state.interval){
+  state.interval=setInterval(()=>{
+   if(document.hidden||!state.playing)return;
+   state.watchedSeconds=Math.min(30,state.watchedSeconds+1);
+   const card=document.querySelector('[data-video-card="'+videoId+'"]');if(!card)return;
+   const bar=card.querySelector(".video-task-progress span"),status=card.querySelector(".video-task-status");
+   if(bar)bar.style.width=(state.watchedSeconds/30*100)+"%";
+   if(status)status.textContent=state.watchedSeconds>=30?"You have watched for 30 seconds. You can claim your reward.":"Watch while the video is playing: "+state.watchedSeconds+"/30 seconds.";
+   if(state.watchedSeconds>=30){
+    clearInterval(state.interval);state.interval=null;
+    const claim=card.querySelector('[data-video-claim]');if(claim){claim.hidden=false;claim.disabled=false;}
+   }
+  },1000);
+ }else if(!state.playing&&state.interval){clearInterval(state.interval);state.interval=null;}
+}
+window.addEventListener("message",event=>{
+ if(event.origin!=="https://www.tiktok.com")return;
+ let data=event.data;
+ if(typeof data==="string"){try{data=JSON.parse(data)}catch{return}}
+ if(!data||typeof data!=="object")return;
+ const id=String(data.videoId||data.video_id||"");
+ const state=data.event||data.type||data.eventName;
+ const value=Number(data.value??data.data?.value);
+ if(id&&/state/i.test(String(state)))videoTaskSetPlaying(id,value===1);
+});
+async function attachVideoPlaybackTracker(video,iframe){
+ if(video.provider==="youtube"){
+  try{
+   const YT=await loadYouTubePlayerApi();
+   const player=new YT.Player(iframe,{events:{onStateChange:event=>videoTaskSetPlaying(video.video_id,event.data===1)}});
+   const state=videoTaskRuntime[video.id];if(state)state.player=player;
+  }catch(error){console.warn("YouTube playback tracking could not start",error);}
+ }else{
+  iframe.contentWindow?.postMessage({type:"onStateChange",value:1},"https://www.tiktok.com");
+ }
+}
+function renderVideoTaskCard(video,options){
+ const done=options.completed.has(video.id);
+ const disabled=!options.available||done;
+ const frameId="video-frame-"+video.id.replace(/[^a-zA-Z0-9_-]/g,"");
+ const seconds=Number(video.duration_seconds)||60;
+ const source=video.provider==="youtube"
+  ?"https://www.youtube-nocookie.com/embed/"+encodeURIComponent(video.video_id)+"?enablejsapi=1&playsinline=1&rel=0&end="+Math.min(seconds,120)+"&origin="+encodeURIComponent(location.origin)
+  :"https://www.tiktok.com/player/v1/"+encodeURIComponent(video.video_id)+"?music_info=0&description=0";
+ return '<article class="video-task-card" data-video-card="'+taskEscape(video.id)+'">'+
+  '<div class="video-task-meta"><span class="video-task-speaker">'+taskEscape(video.speaker_name)+'</span><span class="video-task-duration">'+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,"0")+'</span></div>'+
+  '<h3 class="video-task-title">'+taskEscape(video.video_title)+'</h3>'+
+  '<div class="video-task-frame"><iframe id="'+frameId+'" title="'+taskEscape(video.video_title)+'" data-video-provider="'+video.provider+'" data-video-src="'+taskEscape(source)+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></div>'+
+  '<div class="video-task-actions">'+
+   (done?'<div class="video-task-done">Reward already claimed today</div>':
+    '<div class="video-task-progress"><span></span></div><div class="video-task-status">'+(options.available?"Press Start Watching, then keep the video playing for 30 seconds.":"This video is visible, but watching and claiming are disabled until the next scheduled day.")+'</div>'+
+    '<button class="video-task-button" type="button" data-video-start="'+taskEscape(video.id)+'" '+(disabled?"disabled":"")+'>Start Watching</button>'+
+    '<button class="video-task-button claim" type="button" data-video-claim="'+taskEscape(video.id)+'" hidden disabled>Claim Reward</button>')+
+  '</div></article>';
+}
+async function startVideoTaskWatch(video,card){
+ const button=card.querySelector("[data-video-start]");button.disabled=true;button.textContent="Starting…";
+ try{
+  const {data,error}=await supabase.rpc("start_video_watch",{p_video_id:video.id});
+  if(error)throw error;
+  const result=Array.isArray(data)?data[0]:data;
+  const state=videoTaskRuntime[video.id]||{watchedSeconds:0,playing:false,interval:null,claimed:false};
+  state.sessionId=result.session_id;videoTaskRuntime[video.id]=state;
+  const iframe=card.querySelector("iframe");
+  iframe.src=iframe.dataset.videoSrc;
+  button.textContent="Watch the video";
+  button.disabled=true;
+  await attachVideoPlaybackTracker(video,iframe);
+  const status=card.querySelector(".video-task-status");
+  if(status)status.textContent="Your watch session has started. Keep the video playing; progress pauses when playback pauses or this page is hidden.";
+ }catch(error){button.disabled=false;button.textContent="Start Watching";toast(error.message||"Could not start this video.");}
+}
+async function claimVideoTaskReward(video,card){
+ const state=videoTaskRuntime[video.id],button=card.querySelector("[data-video-claim]");
+ if(!state?.sessionId||state.watchedSeconds<30)return;
+ button.disabled=true;button.textContent="Claiming…";
+ try{
+  const {data,error}=await supabase.rpc("claim_video_watch_reward",{p_session_id:state.sessionId});
+  if(error)throw error;
+  const result=Array.isArray(data)?data[0]:data;
+  state.claimed=true;
+  card.querySelector(".video-task-actions").innerHTML='<div class="video-task-done">Reward claimed: '+taskEscape(result.currency)+' '+Number(result.reward_amount).toFixed(2)+' added to your '+taskEscape(result.wallet_type)+' wallet.</div>';
+  toast("Reward credited: "+result.currency+" "+Number(result.reward_amount).toFixed(2));
+  const {data:{session}}=await supabase.auth.getSession();
+  if(session&&currentMemberProfile)await loadDashboardBalances(session.user.id,currentMemberProfile.currency);
+ }catch(error){button.disabled=false;button.textContent="Claim Reward";toast(error.message||"Could not claim this video reward.");}
+}
+async function loadVideoTasks(taskKey){
+ const list=$(taskKey==="youtube"?"youtube-video-list":"tiktok-video-list");
+ if(!list)return;
+ list.innerHTML='<div class="video-task-empty">Loading videos…</div>';
+ try{
+  const {data:{session},error:sessionError}=await supabase.auth.getSession();
+  if(sessionError)throw sessionError;if(!session)throw new Error("Please sign in again.");
+  if(!currentMemberProfile){
+   const {data:profile,error}=await supabase.from("profiles").select("country,account_status,currency").eq("id",session.user.id).single();
+   if(error)throw error;currentMemberProfile=profile;
+  }
+  const schedule=await getTaskScheduleStatus(taskKey);
+  const scheduleDate=schedule.schedule_date||getNairobiScheduleDate();
+  const [{data:videos,error:videoError},{data:completed,error:completedError}]=await Promise.all([
+   supabase.from("video_task_catalog").select("id,task_key,provider,video_id,video_url,speaker_name,video_title,duration_seconds,display_order").eq("task_key",taskKey).eq("is_active",true).order("display_order").order("created_at"),
+   supabase.from("task_schedule_completions").select("item_key").eq("user_id",session.user.id).eq("task_key",taskKey).eq("schedule_date",scheduleDate)
+  ]);
+  if(videoError)throw videoError;if(completedError)throw completedError;
+  const doneIds=new Set((completed||[]).map(row=>row.item_key));
+  const completedIds=new Set((videos||[]).filter(v=>doneIds.has(v.id)).map(v=>v.id));
+  if(!videos?.length){
+   list.innerHTML=(schedule.is_scheduled_today?sessionCountdownHtml(schedule,taskKey==="youtube"?"YouTube Videos":"TikTok Videos"):"")+
+    '<div class="video-task-empty">The video catalogue is being prepared. Approved creator videos will appear here. Rewards and timetable controls are ready once videos are added.</div>';
+   if(!schedule.is_scheduled_today)appendCategoryCountdown(list,schedule,taskKey==="youtube"?"YouTube Videos":"TikTok Videos");
+   else startScheduleCountdowns(list);
+   return;
+  }
+  const allDone=schedule.is_scheduled_today&&videos.every(v=>completedIds.has(v.id));
+  const label=taskKey==="youtube"?"YouTube Videos":"TikTok Videos";
+  list.innerHTML=(schedule.is_scheduled_today?(allDone?"":sessionCountdownHtml(schedule,label)):'<div class="schedule-locked-message">'+label+' are visible, but watching and claiming are disabled until the next scheduled session.</div>')+
+   '<p class="video-task-note">Each video is shown inside Nova Hub. Keep it playing for at least 30 seconds to unlock Claim Reward. Rewards are credited to your '+taskKey+' wallet and Total Earnings.</p>'+
+   videos.map(video=>renderVideoTaskCard(video,{available:schedule.is_scheduled_today&&!completedIds.has(video.id),completed:completedIds})).join("");
+  videos.forEach(video=>{
+   const card=list.querySelector('[data-video-card="'+video.id+'"]');
+   card.querySelector("[data-video-start]")?.addEventListener("click",()=>startVideoTaskWatch(video,card));
+   card.querySelector("[data-video-claim]")?.addEventListener("click",()=>claimVideoTaskReward(video,card));
+  });
+  if(!schedule.is_scheduled_today||allDone)appendCategoryCountdown(list,schedule,label);
+  else startScheduleCountdowns(list);
+ }catch(error){list.innerHTML='<div class="video-task-empty">'+taskEscape(error.message||"Unable to load videos.")+'</div>';}
+}
+
 function showView(name){
  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));
  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
@@ -1348,6 +1516,8 @@ function showView(name){
  if(name==="surveys")showSurveyInstructions();
  if(name==="hotel")loadHotelReviews();
  if(name==="apps")loadAppReviews();
+ if(name==="youtube")loadVideoTasks("youtube");
+ if(name==="tiktok")loadVideoTasks("tiktok");
 }
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
 
