@@ -29,9 +29,13 @@ if (!panel || !openButton) {
       if(!moving.king && ((moving.side==="red"&&tr===0)||(moving.side==="black"&&tr===7))) moving.king=true;
       next[tr][tc]=moving;
       const nextPath=[...path,{r:tr,c:tc}], nextTaken=[...taken,{r:mr,c:mc}];
+      if(!p.king&&moving.king) {
+        results.push({from:path.length?null:{r,c},to:{r:tr,c:tc},path:nextPath,captures:nextTaken,kinged:true});
+        continue;
+      }
       const more=captureMoves(next,tr,tc,moving,nextPath,nextTaken);
       if(more.length) results.push(...more);
-      else results.push({from:path.length?null:{r,c},to:{r:tr,c:tc},path:nextPath,captures:nextTaken,kinged:!p.king&&moving.king});
+      else results.push({from:path.length?null:{r,c},to:{r:tr,c:tc},path:nextPath,captures:nextTaken,kinged:false});
     }
     return results;
   }
