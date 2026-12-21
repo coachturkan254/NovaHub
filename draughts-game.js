@@ -100,7 +100,7 @@ if (!panel || !openButton) {
       const origin=chosen.from||selected;
       const move={...chosen,from:origin};
       const at=apply(move);
-      if(endCheck()){render();return;}
+      if(endCheck("black")){render();return;}
       if(move.captures.length&& !move.kinged) {
         const continuations=captureMoves(board,at.r,at.c,board[at.r][at.c]).map(m=>({...m,from:at}));
         if(continuations.length){selected=at;forcedFrom=at;legal=continuations;setStatus("Continue your capture — another jump is available.");render();return;}
@@ -128,7 +128,7 @@ if (!panel || !openButton) {
     if(!moves.length){over=true;setStatus("You win — the computer has no legal moves.");return;}
     moves.sort((a,b)=>scoreMove(b)-scoreMove(a));
     const move=moves[0], at=apply(move);
-    if(endCheck()){render();return;}
+    if(endCheck("red")){render();return;}
     if(move.captures.length&&!move.kinged) {
       let current=at;
       while(true) {
