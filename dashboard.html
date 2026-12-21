@@ -1394,13 +1394,14 @@ function videoTaskSetPlaying(videoId,playing){
 }
 window.addEventListener("message",event=>{
  if(event.origin!=="https://www.tiktok.com")return;
+ const iframe=Array.from(document.querySelectorAll("iframe[data-video-provider='tiktok']")).find(node=>node.contentWindow===event.source);
+ if(!iframe)return;
  let data=event.data;
  if(typeof data==="string"){try{data=JSON.parse(data)}catch{return}}
  if(!data||typeof data!=="object")return;
- const id=String(data.videoId||data.video_id||"");
- const state=data.event||data.type||data.eventName;
+ const eventName=String(data.type||data.event||data.eventName||"");
  const value=Number(data.value??data.data?.value);
- if(id&&/state/i.test(String(state)))videoTaskSetPlaying(id,value===1);
+ if(/state/i.test(eventName))videoTaskSetPlaying(iframe.dataset.videoId,value===1);
 });
 async function attachVideoPlaybackTracker(video,iframe){
  if(video.provider==="youtube"){
@@ -1424,7 +1425,7 @@ function renderVideoTaskCard(video,options){
  return '<article class="video-task-card" data-video-card="'+taskEscape(video.id)+'">'+
   '<div class="video-task-meta"><span class="video-task-speaker">'+taskEscape(video.speaker_name)+'</span><span class="video-task-duration">'+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,"0")+'</span></div>'+
   '<h3 class="video-task-title">'+taskEscape(video.video_title)+'</h3>'+
-  '<div class="video-task-frame"><iframe id="'+frameId+'" title="'+taskEscape(video.video_title)+'" data-video-provider="'+video.provider+'" data-video-src="'+taskEscape(source)+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></div>'+
+  '<div class="video-task-frame"><iframe id="'+frameId+'" title="'+taskEscape(video.video_title)+'" data-video-id="'+taskEscape(video.id)+'" data-video-provider="'+video.provider+'" data-video-src="'+taskEscape(source)+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></div>'+
   '<div class="video-task-actions">'+
    (done?'<div class="video-task-done">Reward already claimed today</div>':
     '<div class="video-task-progress"><span></span></div><div class="video-task-status">'+(options.available?"Press Start Watching, then keep the video playing for 30 seconds.":"This video is visible, but watching and claiming are disabled until the next scheduled day.")+'</div>'+
