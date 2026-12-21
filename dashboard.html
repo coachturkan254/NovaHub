@@ -1646,7 +1646,17 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
     </section>
    </div>
   </section>
-  <section class="view" id="view-support"><div class="welcome"><h2><span>Support</span></h2><p>Help and assistance.</p></div><div class="panel"><div class="empty-panel">Support options will be added here.</div></div></section>
+  <section class="view" id="view-support">
+ <div class="welcome"><h2><span>Customer Support</span></h2><p>Need help with your NovaHub account? Our customer-service team is available on WhatsApp.</p></div>
+ <div class="panel support-contact-panel">
+  <div class="support-contact-icon" aria-hidden="true">✆</div>
+  <h3>Contact NovaHub Support</h3>
+  <p id="support-contact-message" class="empty-panel">Loading the official customer-service contact…</p>
+  <div id="support-contact-number" class="support-contact-number" hidden></div>
+  <a id="support-whatsapp-button" class="primary-button" href="#" target="_blank" rel="noopener noreferrer" hidden>Chat with Customer Service on WhatsApp</a>
+  <small class="support-contact-note">Only use the official contact displayed on this page when requesting account assistance.</small>
+ </div>
+</section>
   <section class="view" id="view-upgrade">
  <div class="welcome"><h2>NovaHub <span>Membership</span></h2><p>Choose the membership level that matches your goals.</p></div>
  <p class="upgrade-intro">Move up through Silver, Gold and Platinum to unlock progressively enhanced member benefits. Package prices are based on KES 500, KES 750 and KES 1,000, converted to your registered currency using the latest available exchange rate.</p>
@@ -2630,6 +2640,21 @@ async function loadMembershipGroup(){
   host.innerHTML='<div class="membership-group-error">'+taskEscape(error.message||"Unable to load the membership group link. Please try again later.")+'</div>';
  }
 }
+async function loadSupportContact(){
+ const message=$("support-contact-message"),numberNode=$("support-contact-number"),button=$("support-whatsapp-button");
+ message.textContent="Loading the official customer-service contact…";
+ numberNode.hidden=true;button.hidden=true;
+ try{
+  const {data,error}=await supabase.from("support_contact_settings").select("whatsapp_number").eq("id",1).maybeSingle();
+  if(error)throw error;
+  const raw=String(data?.whatsapp_number||"").trim(),digits=raw.replace(/\\D/g,"");
+  if(!digits){message.textContent="Our WhatsApp customer-service number has not been configured yet. Please check again later.";return;}
+  message.textContent="You can reach the NovaHub customer-service team directly on WhatsApp:";
+  numberNode.textContent=raw;numberNode.hidden=false;
+  button.href="https://wa.me/"+digits;
+  button.hidden=false;
+ }catch(error){message.textContent="We could not load the support contact right now. Please try again shortly.";}
+}
 function showView(name){
  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));
  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
@@ -2649,6 +2674,7 @@ function showView(name){
  if(name==="ai")loadAiTraining();
   if(name==="loans")loadMemberLoans().catch(error=>{$("loan-package-list").innerHTML='<div class="loan-empty">' + loanEscape(error.message||"Unable to load loan packages.") + '</div>';});
  if(name==="fixed-odds")loadFixedOdds();
+ if(name==="support")loadSupportContact();
  if(name==="dating"){setDatingTab("profile");loadDatingProfile().catch(error=>{$("dating-message").textContent=error.message||"Unable to load your dating profile.";});}
  if(name==="deposit")loadMemberDeposits().catch(error=>{$("deposit-history").innerHTML='<div class="empty-panel">'+taskEscape(error.message||"Unable to load deposit history.")+'</div>';});
  if(name==="upgrade")loadMembershipUpgrade().catch(error=>{const m=$("upgrade-payment-message");if(m){m.className="upgrade-message error";m.textContent=error.message||"Unable to load membership packages."}});
