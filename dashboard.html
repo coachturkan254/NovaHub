@@ -983,25 +983,26 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
 @media(max-width:760px){.settings-layout{grid-template-columns:1fr}.settings-card{padding:17px}}
 
 
-/* Fixed dashboard header: same base background as the page on every screen */
+/* Dashboard header stays visible and uses the exact page background treatment */
 .topbar{
- position:fixed;
+ position:sticky;
  top:0;
- left:0;
- right:0;
  z-index:200;
  display:flex;
  width:100%;
  min-width:0;
  box-sizing:border-box;
- margin:0;
- padding:12px max(14px,calc((100vw - 1632px)/2 + 34px));
+ margin:-24px 0 25px;
+ padding:16px 0 12px;
  gap:8px;
- background:inherit;
+ background:
+  radial-gradient(ellipse at 8% 5%,rgba(0,213,255,.19),transparent 31%),
+  radial-gradient(ellipse at 92% 8%,rgba(164,76,255,.20),transparent 32%),
+  radial-gradient(ellipse at 80% 88%,rgba(255,74,142,.12),transparent 30%),
+  radial-gradient(ellipse at 12% 90%,rgba(255,190,65,.09),transparent 28%),var(--bg);
  background-attachment:fixed;
  border-bottom:1px solid var(--border);
 }
-.main{padding-top:88px}
 .top-left{min-width:0;flex:1 1 auto;gap:10px}
 .top-left>div{min-width:0}
 .page-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1009,8 +1010,7 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
 .membership-indicator #membership-indicator-label{overflow:hidden;text-overflow:ellipsis}
 .top-actions{flex:0 0 auto;gap:6px}
 @media(max-width:430px){
- .main{padding-top:78px}
- .topbar{gap:5px;padding:9px 14px}
+ .topbar{top:0;margin:-17px 0 22px;padding:12px 0 10px;gap:5px}
  .top-left{gap:7px}
  .menu-button,.top-action{min-width:36px;width:36px;height:36px;padding:0;border-radius:10px;font-size:17px}
  .page-eyebrow{display:none}
@@ -1022,7 +1022,6 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
  .profile-button{width:36px;height:36px;font-size:15px}
 }
 @media(max-width:360px){
- .main{padding-top:74px}
  .page-title{max-width:78px;font-size:14px}
  .membership-indicator{max-width:68px;padding:5px 5px}
  .membership-indicator .membership-crown{display:none}
