@@ -4,8 +4,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#071225">
-  <meta name="description" content="NovaHub — Connect, create and grow.">
+  <meta name="theme-color" content="#080F22">
+  <meta name="description" content="Nova Hub — Connect, create and grow.">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/novahub-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/novahub-icon.svg">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Nova Hub">
   <title>NovaHub | Welcome</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -132,5 +138,10 @@
   </main>
 
   <script type="module" src="app.js"></script>
+<script>
+if ("serviceWorker" in navigator) {
+ window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(err => console.warn("Nova Hub offline support could not be registered:", err)));
+}
+</script>
 </body>
 </html>
