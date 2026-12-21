@@ -1393,7 +1393,10 @@ function startScheduleCountdowns(root){
   const tick=()=>{
    const remaining=Math.max(0,Math.ceil((target-Date.now())/1000));
    node.textContent=formatScheduleCountdown(remaining);
-   if(remaining<=0){clearInterval(scheduleCountdownIntervals[key]);delete scheduleCountdownIntervals[key];}
+   if(remaining<=0){
+    clearInterval(scheduleCountdownIntervals[key]);delete scheduleCountdownIntervals[key];
+    window.location.reload();
+   }
   };
   tick();scheduleCountdownIntervals[key]=setInterval(tick,1000);
  });
