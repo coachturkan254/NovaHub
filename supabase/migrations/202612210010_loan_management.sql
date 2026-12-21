@@ -46,6 +46,7 @@ create table if not exists public.loan_applications (
   currency text not null default 'KES',
   repayment_days integer not null default 60,
   payment_reference text not null,
+  disbursement_reference text,
   fee_status text not null default 'pending_verification' check (fee_status in ('pending_verification','verified','rejected')),
   status text not null default 'pending_fee_verification' check (status in ('pending_fee_verification','pending_review','approved','rejected','disbursed','completed')),
   admin_note text,
@@ -61,6 +62,7 @@ create table if not exists public.loan_applications (
 
 create unique index if not exists loan_applications_payment_reference_uidx
   on public.loan_applications(upper(payment_reference));
+create unique index if not exists loan_applications_disbursement_reference_uidx on public.loan_applications(upper(disbursement_reference)) where disbursement_reference is not null;
 create index if not exists loan_applications_user_created_idx
   on public.loan_applications(user_id,requested_at desc);
 create index if not exists loan_applications_status_created_idx
@@ -190,19 +192,20 @@ begin
 end;
 $$;
 
-create or replace function public.admin_record_loan_disbursement(p_application_id uuid,p_admin_note text default null)
+create or replace function public.admin_record_loan_disbursement(p_application_id uuid,p_payment_reference text,p_admin_note text default null)
 returns void
 language plpgsql
 security definer
 set search_path=''
 as $$
-declare v_app public.loan_applications%rowtype;
+declare v_app public.loan_applications%rowtype; v_ref text:=upper(regexp_replace(trim(coalesce(p_payment_reference,'')),'[[:space:]]','','g'));
 begin
  if auth.uid() is null or not exists(select 1 from public.admin_users a where a.user_id=auth.uid()) then raise exception 'Administrator access required.'; end if;
+ if length(v_ref)<8 or length(v_ref)>24 then raise exception 'Enter the M-Pesa transaction code for the loan disbursement.'; end if;
  select * into v_app from public.loan_applications where id=p_application_id for update;
  if not found then raise exception 'Loan application not found.'; end if;
  if v_app.status<>'approved' then raise exception 'Only an approved loan can be marked as disbursed.'; end if;
- update public.loan_applications set status='disbursed',disbursed_at=now(),due_at=now()+make_interval(days=>repayment_days),
+ update public.loan_applications set status='disbursed',disbursed_at=now(),due_at=now()+make_interval(days=>repayment_days),disbursement_reference=v_ref,
   admin_note=coalesce(nullif(trim(coalesce(p_admin_note,'')),''),admin_note),updated_at=now()
  where id=p_application_id;
 end;
@@ -243,5 +246,5 @@ revoke all on function public.admin_record_loan_repayment(uuid,numeric,text,text
 grant execute on function public.submit_loan_application(uuid,text) to authenticated;
 grant execute on function public.admin_verify_loan_fee(uuid,boolean,text) to authenticated;
 grant execute on function public.admin_decide_loan_application(uuid,boolean,text) to authenticated;
-grant execute on function public.admin_record_loan_disbursement(uuid,text) to authenticated;
+grant execute on function public.admin_record_loan_disbursement(uuid,text,text) to authenticated;
 grant execute on function public.admin_record_loan_repayment(uuid,numeric,text,text) to authenticated;
