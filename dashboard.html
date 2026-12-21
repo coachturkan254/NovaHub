@@ -2330,7 +2330,7 @@ async function loadMyCommissions(){
   if(error)throw error;
   const commissions=(data||[]).map(item=>{
    const description=String(item.description||"");
-   const levelMatch=description.match(/\\blevel\\s*([123])\\b/i)||description.match(/referral_reward_level([23])/i);
+   const levelMatch=description.match(/level\s*([123])/i)||description.match(/referral_reward_level([23])/i);
    return {...item,level:levelMatch?Number(levelMatch[1]||levelMatch[0].slice(-1)):1};
   }).filter(item=>[1,2,3].includes(item.level));
   const totals={1:{},2:{},3:{}};
