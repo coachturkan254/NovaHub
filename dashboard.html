@@ -1425,7 +1425,7 @@ function renderVideoTaskCard(video,options){
  return '<article class="video-task-card" data-video-card="'+taskEscape(video.id)+'">'+
   '<div class="video-task-meta"><span class="video-task-speaker">'+taskEscape(video.speaker_name)+'</span><span class="video-task-duration">'+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,"0")+'</span></div>'+
   '<h3 class="video-task-title">'+taskEscape(video.video_title)+'</h3>'+
-  '<div class="video-task-frame"><iframe id="'+frameId+'" title="'+taskEscape(video.video_title)+'" data-video-id="'+taskEscape(video.id)+'" data-video-provider="'+video.provider+'" data-video-src="'+taskEscape(source)+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></div>'+
+  '<div class="video-task-frame"><iframe id="'+frameId+'" title="'+taskEscape(video.video_title)+'" data-video-id="'+taskEscape(video.id)+'" data-video-provider="'+video.provider+'" data-video-src="'+taskEscape(source)+'" src="'+taskEscape(source)+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></div>'+
   '<div class="video-task-actions">'+
    (done?'<div class="video-task-done">Reward already claimed today</div>':
     '<div class="video-task-progress"><span></span></div><div class="video-task-status">'+(options.available?"Press Start Watching, then keep the video playing for 30 seconds.":"This video is visible, but watching and claiming are disabled until the next scheduled day.")+'</div>'+
@@ -1442,7 +1442,7 @@ async function startVideoTaskWatch(video,card){
   const state=videoTaskRuntime[video.id]||{watchedSeconds:0,playing:false,interval:null,claimed:false};
   state.sessionId=result.session_id;videoTaskRuntime[video.id]=state;
   const iframe=card.querySelector("iframe");
-  iframe.src=iframe.dataset.videoSrc;
+  if(!iframe.src)iframe.src=iframe.dataset.videoSrc;
   button.textContent="Watch the video";
   button.disabled=true;
   await attachVideoPlaybackTracker(video,iframe);
