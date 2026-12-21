@@ -67,6 +67,7 @@ create policy "Members update own unclaimed writing blogs"
     user_id=auth.uid()
     and claimed_at is null
     and schedule_date=(now() at time zone 'Africa/Nairobi')::date
+    and exists (select 1 from public.profiles p where p.id=auth.uid() and p.account_status='active')
     and exists (
       select 1 from public.task_weekly_schedule s
       where s.task_key='writing_blogging' and s.is_active
@@ -77,6 +78,7 @@ create policy "Members update own unclaimed writing blogs"
     user_id=auth.uid()
     and claimed_at is null
     and schedule_date=(now() at time zone 'Africa/Nairobi')::date
+    and exists (select 1 from public.profiles p where p.id=auth.uid() and p.account_status='active')
     and exists (
       select 1 from public.task_weekly_schedule s
       where s.task_key='writing_blogging' and s.is_active
