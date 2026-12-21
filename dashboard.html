@@ -675,6 +675,29 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
 
 /* Writing & Blogging task */
 .writing-panel{margin-top:18px}.writing-guidelines{display:grid;gap:12px;margin:18px 0 22px}.writing-guideline{display:grid;grid-template-columns:28px 1fr;gap:11px;align-items:start;color:var(--muted);font-size:12px;line-height:1.7}.writing-guideline>span{width:27px;height:27px;display:grid;place-items:center;border-radius:9px;background:rgba(45,121,88,.22);color:#d9c28a;font-weight:900}.writing-workspace-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.writing-reward-label{flex:none;padding:8px 10px;border-radius:10px;background:rgba(45,121,88,.2);color:#d9c28a;font-size:11px;font-weight:850}.writing-blog-list{display:grid;gap:15px;margin-top:18px}.writing-blog-card{padding:17px;border:1px solid var(--border);border-radius:15px;background:var(--surface)}.writing-blog-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.writing-blog-top h4{font-size:15px;font-weight:850}.writing-blog-status{color:var(--muted);font-size:10px}.writing-blog-text{display:block;width:100%;min-height:170px;resize:vertical;padding:13px;border:1px solid var(--border);border-radius:11px;background:var(--bg);color:var(--text);font:inherit;font-size:12px;line-height:1.7;outline:none}.writing-blog-text:focus{border-color:#d9c28a88}.writing-blog-text:disabled{opacity:.65;cursor:not-allowed}.writing-blog-meta{display:flex;justify-content:space-between;gap:10px;margin:9px 0 12px;color:var(--muted);font-size:10px}.writing-claim{padding:11px 15px;border:0;border-radius:10px;background:linear-gradient(120deg,#2d7958,#1d5139);color:#fff;font-size:11px;font-weight:850}.writing-claim:disabled{opacity:.55;cursor:not-allowed}.writing-blog-claimed{padding:13px;border-radius:10px;background:rgba(45,121,88,.18);color:#a9dfbd;font-size:11px;line-height:1.6}@media(max-width:600px){.writing-workspace-head{align-items:flex-start;flex-direction:column}.writing-blog-card{padding:13px}.writing-blog-text{min-height:150px}}
+
+/* Spin & Win preview interface */
+.spin-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr);gap:18px;align-items:start}
+.spin-stage{padding:20px;border:1px solid var(--border);border-radius:20px;background:var(--panel);text-align:center}
+.spin-wheel-wrap{position:relative;width:min(100%,390px);aspect-ratio:1;margin:12px auto 18px}
+.spin-wheel{width:100%;height:100%;display:block;filter:drop-shadow(0 12px 22px #0005);transition:transform 5s cubic-bezier(.12,.72,.12,1)}
+.spin-pointer{position:absolute;z-index:2;top:-7px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:29px solid #d9c28a;filter:drop-shadow(0 3px 3px #0008)}
+.spin-hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:19%;aspect-ratio:1;border:5px solid #d9c28a;border-radius:50%;background:#14271f;box-shadow:0 2px 12px #0008;display:grid;place-items:center;color:#f7f3e8;font-size:clamp(10px,2vw,15px);font-weight:900}
+.spin-control-panel{padding:20px;border:1px solid var(--border);border-radius:20px;background:var(--panel)}
+.spin-balance{padding:16px;border-radius:14px;background:linear-gradient(120deg,#1762b7,#1d58a5);color:#fff}
+.spin-balance small{display:block;font-size:10px;opacity:.85}.spin-balance strong{display:block;margin-top:7px;font-size:25px;font-weight:900}
+.spin-stake-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0}
+.spin-stepper{display:flex;align-items:center;gap:13px}
+.spin-stepper button{width:42px;height:42px;border:1px solid var(--border);border-radius:12px;background:var(--surface2);color:var(--text);font-size:22px;font-weight:800}
+.spin-stepper button:disabled{opacity:.35;cursor:not-allowed}
+.spin-stake-value{min-width:94px;text-align:center;font-size:23px;font-weight:900}
+.spin-action{width:100%;padding:15px;border:0;border-radius:13px;background:linear-gradient(120deg,#2d7958,#1e5c40);color:#fff;font-size:14px;font-weight:900}
+.spin-action:disabled{opacity:.55;cursor:not-allowed}
+.spin-result{min-height:58px;margin-top:14px;padding:13px;border:1px solid var(--border);border-radius:12px;color:var(--text);font-size:12px;line-height:1.6;text-align:center}
+.spin-preview-note{margin-top:13px;padding:12px;border:1px solid rgba(217,194,138,.28);border-radius:12px;color:var(--muted);font-size:10px;line-height:1.7}
+.spin-rules{margin-top:16px;color:var(--muted);font-size:11px;line-height:1.8}
+@media(max-width:760px){.spin-layout{grid-template-columns:1fr}.spin-stage{padding:14px}.spin-control-panel{padding:16px}}
+
 </style>
 </head>
 
@@ -986,7 +1009,23 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
   </section>
   <section class="view" id="view-games"><div class="welcome"><h2><span>Games</span></h2><p>Games and challenges.</p></div><div class="panel"><h3>Game activities</h3><div class="empty-panel">Your available games will appear here when the task system is connected.</div></div></section>
   <section class="view" id="view-loans"><div class="welcome"><h2><span>Loans</span></h2><p>Loan services and application information.</p></div><div class="panel"><h3>Loan services</h3><div class="empty-panel">Loan eligibility, application requirements and available offers will be displayed here when the loan service is configured.</div></div></section>
-  <section class="view" id="view-spin"><div class="welcome"><h2><span>Spin &amp; Win</span></h2><p>Explore the Spin &amp; Win activity.</p></div><div class="panel"><h3>Spin &amp; Win</h3><div class="empty-panel">The spin game, rules and any available rewards will appear here when this feature is built.</div></div></section>
+  <section class="view" id="view-spin">
+    <div class="welcome"><h2><span>Spin &amp; Win</span></h2><p>Choose your stake and try the wheel preview.</p></div>
+    <div class="spin-layout">
+     <div class="spin-stage">
+      <h3>Prize Wheel</h3><p class="panel-subtitle">Prize values are mixed around the wheel.</p>
+      <div class="spin-wheel-wrap"><div class="spin-pointer"></div><svg id="spin-wheel" class="spin-wheel" viewBox="0 0 400 400" role="img" aria-label="Prize wheel showing values from zero to 250"></svg><div class="spin-hub">NOVA</div></div>
+      <div class="spin-result" id="spin-result" aria-live="polite">Choose a stake to try the preview.</div>
+     </div>
+     <div class="spin-control-panel">
+      <div class="spin-balance"><small>Available Balance</small><strong id="spin-available-balance">—</strong></div>
+      <div class="spin-stake-row"><div><strong>Stake</strong><div class="panel-subtitle">Increase or decrease by 10</div></div><div class="spin-stepper"><button id="spin-minus" type="button" aria-label="Decrease stake" disabled>−</button><strong class="spin-stake-value" id="spin-stake">KES 50</strong><button id="spin-plus" type="button" aria-label="Increase stake">+</button></div></div>
+      <button class="spin-action" id="spin-button" type="button">SPIN PREVIEW</button>
+      <div class="spin-preview-note"><strong>Preview mode only:</strong> this demonstration does not deduct money, credit rewards, or change your wallet balance. Real-money play is not enabled.</div>
+      <div class="spin-rules"><strong>Wheel rules</strong><br>• Stake starts at 50 and changes in steps of 10.<br>• Maximum preview stake is 250.<br>• The wheel displays values from 0 to 250 in steps of 5, randomly arranged.<br>• A preview result never exceeds the selected stake. Smaller outcomes and zero are more likely.</div>
+     </div>
+    </div>
+   </section>
   <section class="view" id="view-fixed-odds"><div class="welcome"><h2><span>Fixed Odds</span></h2><p>Fixed odds information and activities.</p></div><div class="panel"><h3>Fixed Odds</h3><div class="empty-panel">Fixed odds content will appear here when this feature is configured.</div></div></section>
   <section class="view" id="view-dating"><div class="welcome"><h2><span>Dating Site</span></h2><p>Discover the NovaHub dating section.</p></div><div class="panel"><h3>Dating Site</h3><div class="empty-panel">Dating site features will appear here when this section is developed.</div></div></section>
 
@@ -1547,6 +1586,59 @@ async function loadVideoTasks(taskKey){
   else startScheduleCountdowns(list);
  }catch(error){list.innerHTML='<div class="video-task-empty">'+taskEscape(error.message||"Unable to load videos.")+'</div>';}
 }
+
+
+/* Spin & Win visual preview only — never changes wallet funds. */
+let spinStake=50,spinRotation=0,spinBusy=false;
+const spinCurrency=()=>String(currentMemberProfile?.currency||"KES").toUpperCase();
+function spinMoney(n){return spinCurrency()+" "+Number(n||0).toLocaleString(undefined,{maximumFractionDigits:2});}
+function spinPolar(cx,cy,r,a){const rad=(a-90)*Math.PI/180;return{x:cx+r*Math.cos(rad),y:cy+r*Math.sin(rad)};}
+function spinShuffle(values){for(let i=values.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[values[i],values[j]]=[values[j],values[i]];}return values;}
+const spinWheelValues=spinShuffle(Array.from({length:51},(_,i)=>i*5));
+function renderSpinWheel(){
+ const svg=$("spin-wheel");if(!svg)return;
+ const colors=["#2d7958","#c09b50","#315e8a","#7b5b9c","#9b6548","#477e78"];
+ const cx=200,cy=200,r=190,inner=43,step=360/spinWheelValues.length;
+ const parts=spinWheelValues.map((value,i)=>{
+  const a0=i*step,a1=(i+1)*step,p1=spinPolar(cx,cy,r,a0),p2=spinPolar(cx,cy,r,a1);
+  const mid=(a0+a1)/2,pt=spinPolar(cx,cy,145,mid);
+  return '<path d="M '+cx+' '+cy+' L '+p1.x.toFixed(2)+' '+p1.y.toFixed(2)+' A '+r+' '+r+' 0 0 1 '+p2.x.toFixed(2)+' '+p2.y.toFixed(2)+' Z" fill="'+colors[i%colors.length]+'" stroke="#f4e6c4" stroke-opacity=".65" stroke-width="1.2"/><text x="'+pt.x.toFixed(2)+'" y="'+pt.y.toFixed(2)+'" fill="#fff" font-size="8.5" font-weight="800" text-anchor="middle" dominant-baseline="middle" transform="rotate('+(mid>180?mid+180:mid)+' '+pt.x.toFixed(2)+' '+pt.y.toFixed(2)+')">'+value+'</text>';
+ }).join("");
+ svg.innerHTML=parts+'<circle cx="200" cy="200" r="'+inner+'" fill="#14271f" stroke="#d9c28a" stroke-width="4"/>';
+}
+function updateSpinControls(){
+ $("spin-stake").textContent=spinMoney(spinStake);
+ $("spin-minus").disabled=spinBusy||spinStake<=50;
+ $("spin-plus").disabled=spinBusy||spinStake>=250;
+ $("spin-button").disabled=spinBusy;
+}
+$("spin-minus")?.addEventListener("click",()=>{if(spinStake>50&&!spinBusy){spinStake=Math.max(50,spinStake-10);updateSpinControls();}});
+$("spin-plus")?.addEventListener("click",()=>{if(spinStake<250&&!spinBusy){spinStake=Math.min(250,spinStake+10);updateSpinControls();}});
+$("spin-button")?.addEventListener("click",()=>{
+ if(spinBusy)return;
+ spinBusy=true;updateSpinControls();
+ const eligible=spinWheelValues.filter(v=>v<=spinStake);
+ const weighted=[];
+ eligible.forEach(v=>{
+  const weight=v===0?75:Math.max(1,Math.round(25*(1-v/(spinStake+5))));
+  for(let n=0;n<weight;n++)weighted.push(v);
+ });
+ const prize=weighted[Math.floor(Math.random()*weighted.length)]??0;
+ const index=spinWheelValues.indexOf(prize),step=360/spinWheelValues.length;
+ const target=360*6+(360-(index+.5)*step);
+ spinRotation+=target;
+ $("spin-wheel").style.transform="rotate("+spinRotation+"deg)";
+ $("spin-result").textContent="The wheel is spinning…";
+ window.setTimeout(()=>{
+  $("spin-result").innerHTML="<strong>Preview result: "+spinMoney(prize)+"</strong><br>No money was deducted or paid. This was only a demonstration.";
+  spinBusy=false;updateSpinControls();
+ },5100);
+});
+function setSpinAvailableBalance(amount,currency){
+ const el=$("spin-available-balance");
+ if(el)el.textContent=(currency||spinCurrency())+" "+Number(amount||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+renderSpinWheel();updateSpinControls();
 
 function showView(name){
  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));
@@ -2254,6 +2346,7 @@ async function loadDashboardBalances(userId,currency){
  const withdrawn=(withdrawals||[]).filter(w=>!["rejected","cancelled","canceled"].includes(String(w.status||"").toLowerCase())&&String(w.currency||currencyCode).toUpperCase()===currencyCode).reduce((sum,w)=>sum+Number(w.amount||0),0);
  renderEarningsCharts(earned,currencyCode);
  $("available-balance").textContent=formatDashboardMoney(available,currencyCode);
+  setSpinAvailableBalance(available,currencyCode);
  $("total-earnings").textContent=formatDashboardMoney(total,currencyCode);
  $("weekly-earnings").textContent=formatDashboardMoney(weekly,currencyCode);
  $("withdrawn-total").textContent=formatDashboardMoney(withdrawn,currencyCode);
