@@ -774,6 +774,9 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
 
 
 /* Dating profile setup */
+.dating-tabs{display:flex;gap:9px;margin:0 0 16px}
+.dating-tab{padding:11px 17px;border:1px solid var(--border);border-radius:11px;background:var(--surface);color:var(--muted);font-size:11px;font-weight:800}
+.dating-tab.active{background:linear-gradient(120deg,#2d7958,#1f6245);border-color:#d9c28a66;color:#fff}
 .dating-panel,.dating-preview-panel{margin-bottom:18px}
 .dating-section-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:20px}
 .dating-adult-pill{flex:none;padding:7px 10px;border:1px solid #d9c28a66;border-radius:20px;color:#d9c28a;font-size:9px;font-weight:900;letter-spacing:1px}
@@ -796,7 +799,22 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
 .dating-preview-avatar img{width:100%;height:100%;object-fit:cover}
 .dating-preview p{margin:5px 0;color:var(--muted);font-size:11px;line-height:1.5}
 .dating-preview small{color:#d9c28a;font-size:10px}
-@media(max-width:600px){.dating-form-grid{grid-template-columns:1fr}.dating-full{grid-column:auto}.dating-save{width:100%}}
+.dating-discovery-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.dating-search-wrap{margin:0 0 13px}
+.dating-search-wrap input{width:100%;padding:13px 14px;border:1px solid var(--border);border-radius:11px;background:var(--surface);color:var(--text);font:inherit;font-size:12px}
+.dating-discovery-message{margin:12px 2px;color:var(--muted);font-size:11px;line-height:1.6}
+.dating-discovery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.dating-member-card{overflow:hidden;border:1px solid var(--border);border-radius:17px;background:var(--panel)}
+.dating-member-photo{width:100%;height:220px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#244b39,#172d24);color:#d9c28a;font-size:55px}
+.dating-member-photo img{width:100%;height:100%;object-fit:cover}
+.dating-member-body{padding:15px}
+.dating-member-name{font-size:16px;font-weight:850}
+.dating-member-meta{margin-top:5px;color:#d9c28a;font-size:10px;font-weight:700}
+.dating-member-bio{margin-top:11px;color:var(--muted);font-size:11px;line-height:1.65;overflow-wrap:anywhere}
+.dating-member-interests{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.dating-interest-chip{padding:5px 8px;border:1px solid var(--border);border-radius:20px;color:var(--muted);font-size:9px}
+@media(max-width:600px){.dating-form-grid{grid-template-columns:1fr}.dating-full{grid-column:auto}.dating-save{width:100%}.dating-discovery-grid{grid-template-columns:1fr}.dating-member-photo{height:260px}.dating-discovery-toolbar{align-items:flex-start}.dating-tab{flex:1;padding:11px 8px}}
+
 
 .bonus-summary{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px;padding:20px 22px;background:linear-gradient(125deg,rgba(45,121,88,.28),rgba(20,39,31,.96));border:1px solid rgba(217,194,138,.24);border-radius:18px}
 .bonus-summary small{display:block;color:#d9c28a;font-size:9px;font-weight:900;letter-spacing:1.4px}
@@ -1189,6 +1207,11 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
 </section>
   <section class="view" id="view-dating">
  <div class="welcome"><h2>NovaHub <span>Dating</span></h2><p>Create your dating profile and choose who you would like to discover.</p></div>
+ <div class="dating-tabs" role="tablist" aria-label="Dating sections">
+  <button type="button" class="dating-tab active" data-dating-tab="profile" aria-selected="true">My Profile</button>
+  <button type="button" class="dating-tab" data-dating-tab="discover" aria-selected="false">Discover Members</button>
+ </div>
+ <div id="dating-profile-area">
  <div class="panel dating-panel">
   <div class="dating-section-head"><div><h3>Your dating profile</h3><p class="panel-subtitle">Only share information you are comfortable showing to other adult members.</p></div><span class="dating-adult-pill">18+ ONLY</span></div>
   <form id="dating-profile-form" class="dating-form">
@@ -1213,6 +1236,16 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
   </form>
  </div>
  <div class="panel dating-preview-panel"><h3>Profile preview</h3><div class="dating-preview" id="dating-preview"><div class="dating-preview-avatar" id="dating-preview-avatar">♡</div><div><strong id="dating-preview-name">Your profile</strong><p id="dating-preview-bio">Your introduction will appear here after you add it.</p><small id="dating-preview-location">Your registered country</small></div></div></div>
+ </div>
+ <div id="dating-discovery-area" hidden>
+  <div class="panel dating-discovery-toolbar">
+   <div><h3>Discover adult members</h3><p class="panel-subtitle">Profiles shown here match your preferences and discovery location.</p></div>
+   <button type="button" class="secondary-button" id="dating-discovery-refresh">Refresh</button>
+  </div>
+  <div class="dating-search-wrap"><input id="dating-discovery-search" type="search" placeholder="Search by name, country or interests…" autocomplete="off"></div>
+  <div id="dating-discovery-message" class="dating-discovery-message" aria-live="polite">Loading eligible profiles…</div>
+  <div id="dating-discovery-grid" class="dating-discovery-grid"></div>
+ </div>
 </section>
 
   <!-- ACCOUNT PAGES -->
@@ -1994,6 +2027,57 @@ function renderFixedOdds(matches){
 }
 
 
+let datingDiscoveryProfiles=[];
+function setDatingTab(tab){
+ const profile=tab==="profile";
+ $("dating-profile-area").hidden=!profile;
+ $("dating-discovery-area").hidden=profile;
+ document.querySelectorAll("[data-dating-tab]").forEach(button=>{
+  const active=button.dataset.datingTab===tab;
+  button.classList.toggle("active",active);
+  button.setAttribute("aria-selected",String(active));
+ });
+ if(!profile)loadDatingDiscovery();
+}
+document.querySelectorAll("[data-dating-tab]").forEach(button=>button.addEventListener("click",()=>setDatingTab(button.dataset.datingTab)));
+$("dating-discovery-refresh").addEventListener("click",()=>loadDatingDiscovery(true));
+$("dating-discovery-search").addEventListener("input",renderDatingDiscovery);
+function renderDatingDiscovery(){
+ const grid=$("dating-discovery-grid"),query=$("dating-discovery-search").value.trim().toLowerCase();
+ const matches=datingDiscoveryProfiles.filter(person=>{
+  const text=[person.username,person.country,person.bio,...(person.interests||[])].join(" ").toLowerCase();
+  return text.includes(query);
+ });
+ if(!matches.length){
+  grid.innerHTML="";
+  $("dating-discovery-message").textContent=datingDiscoveryProfiles.length
+   ?"No profiles match that search. Try another name, country or interest."
+   :"No eligible profiles are available yet. Check again later.";
+  return;
+ }
+ $("dating-discovery-message").textContent=matches.length+" eligible member"+(matches.length===1?"":"s")+" found.";
+ grid.innerHTML=matches.map(person=>{
+  const photo=person.photo_url
+   ?'<div class="dating-member-photo"><img src="'+taskEscape(person.photo_url)+'" alt="'+taskEscape(person.username||"Member")+'" loading="lazy" onerror="this.parentElement.innerHTML=\'♡\'"></div>'
+   :'<div class="dating-member-photo" aria-label="No profile photo">♡</div>';
+  const interests=(person.interests||[]).slice(0,8).map(item=>'<span class="dating-interest-chip">'+taskEscape(item)+'</span>').join("");
+  return '<article class="dating-member-card">'+photo+'<div class="dating-member-body"><div class="dating-member-name">'+taskEscape(person.username||"NovaHub member")+', '+Number(person.age||18)+'</div><div class="dating-member-meta">'+taskEscape(person.country||"Location not listed")+' · '+taskEscape(person.gender||"")+'</div><p class="dating-member-bio">'+taskEscape(person.bio||"This member has not added an introduction yet.")+'</p>'+(interests?'<div class="dating-member-interests">'+interests+'</div>':"")+'</div></article>';
+ }).join("");
+}
+async function loadDatingDiscovery(force=false){
+ const message=$("dating-discovery-message"),grid=$("dating-discovery-grid");
+ if(!message||!grid)return;
+ message.textContent="Finding eligible members…";grid.innerHTML="";
+ try{
+  const {data,error}=await supabase.rpc("get_dating_discovery_profiles");
+  if(error)throw error;
+  datingDiscoveryProfiles=Array.isArray(data)?data:[];
+  renderDatingDiscovery();
+ }catch(error){
+  datingDiscoveryProfiles=[];
+  message.textContent=error.message||"Unable to load dating profiles. Please try again.";
+ }
+}
 function selectedValues(select){return Array.from(select.selectedOptions).map(option=>option.value);}
 function updateDatingPreview(){
  const photo=$("dating-photo").value.trim(),bio=$("dating-bio").value.trim();
@@ -2073,7 +2157,7 @@ function showView(name){
  if(name==="ai")loadAiTraining();
   if(name==="loans")loadMemberLoans().catch(error=>{$("loan-package-list").innerHTML='<div class="loan-empty">' + loanEscape(error.message||"Unable to load loan packages.") + '</div>';});
  if(name==="fixed-odds")loadFixedOdds();
- if(name==="dating")loadDatingProfile().catch(error=>{$("dating-message").textContent=error.message||"Unable to load your dating profile.";});
+ if(name==="dating"){setDatingTab("profile");loadDatingProfile().catch(error=>{$("dating-message").textContent=error.message||"Unable to load your dating profile.";});}
  if(name==="deposit")loadMemberDeposits().catch(error=>{$("deposit-history").innerHTML='<div class="empty-panel">'+taskEscape(error.message||"Unable to load deposit history.")+'</div>';});
 }
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
