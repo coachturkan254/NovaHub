@@ -870,6 +870,19 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
 .white-piece{color:#fffdf4;text-shadow:0 1px 2px #29352d,0 0 2px #29352d}
 .black-piece{color:#1b2630;text-shadow:0 1px 1px #fff8}
 @media(max-width:420px){.games-chess-board{border-width:3px}.chess-square.legal:has(.chess-piece):after{border-width:2px}}
+/* Playable Draughts board */
+.games-draughts-panel{margin-top:22px}
+.games-draughts-board{width:min(100%,480px);aspect-ratio:1;margin:12px auto 16px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border:5px solid #b99a60;border-radius:8px;overflow:hidden;box-shadow:0 12px 28px #0005}
+.draughts-square{border:0;border-radius:0;display:grid;place-items:center;min-width:0;min-height:0;aspect-ratio:1;position:relative;padding:0}
+.draughts-square.unplayable{background:#f0dfbd}
+.draughts-square.playable{background:#765744}
+.draughts-square.selected{box-shadow:inset 0 0 0 4px #f0ca67}
+.draughts-square.target:after{content:"";width:27%;height:27%;border-radius:50%;background:#f0ca67;box-shadow:0 0 0 3px #182a25aa}
+.draughts-piece{width:76%;height:76%;border-radius:50%;display:grid;place-items:center;font-size:clamp(15px,4vw,30px);font-weight:900;box-shadow:inset 0 3px 4px #ffffff55,inset 0 -5px 5px #0005,0 2px 3px #0008;border:2px solid #f5dfbf;z-index:1}
+.draughts-piece.red{background:radial-gradient(circle at 35% 25%,#f08b78,#a83f37 70%);color:#ffe5a3}
+.draughts-piece.black{background:radial-gradient(circle at 35% 25%,#71849a,#263a52 70%);color:#f4d27e}
+.draughts-piece.crowned{border:3px solid #f4d27e}
+@media(max-width:420px){.games-draughts-board{border-width:3px}.draughts-square.selected{box-shadow:inset 0 0 0 2px #f0ca67}}
 </style>
 </head>
 
@@ -1212,7 +1225,7 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
     <div class="games-section-heading"><div><h3>All Games</h3><p>Choose a game to get started.</p></div></div>
     <div class="games-card-grid">
      <article class="game-card"><div class="game-card-art chess-art"><svg viewBox="0 0 180 110" role="img" aria-label="Chess knight piece on a chessboard"><defs><linearGradient id="chessGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8e2a1"/><stop offset="1" stop-color="#b88a3e"/></linearGradient></defs><g opacity=".34" transform="translate(12 62)"><path fill="#c6d5e9" d="M0 0h156v7H0zM8 7h140v7H8z"/><path fill="#c6d5e9" d="M18 0v7h16V0zm32 0v7h16V0zm32 0v7h16V0zm32 0v7h16V0z"/></g><path d="M55 83h70l-6 9H61z" fill="url(#chessGold)"/><path d="M63 76h54v7H63z" fill="#e4c47b"/><path d="M69 72c2-8 8-13 15-17-6-7-9-15-7-24 2-10 11-17 24-18l-4 13 12-5 12 10-4 12-10 9 8 19z" fill="url(#chessGold)" stroke="#fff0c7" stroke-width="2" stroke-linejoin="round"/><path d="m91 18 9 8-11 3z" fill="#172e55"/><circle cx="103" cy="31" r="2.5" fill="#172e55"/><path d="M83 46q13 7 27-2" fill="none" stroke="#805d2c" stroke-width="2"/></svg></div><div class="game-card-body"><span class="game-status-live">PLAY NOW</span><h4>Chess</h4><p>Play a full rules-based game against the computer.</p><button class="game-launch-button" id="games-open-chess" type="button">Play Chess</button></div></article>
-     <article class="game-card"><div class="game-card-art draughts-art"><svg viewBox="0 0 180 110" role="img" aria-label="Draughts board and playing pieces"><g transform="translate(48 10)"><rect width="84" height="84" rx="5" fill="#e8d5b2"/><path fill="#49364a" d="M0 0h21v21H0zm42 0h21v21H42zM21 21h21v21H21zm42 0h21v21H63zM0 42h21v21H0zm42 0h21v21H42zM21 63h21v21H21zm42 0h21v21H63z"/><g stroke="#f6e8d0" stroke-width="2"><circle cx="10.5" cy="10.5" r="7" fill="#a84d42"/><circle cx="52.5" cy="31.5" r="7" fill="#a84d42"/><circle cx="31.5" cy="52.5" r="7" fill="#253a58"/><circle cx="73.5" cy="73.5" r="7" fill="#253a58"/></g><circle cx="73.5" cy="73.5" r="3" fill="#f4d27e"/></g></svg></div><div class="game-card-body"><span class="game-status-soon">IN DEVELOPMENT</span><h4>Draughts</h4><p>Plan your captures and aim to crown your pieces.</p><button class="game-launch-button" type="button" disabled>Coming soon</button></div></article>
+     <article class="game-card"><div class="game-card-art draughts-art"><svg viewBox="0 0 180 110" role="img" aria-label="Draughts board and playing pieces"><g transform="translate(48 10)"><rect width="84" height="84" rx="5" fill="#e8d5b2"/><path fill="#49364a" d="M0 0h21v21H0zm42 0h21v21H42zM21 21h21v21H21zm42 0h21v21H63zM0 42h21v21H0zm42 0h21v21H42zM21 63h21v21H21zm42 0h21v21H63z"/><g stroke="#f6e8d0" stroke-width="2"><circle cx="10.5" cy="10.5" r="7" fill="#a84d42"/><circle cx="52.5" cy="31.5" r="7" fill="#a84d42"/><circle cx="31.5" cy="52.5" r="7" fill="#253a58"/><circle cx="73.5" cy="73.5" r="7" fill="#253a58"/></g><circle cx="73.5" cy="73.5" r="3" fill="#f4d27e"/></g></svg></div><div class="game-card-body"><span class="game-status-live">PLAY NOW</span><h4>Draughts</h4><p>Play classic checkers against the computer with compulsory captures.</p><button class="game-launch-button" id="games-open-draughts" type="button">Play Draughts</button></div></article>
      <article class="game-card"><div class="game-card-art ttt-art"><svg viewBox="0 0 180 110" role="img" aria-label="Tic-Tac-Toe board with X and O"><g stroke="#b6f1e6" stroke-width="5" stroke-linecap="round"><path d="M68 20v70M112 20v70M46 42h88M46 68h88"/></g><g fill="none" stroke-width="6"><circle cx="57" cy="31" r="9" stroke="#f2c875"/><path d="m78 48 18 18m0-18L78 66" stroke="#d8f4ff"/><circle cx="124" cy="79" r="9" stroke="#f2c875"/></g></svg></div><div class="game-card-body"><span class="game-status-live">PLAY NOW</span><h4>Tic-Tac-Toe</h4><p>Quick strategy game against the computer or a friend beside you.</p><button class="game-launch-button" id="games-open-ttt" type="button">Play Tic-Tac-Toe</button></div></article>
      <article class="game-card"><div class="game-card-art brain-art"><svg viewBox="0 0 180 110" role="img" aria-label="Brain puzzle illustration"><path d="M89 22c-9-13-27-7-28 6-13-2-21 12-14 23-10 10-4 26 8 28 2 13 18 17 27 7 3-3 5-8 7-12z" fill="#f1b4cf" stroke="#ffe1ed" stroke-width="2"/><path d="M91 22c9-13 27-7 28 6 13-2 21 12 14 23 10 10 4 26-8 28-2 13-18 17-27 7-3-3-5-8-7-12z" fill="#c7a9f3" stroke="#eadcff" stroke-width="2"/><path d="M90 22v52M67 34q14 3 10 17m-20 3q15-4 18 10m40-30q-14 3-10 17m20 3q-15-4-18 10" fill="none" stroke="#795d9c" stroke-width="2" stroke-linecap="round"/><path d="m35 25 5-8 5 8 8 5-8 5-5 8-5-8-8-5zm105 45 4-6 4 6 6 4-6 4-4 6-4-6-6-4z" fill="#f4d27e"/></svg></div><div class="game-card-body"><span class="game-status-soon">IN DEVELOPMENT</span><h4>Brain Games</h4><p>Word puzzles, memory challenges and number quizzes.</p><button class="game-launch-button" type="button" disabled>Coming soon</button></div></article>
     </div>
@@ -1221,6 +1234,12 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
      <p class="games-turn-message" id="games-chess-status" aria-live="polite">Your turn — White to move.</p>
      <div class="games-chess-board" id="games-chess-board" role="group" aria-label="Chess board"></div>
      <div class="games-ttt-actions"><button class="game-launch-button" id="games-chess-reset" type="button">New Game</button><span>Practice only · No cash value or wallet rewards.</span></div>
+    </section>
+    <section class="games-play-panel games-draughts-panel" id="games-draughts-panel" hidden>
+     <div class="games-play-header"><div><h3>♟ Draughts vs Computer</h3><p>Classic 8×8 checkers · You play Red</p></div><button class="games-close-button" id="games-draughts-close" type="button" aria-label="Close Draughts">×</button></div>
+     <p class="games-turn-message" id="games-draughts-status" aria-live="polite">Your turn — Red moves first.</p>
+     <div class="games-draughts-board" id="games-draughts-board" role="group" aria-label="Draughts board"></div>
+     <div class="games-ttt-actions"><button class="game-launch-button" id="games-draughts-reset" type="button">New Game</button><span>Practice only · No cash value or wallet rewards.</span></div>
     </section>
     <div class="games-section-heading"><div><h3>Online Tic-Tac-Toe</h3><p>Challenge another active NovaHub member. Your official points count only after a verified game is completed.</p></div></div>
     <div class="games-info-panel games-online-score"><div><span class="games-muted-note">MY GAME POINTS</span><strong id="games-total-points">0</strong><small>Competition points · No cash value</small></div><div><span class="games-muted-note">HOW TO EARN</span><strong>10 / 5</strong><small>Win / draw · Loss: 0</small></div></div>
@@ -3198,6 +3217,7 @@ loadDashboard();
 </script>
 
 <script type="module" src="./chess-game.js"></script>
+<script type="module" src="./draughts-game.js"></script>
 <script type="module" src="./games-online.js"></script>
 </body>
 </html>
