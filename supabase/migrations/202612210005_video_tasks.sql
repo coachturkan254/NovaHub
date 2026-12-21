@@ -28,6 +28,31 @@ create table if not exists public.video_task_catalog (
 create index if not exists video_task_catalog_active_order_idx
   on public.video_task_catalog(task_key,is_active,display_order);
 
+-- Initial curated set: 8 YouTube clips and 8 TikTok posts.
+-- YouTube embeds are limited to the first 60 seconds; TikTok clips are embedded from TikTok.
+-- Speaker names are unique across both collections.
+insert into public.video_task_catalog
+  (task_key,provider,video_id,video_url,speaker_name,video_title,duration_seconds,display_order,is_active)
+values
+  ('youtube','youtube','IEkT-YatPnM','https://www.youtube.com/watch?v=IEkT-YatPnM','Jack Ma','Jack Ma: Lessons from building Alibaba',60,1,true),
+  ('youtube','youtube','gNfCeDjE9xI','https://www.youtube.com/watch?v=gNfCeDjE9xI','Vusi Thembekwayo','Be patient, start small and think big',60,2,true),
+  ('youtube','youtube','ogeT2UngxPg','https://www.youtube.com/watch?v=ogeT2UngxPg','Simon Sinek','The power of finding your WHY',60,3,true),
+  ('youtube','youtube','QVGk_jwyBXI','https://www.youtube.com/watch?v=QVGk_jwyBXI','T.D. Jakes','Building a vision from the ground up',60,4,true),
+  ('youtube','youtube','xFFs9UgOAlE','https://www.youtube.com/watch?v=xFFs9UgOAlE','Mark Zuckerberg','Ideas become clear as you work on them',60,5,true),
+  ('youtube','youtube','foWMmY3xSuk','https://www.youtube.com/watch?v=foWMmY3xSuk','Peter Jones','How entrepreneurs build successful businesses',60,6,true),
+  ('youtube','youtube','K2h_GIP019c','https://www.youtube.com/watch?v=K2h_GIP019c','Duncan Bannatyne','Wake up and change your life',60,7,true),
+  ('youtube','youtube','UF8uR6Z6KLc','https://www.youtube.com/watch?v=UF8uR6Z6KLc','Steve Jobs','Stay hungry, stay foolish',60,8,true),
+  ('tiktok','tiktok','7643500066883357965','https://www.tiktok.com/@garyvee/video/7643500066883357965','Gary Vaynerchuk','Whoever provides the most value wins',60,1,true),
+  ('tiktok','tiktok','7695669365630323990','https://www.tiktok.com/@thereal_kiyosaki/video/7695669365630323990','Robert Kiyosaki','If you are young and broke, learn financial education',67,2,true),
+  ('tiktok','tiktok','7210115149775064326','https://www.tiktok.com/@melrobbins/video/7210115149775064326','Mel Robbins','You can learn to become more present',60,3,true),
+  ('tiktok','tiktok','7717073586292362526','https://www.tiktok.com/@patrickbetdavid/video/7717073586292362526','Patrick Bet-David','Never underestimate the power of great leadership',60,4,true),
+  ('tiktok','tiktok','7711248734369221919','https://www.tiktok.com/@etthehiphoppreacher/video/7711248734369221919','Eric Thomas','There is a stronger version of you waiting to emerge',60,5,true),
+  ('tiktok','tiktok','7657638794463677727','https://www.tiktok.com/@tonyrobbins/video/7657638794463677727','Tony Robbins','Take ownership of the meaning you give things',60,6,true),
+  ('tiktok','tiktok','7716505736175553806','https://www.tiktok.com/@grantcardone/video/7716505736175553806','Grant Cardone','Success is strategy, not luck',60,7,true),
+  ('tiktok','tiktok','7463227446360280350','https://www.tiktok.com/@lisa2motivate/video/7463227446360280350','Lisa Nichols','Falling is not failure: learn to fail forward',60,8,true)
+on conflict (task_key,provider,video_id) do nothing;
+
+
 alter table public.video_task_catalog enable row level security;
 drop policy if exists "Members can read active video tasks" on public.video_task_catalog;
 create policy "Members can read active video tasks"
