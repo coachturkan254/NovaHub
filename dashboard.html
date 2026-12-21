@@ -2143,7 +2143,7 @@ async function loadVideoTasks(taskKey){
   if(sessionError)throw sessionError;if(!session)throw new Error("Please sign in again.");
   if(!currentMemberProfile){
    const {data:profile,error}=await supabase.from("profiles").select("country,account_status,currency").eq("id",session.user.id).single();
-   if(error)throw error;currentMemberProfile=profile;
+   if(error)throw error;currentMemberProfile=profile;updateCountryTeachingLabel(currentMemberProfile);
   }
   const schedule=await getTaskScheduleStatus(taskKey);
   const scheduleDate=schedule.schedule_date||getNairobiScheduleDate();
@@ -2823,7 +2823,7 @@ async function loadHotelReviews(force=false){
   if(!currentMemberProfile){
    const {data:profile,error:profileError}=await supabase.from("profiles").select("country,account_status").eq("id",session.user.id).single();
    if(profileError)throw profileError;
-   currentMemberProfile=profile;
+   currentMemberProfile=profile;updateCountryTeachingLabel(currentMemberProfile);
   }
   if(currentMemberProfile.account_status!=="active"){
    list.innerHTML='<div class="hotel-review-empty">Your account must be active before you can earn from Hotel Reviews.</div>';
@@ -2930,7 +2930,7 @@ async function loadAppReviews(force=false){
   if(!currentMemberProfile){
    const {data:profile,error:profileError}=await supabase.from("profiles").select("country,account_status").eq("id",session.user.id).single();
    if(profileError)throw profileError;
-   currentMemberProfile=profile;
+   currentMemberProfile=profile;updateCountryTeachingLabel(currentMemberProfile);
   }
   if(currentMemberProfile.account_status!=="active"){
    list.innerHTML='<div class="app-review-empty">Your account must be active before you can earn from App Reviews.</div>';
@@ -3246,7 +3246,7 @@ async function loadChattingTasks(){
    if(!session)throw new Error("Please sign in again.");
    const {data:profile,error:profileError}=await supabase.from("profiles").select("country,account_status").eq("id",session.user.id).single();
    if(profileError)throw profileError;
-   currentMemberProfile=profile;
+   currentMemberProfile=profile;updateCountryTeachingLabel(currentMemberProfile);
   }
   if(currentMemberProfile.account_status!=="active"){
    list.innerHTML='<div class="task-empty">Your account must be active before you can access and submit tasks.</div>';
@@ -3697,7 +3697,7 @@ async function loadDashboard(){
   const {data:profile,error}=await supabase.from("profiles").select("*").eq("id",user.id).single();
   if(error)throw error;
 
-  currentMemberProfile=profile;
+  currentMemberProfile=profile;updateCountryTeachingLabel(currentMemberProfile);
   $("settings-username").value=profile.username||"";
   $("settings-phone").value=profile.phone||"";
   $("settings-email").value=user.email||profile.email||"";
