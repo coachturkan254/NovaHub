@@ -79,7 +79,7 @@ begin
       or (v_my_gender = 'man' and 'men' = any(dating.interested_in))
       or (v_my_gender = 'non-binary' and 'non-binary' = any(dating.interested_in))
     )
-  order by dating.updated_at desc nulls last
+  order by candidate.username asc
   limit 100;
 end;
 $$;
