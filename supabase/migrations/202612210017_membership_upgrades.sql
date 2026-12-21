@@ -50,6 +50,7 @@ begin
  if v_tier not in ('silver','gold','platinum') then raise exception 'Choose a valid membership package.'; end if;
  v_base:=case v_tier when 'silver' then 500 when 'gold' then 750 else 1000 end;
  if v_currency<>v_profile_currency then raise exception 'The payment currency must match your registered account currency.'; end if;
+ if v_currency<>'KES' then raise exception 'This M-Pesa Till currently accepts KES payments only. Please contact support for a local payment method.'; end if;
  if p_quoted_amount is null or p_quoted_amount<=0 or p_exchange_rate is null or p_exchange_rate<=0 then raise exception 'The converted package price is invalid. Refresh and try again.'; end if;
  if abs(p_quoted_amount-(v_base*p_exchange_rate))>greatest(0.02,v_base*p_exchange_rate*0.002) then raise exception 'The converted package price does not match the submitted exchange-rate quote. Refresh and try again.'; end if;
  if length(v_ref)<8 or length(v_ref)>24 then raise exception 'Enter a valid M-Pesa transaction code.'; end if;
