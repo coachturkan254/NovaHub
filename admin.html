@@ -75,7 +75,7 @@ h1{font-size:clamp(24px,4vw,34px);margin:0 0 8px}.intro{color:var(--muted);font-
   </div>
   <div class="loan-admin-toolbar">
    <select id="loan-status-filter" aria-label="Filter loan applications">
-    <option value="all">All loan statuses</option><option value="pending_fee_verification">Fee verification pending</option><option value="pending_review">Awaiting loan decision</option><option value="approved">Approved — not disbursed</option><option value="disbursed">Disbursed / repayment due</option><option value="completed">Completed</option><option value="rejected">Rejected</option>
+    <option value="all">All loan statuses</option><option value="pending_fee_verification">Fee verification pending</option><option value="pending_review">Awaiting loan decision</option><option value="approved">Approved — not disbursed</option><option value="disbursed">Disbursed / repayment due</option><option value="overdue">Overdue</option><option value="completed">Completed</option><option value="rejected">Rejected</option>
    </select>
    <input id="loan-search" type="search" placeholder="Search borrower, phone or M-Pesa code">
   </div>
@@ -257,7 +257,8 @@ function renderLoans(){
  const filtered=loanRows.filter(r=>{
   const p=loanProfileMap[r.user_id]||{};
   const hay=[p.username,p.phone,p.country,r.payment_reference,r.disbursement_reference,r.id].join(" ").toLowerCase();
-  return (filter==="all"||r.status===filter)&&(!term||hay.includes(term));
+  const overdue=r.status==="disbursed"&&r.due_at&&new Date(r.due_at)<new Date();
+  return (filter==="all"||(filter==="overdue"?!!overdue:r.status===filter))&&(!term||hay.includes(term));
  });
  if(!filtered.length){body.innerHTML='<tr><td colspan="10" class="empty">No loan applications found.</td></tr>';return;}
  body.innerHTML=filtered.map(r=>{
@@ -273,12 +274,13 @@ function renderLoans(){
    actions='<button class="btn primary" data-loan-action="repay" data-id="'+r.id+'">Record repayment</button>';
   }
   const due=r.due_at?new Date(r.due_at).toLocaleDateString():"—";
+  const statusLabel=r.status==="disbursed"&&r.due_at&&new Date(r.due_at)<new Date()?"OVERDUE":r.status.replaceAll("_"," ");
   return '<tr><td><strong>'+escapeHtml(p.username||"Member")+'</strong><br><span class="muted">'+escapeHtml(p.phone||"No phone")+'</span><br><span class="muted">'+escapeHtml(p.country||"")+'</span></td>'+
    '<td class="amount">'+escapeHtml(money(r.principal,r.currency))+'<br><span class="muted">'+Number(r.repayment_days)+' days</span></td>'+
    '<td>'+Number(r.interest_rate).toFixed(2)+'% · '+escapeHtml(money(r.interest_amount,r.currency))+'<br><span class="muted">Fee: '+escapeHtml(money(r.processing_fee,r.currency))+'</span></td>'+
    '<td class="amount">'+escapeHtml(money(r.total_repayment,r.currency))+'</td>'+
    '<td><strong>'+escapeHtml(r.payment_reference)+'</strong><br><span class="loan-admin-status">'+escapeHtml(r.fee_status.replaceAll("_"," "))+'</span></td>'+
-   '<td><span class="loan-admin-status">'+escapeHtml(r.status.replaceAll("_"," "))+'</span><br><span class="muted">'+escapeHtml(new Date(r.requested_at).toLocaleString())+'</span></td>'+
+   '<td><span class="loan-admin-status">'+escapeHtml(statusLabel)+'</span><br><span class="muted">'+escapeHtml(new Date(r.requested_at).toLocaleString())+'</span></td>'+
    '<td>'+escapeHtml(money(r.repaid_amount,r.currency))+'<br><strong>'+escapeHtml(money(outstanding,r.currency))+'</strong></td>'+
    '<td>'+escapeHtml(due)+'</td><td>'+escapeHtml(r.disbursement_reference||"—")+'</td><td><div class="loan-admin-actions">'+actions+'</div></td></tr>';
  }).join("");
