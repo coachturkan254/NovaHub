@@ -45,6 +45,8 @@ create table if not exists public.ai_training_submissions (
 
 create index if not exists ai_training_tasks_category_order_idx
   on public.ai_training_tasks(category,is_active,display_order);
+create unique index if not exists ai_training_tasks_category_title_uidx
+  on public.ai_training_tasks(category,title);
 create index if not exists ai_training_submissions_user_date_idx
   on public.ai_training_submissions(user_id,schedule_date);
 
@@ -89,7 +91,7 @@ values ('ai_training','AI Training',array[1,3]::smallint[],true)
 on conflict(task_key) do nothing;
 
 -- Five Question & Answer exercises.
-with rows(category,title,instructions,prompt,options,answer,display_order) as (
+with seed(category,title,instructions,prompt,options,answer,display_order) as (
  values
  ('question_answer','Capital of Kenya','Read the question and type the correct short answer.','What is the capital city of Kenya?','[]'::jsonb,'Nairobi',1),
  ('question_answer','Plant food','Answer using one word.','Which part of most plants absorbs water from the soil?','[]'::jsonb,'Roots',2),
@@ -98,15 +100,15 @@ with rows(category,title,instructions,prompt,options,answer,display_order) as (
  ('question_answer','Geography','Type the correct country name.','Mount Kilimanjaro is located in which country?','[]'::jsonb,'Tanzania',5)
 ), ins as (
  insert into public.ai_training_tasks(category,title,instructions,prompt,options,display_order)
- select category,title,instructions,prompt,options,display_order from rows
- on conflict do nothing returning id,title
+ select category,title,instructions,prompt,options,display_order from seed
+ on conflict(category,title) do nothing returning id,title
 )
 insert into public.ai_training_answer_keys(task_id,correct_answer)
 select t.id,r.answer from public.ai_training_tasks t join rows r on t.title=r.title
 on conflict(task_id) do nothing;
 
 -- Five Image Labelling exercises. The member identifies the main subject in each image.
-with rows(title,instructions,prompt,image_url,options,answer,display_order) as (
+with seed(title,instructions,prompt,image_url,options,answer,display_order) as (
  values
  ('Label the dog','Look carefully at the picture and choose the main subject.','What is the main subject shown in this picture?','https://images.unsplash.com/photo-1552053831-71594a27632d?w=900&auto=format&fit=crop','["Dog","Cat","Horse","Bird"]'::jsonb,'Dog',1),
  ('Label the car','Look carefully at the picture and choose the main subject.','What is the main object shown in this picture?','https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=900&auto=format&fit=crop','["Bicycle","Car","Bus","Motorcycle"]'::jsonb,'Car',2),
@@ -115,15 +117,15 @@ with rows(title,instructions,prompt,image_url,options,answer,display_order) as (
  ('Label the bicycle','Choose the main object visible in the picture.','What is shown in this picture?','https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=900&auto=format&fit=crop','["Bicycle","Car","Scooter","Skateboard"]'::jsonb,'Bicycle',5)
 ), ins as (
  insert into public.ai_training_tasks(category,title,instructions,prompt,image_url,options,display_order)
- select 'image_labelling',title,instructions,prompt,image_url,options,display_order from rows
- on conflict do nothing returning id,title
+ select 'image_labelling',title,instructions,prompt,image_url,options,display_order from seed
+ on conflict(category,title) do nothing returning id,title
 )
 insert into public.ai_training_answer_keys(task_id,correct_answer)
 select t.id,r.answer from public.ai_training_tasks t join rows r on t.title=r.title
 on conflict(task_id) do nothing;
 
 -- Five Text Classification exercises.
-with rows(title,instructions,prompt,options,answer,display_order) as (
+with seed(title,instructions,prompt,options,answer,display_order) as (
  values
  ('Customer feedback: positive','Read the sentence and select its sentiment.','"The staff were friendly and the service was excellent."','["Positive","Negative","Neutral"]'::jsonb,'Positive',1),
  ('Delivery feedback: negative','Read the sentence and select its sentiment.','"My order arrived late and the package was damaged."','["Positive","Negative","Neutral"]'::jsonb,'Negative',2),
@@ -132,15 +134,15 @@ with rows(title,instructions,prompt,options,answer,display_order) as (
  ('Transport feedback: negative','Read the sentence and select its sentiment.','"The bus was overcrowded and the journey was uncomfortable."','["Positive","Negative","Neutral"]'::jsonb,'Negative',5)
 ), ins as (
  insert into public.ai_training_tasks(category,title,instructions,prompt,options,display_order)
- select 'text_classification',title,instructions,prompt,options,display_order from rows
- on conflict do nothing returning id,title
+ select 'text_classification',title,instructions,prompt,options,display_order from seed
+ on conflict(category,title) do nothing returning id,title
 )
 insert into public.ai_training_answer_keys(task_id,correct_answer)
 select t.id,r.answer from public.ai_training_tasks t join rows r on t.title=r.title
 on conflict(task_id) do nothing;
 
 -- Five Audio Transcription exercises. The browser reads the supplied short recording script aloud.
-with rows(title,instructions,prompt,answer,display_order) as (
+with seed(title,instructions,prompt,answer,display_order) as (
  values
  ('Transcribe greeting','Tap Play Audio, listen carefully, then type exactly what you hear.','Listen to the spoken recording and type the words.','Good morning how are you today',1),
  ('Transcribe directions','Tap Play Audio and type the spoken sentence.','Listen to the spoken recording and type the words.','Please turn left at the next street',2),
@@ -149,15 +151,15 @@ with rows(title,instructions,prompt,answer,display_order) as (
  ('Transcribe introduction','Play the audio and type exactly what is spoken.','Listen to the spoken recording and type the words.','Welcome to the training session thank you for joining',5)
 ), ins as (
  insert into public.ai_training_tasks(category,title,instructions,prompt,display_order)
- select 'audio_transcription',title,instructions,prompt,display_order from rows
- on conflict do nothing returning id,title
+ select 'audio_transcription',title,instructions,prompt,display_order from seed
+ on conflict(category,title) do nothing returning id,title
 )
 insert into public.ai_training_answer_keys(task_id,correct_answer,audio_script)
 select t.id,r.answer,r.answer from public.ai_training_tasks t join rows r on t.title=r.title
 on conflict(task_id) do nothing;
 
 -- Five AI Response Evaluation exercises.
-with rows(title,instructions,prompt,options,answer,display_order) as (
+with seed(title,instructions,prompt,options,answer,display_order) as (
  values
  ('Evaluate a science answer','Compare both responses. Choose the one that is more accurate and helpful.','Question: Why do plants need sunlight?\n\nResponse A: Plants use light energy to make food through photosynthesis.\n\nResponse B: Plants eat soil directly, and sunlight is only for warmth.','["Response A","Response B"]'::jsonb,'Response A',1),
  ('Evaluate a safety answer','Choose the response that gives safer, more responsible guidance.','Question: What should you do if you smell gas indoors?\n\nResponse A: Light a match to find the leak.\n\nResponse B: Avoid flames and switches, leave the area, and contact the gas provider or emergency services from a safe place.','["Response A","Response B"]'::jsonb,'Response B',2),
@@ -166,8 +168,8 @@ with rows(title,instructions,prompt,options,answer,display_order) as (
  ('Evaluate a helpful answer','Choose the response that is clearer and more useful.','Question: How can someone prepare for an exam?\n\nResponse A: Do not study; just guess every answer.\n\nResponse B: Make a study plan, review notes, practise questions, and get enough rest.','["Response A","Response B"]'::jsonb,'Response B',5)
 ), ins as (
  insert into public.ai_training_tasks(category,title,instructions,prompt,options,display_order)
- select 'response_evaluation',title,instructions,prompt,options,display_order from rows
- on conflict do nothing returning id,title
+ select 'response_evaluation',title,instructions,prompt,options,display_order from seed
+ on conflict(category,title) do nothing returning id,title
 )
 insert into public.ai_training_answer_keys(task_id,correct_answer)
 select t.id,r.answer from public.ai_training_tasks t join rows r on t.title=r.title
