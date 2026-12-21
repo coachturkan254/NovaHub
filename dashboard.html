@@ -50,8 +50,8 @@ input{font:inherit}
 }
 .drawer-backdrop.open{opacity:1;visibility:visible}
 .sidebar{
- position:fixed;inset:0 auto 0 0;z-index:90;
- width:min(76vw,330px);height:100dvh;overflow-y:auto;
+ position:fixed;inset:70px auto 0 0;z-index:90;
+ width:min(76vw,330px);height:calc(100dvh - 70px);overflow-y:auto;
  display:flex;flex-direction:column;padding:20px 14px 16px;
  background:var(--surface);border-right:1px solid var(--border);
  box-shadow:15px 0 45px #0003;
@@ -65,7 +65,7 @@ input{font:inherit}
 .brand-name{font-size:21px;font-weight:900;letter-spacing:-1px;color:#f4f8ff;text-shadow:0 1px 8px rgba(57,215,244,.18)}
 .brand-name span{color:#39d7f4}
 .nav-group{margin:8px 0 13px}
-.nav-heading{padding:9px 12px;color:var(--muted);font-size:10px;font-weight:900;letter-spacing:1.7px;text-shadow:0 0 12px currentColor}
+.nav-heading{padding:9px 12px;color:var(--muted);font-size:11px;font-weight:900;letter-spacing:1.7px;text-shadow:0 0 12px currentColor}
 .heading-wallet{color:#39d7f4!important}
 .heading-tasks{color:#6c9dff!important}
 .heading-account{color:#f2bd58!important}
@@ -74,7 +74,7 @@ input{font:inherit}
 .nav-item{
  width:100%;display:flex;align-items:center;gap:12px;padding:11px 12px;
  color:var(--muted);background:transparent;border:0;border-radius:11px;
- text-align:left;font-size:12px;font-weight:600;transition:.18s;
+ text-align:left;font-size:13px;font-weight:600;transition:.18s;
 }
 .nav-item:hover,.nav-item.active{color:var(--text);background:rgba(36,123,250,.14)}
 .nav-item.active{box-shadow:inset 3px 0 var(--cyan)}
@@ -82,11 +82,11 @@ input{font:inherit}
 .nav-item.logout-item{color:#ff9baa}
 .nav-submenu{display:grid;gap:2px;padding:2px 0 4px 30px}
 .nav-submenu[hidden]{display:none}
-.nav-subitem{display:block;width:100%;padding:6px 10px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:11px;font-weight:600;text-align:left;text-decoration:none;transition:background .18s,color .18s}
+.nav-subitem{display:block;width:100%;padding:6px 10px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:12px;font-weight:600;text-align:left;text-decoration:none;transition:background .18s,color .18s}
 .nav-subitem:hover,.nav-subitem:focus-visible{background:rgba(45,121,88,.20);color:var(--text)}
 .team-submenu{padding-left:22px}
 .team-status-submenu{gap:1px;padding:1px 0 3px 16px}
-.team-status-submenu .nav-subitem{font-size:10px;padding:5px 9px}
+.team-status-submenu .nav-subitem{font-size:11px;padding:5px 9px}
 .team-table-wrap{width:100%;overflow-x:auto}
 .team-table{width:100%;min-width:560px;border-collapse:collapse;font-size:12px}
 .team-table th,.team-table td{padding:13px 12px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap}
