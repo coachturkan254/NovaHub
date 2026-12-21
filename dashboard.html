@@ -1434,7 +1434,8 @@ async function loadHotelReviews(force=false){
    hotelReviewsLoaded=true;return;
   }
   const fallbackHotelImage=hotels.find(item=>item.image_url)?.image_url||"";
-  list.innerHTML=(schedule.is_scheduled_today?sessionCountdownHtml(schedule,"Hotel Reviews"):'<div class="schedule-locked-message">Hotel Reviews are visible, but review controls are disabled until the next scheduled session.</div>')+hotels.map(hotel=>{
+  const hotelAllDone=schedule.is_scheduled_today&&hotels.length>0&&hotels.every(item=>completed.get(item.id)?.claimed_at);
+  list.innerHTML=(schedule.is_scheduled_today?(hotelAllDone?"":sessionCountdownHtml(schedule,"Hotel Reviews")):'<div class="schedule-locked-message">Hotel Reviews are visible, but review controls are disabled until the next scheduled session.</div>')+hotels.map(hotel=>{
    const previous=completed.get(hotel.id);
    const done=previous?.claimed_at;
    const image=hotel.image_url?'<img class="hotel-review-photo" src="'+taskEscape(hotel.image_url)+'" alt="'+taskEscape(hotel.hotel_name)+'" loading="lazy" onerror="this.onerror=null;this.src=\''+taskEscape(fallbackHotelImage)+'\'">':'<img class="hotel-review-photo" src="'+taskEscape(fallbackHotelImage)+'" alt="'+taskEscape(hotel.hotel_name)+'" loading="lazy">';
@@ -1501,7 +1502,7 @@ async function loadHotelReviews(force=false){
     }
    });
   });
-  if(!schedule.is_scheduled_today||(hotels.length>0&&hotels.every(item=>completed.get(item.id)?.claimed_at)))appendCategoryCountdown(list,schedule,"Hotel Reviews");
+  if(!schedule.is_scheduled_today||hotelAllDone)appendCategoryCountdown(list,schedule,"Hotel Reviews");
   hotelReviewsLoaded=true;
  }catch(error){
   list.innerHTML='<div class="hotel-review-empty">'+taskEscape(error.message||"Could not load hotel listings.")+'</div>';
@@ -1530,7 +1531,7 @@ async function loadAppReviews(force=false){
   const scheduleDate=schedule.schedule_date||getNairobiScheduleDate();
   const [{data:apps,error:appsError},{data:submissions,error:submissionError}]=await Promise.all([
    supabase.from("app_review_apps").select("id,app_name,description,icon_url").eq("is_active",true).order("display_order").order("app_name"),
-   supabase.from("app_review_submissions").select("id,app_id,rating,review_text,claimed_at,schedule_date").eq("user_id",session.user.id).eq("schedule_date",schedule.schedule_date)
+   supabase.from("app_review_submissions").select("id,app_id,rating,review_text,claimed_at,schedule_date").eq("user_id",session.user.id).eq("schedule_date",scheduleDate)
   ]);
   if(appsError)throw appsError;
   if(submissionError)throw submissionError;
@@ -1539,7 +1540,8 @@ async function loadAppReviews(force=false){
    list.innerHTML='<div class="app-review-empty">App listings are being prepared. Please check again soon.</div>';
    appReviewsLoaded=true;return;
   }
-  list.innerHTML=(schedule.is_scheduled_today?sessionCountdownHtml(schedule,"App Reviews"):'<div class="schedule-locked-message">App Reviews are visible, but review controls are disabled until the next scheduled session.</div>')+apps.map(app=>{
+  const appAllDone=schedule.is_scheduled_today&&apps.length>0&&apps.every(item=>completed.get(item.id)?.claimed_at);
+  list.innerHTML=(schedule.is_scheduled_today?(appAllDone?"":sessionCountdownHtml(schedule,"App Reviews")):'<div class="schedule-locked-message">App Reviews are visible, but review controls are disabled until the next scheduled session.</div>')+apps.map(app=>{
    const previous=completed.get(app.id);
    const done=previous?.claimed_at;
    const icon=app.icon_url?'<img src="'+taskEscape(app.icon_url)+'" alt="" loading="lazy" onerror="this.style.display=\'none\';this.parentElement.textContent=\'📱\'">':'📱';
@@ -1606,7 +1608,7 @@ async function loadAppReviews(force=false){
     }
    });
   });
-  if(!schedule.is_scheduled_today||(apps.length>0&&apps.every(item=>completed.get(item.id)?.claimed_at)))appendCategoryCountdown(list,schedule,"App Reviews");
+  if(!schedule.is_scheduled_today||appAllDone)appendCategoryCountdown(list,schedule,"App Reviews");
   appReviewsLoaded=true;
  }catch(error){
   list.innerHTML='<div class="app-review-empty">'+taskEscape(error.message||"Could not load app listings.")+'</div>';
