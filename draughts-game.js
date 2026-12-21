@@ -74,11 +74,13 @@ if (!panel || !openButton) {
       boardEl.appendChild(sq);
     }
   }
-  function endCheck() {
-    const red=board.flat().filter(p=>p?.side==="red").length;
-    const black=board.flat().filter(p=>p?.side==="black").length;
-    if(!red||!allMoves(board,"red").length){over=true;setStatus("Game over — Computer wins.");return true;}
-    if(!black||!allMoves(board,"black").length){over=true;setStatus("Game over — You win!");return true;}
+  function endCheck(nextSide) {
+    const remaining=board.flat().filter(p=>p?.side===nextSide).length;
+    if(!remaining||!allMoves(board,nextSide).length) {
+      over=true;
+      setStatus(nextSide==="black" ? "You win!" : "Game over — Computer wins.");
+      return true;
+    }
     return false;
   }
   function apply(move) {
