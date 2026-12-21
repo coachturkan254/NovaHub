@@ -1490,8 +1490,9 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
 
   <!-- PROFILE AND SETTINGS -->
   <section class="view" id="view-profile">
-   <div class="welcome"><h2>My <span>Profile</span></h2><p>Your registered information.</p></div>
-   <div class="panel"><h3>Personal information</h3><div class="profile-list">
+   <div class="welcome"><h2>My <span>Profile</span></h2><p>Your registered information and membership details.</p></div>
+   <div class="panel" style="max-width:720px;text-align:center;margin-bottom:16px"><div style="width:116px;height:116px;margin:0 auto 14px;border-radius:50%;overflow:hidden;border:3px solid var(--blue);background:var(--surface2);display:grid;place-items:center"><img id="profile-photo-preview" alt="Your profile photo" hidden style="width:100%;height:100%;object-fit:cover"><span id="profile-photo-placeholder" style="font-size:38px;font-weight:800;color:var(--cyan)">N</span></div><h3 id="profile-display-username" style="font-size:19px;margin-bottom:14px">Member</h3><div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap"><button class="primary-button" id="change-photo" type="button">Upload / Change Photo</button><button class="primary-button" id="save-profile-photo" type="button" disabled style="background:var(--surface2);color:var(--text)">Save Photo</button></div><p id="profile-photo-message" style="font-size:12px;color:var(--muted);margin-top:12px">Choose a JPG, PNG or WebP picture (maximum 4 MB).</p></div>
+   <div class="panel" style="max-width:720px;margin-bottom:16px"><h3>Personal information</h3><div class="profile-list">
     <div class="profile-item"><span>Username</span><strong id="profile-username">—</strong></div>
     <div class="profile-item"><span>Email</span><strong id="profile-email">—</strong></div>
     <div class="profile-item"><span>Phone</span><strong id="profile-phone">—</strong></div>
@@ -1499,7 +1500,8 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
     <div class="profile-item"><span>Currency</span><strong id="profile-currency">—</strong></div>
     <div class="profile-item"><span>Account status</span><strong id="profile-status">—</strong></div>
     <div class="profile-item"><span>Member since</span><strong id="profile-created">—</strong></div>
-   </div><div style="margin-top:17px"><button class="primary-button" id="change-photo">Choose profile photo</button></div></div>
+   </div></div>
+   <div class="panel" style="max-width:720px"><h3>Upline / Sponsor</h3><div class="profile-list"><div class="profile-item"><span>Invited by</span><strong id="profile-upline">Loading…</strong></div></div><p style="font-size:12px;color:var(--muted);margin-top:12px">This is the Nova Hub member who invited you to join.</p></div>
   </section>
 
   <section class="view" id="view-settings">
@@ -3134,26 +3136,37 @@ const countryFlags={
  "United States":"🇺🇸","United Kingdom":"🇬🇧",Canada:"🇨🇦",India:"🇮🇳"
 };
 
+let pendingProfilePhoto=null;
 function setProfilePhoto(src){
- $("profile-button").innerHTML=src
-  ?`<img src="${src}" alt="Profile photo">`
-  :`<span>${($("side-username").textContent||"N").charAt(0).toUpperCase()}</span>`;
- $("side-avatar").innerHTML=src
-  ?`<img src="${src}" alt="Profile photo">`
-  :($("side-username").textContent||"N").charAt(0).toUpperCase();
+ $("profile-button").innerHTML=src?`<img src="${src}" alt="Profile photo">`:`<span>${($("side-username").textContent||"N").charAt(0).toUpperCase()}</span>`;
+ $("side-avatar").innerHTML=src?`<img src="${src}" alt="Profile photo">`:($("side-username").textContent||"N").charAt(0).toUpperCase();
+ const preview=$("profile-photo-preview"),placeholder=$("profile-photo-placeholder");
+ if(preview&&placeholder){if(src){preview.src=src;preview.hidden=false;placeholder.hidden=true;}else{preview.removeAttribute("src");preview.hidden=true;placeholder.hidden=false;placeholder.textContent=($("side-username").textContent||"N").charAt(0).toUpperCase();}}
 }
 function choosePhoto(){$("photo-input").click()}
 $("profile-button").addEventListener("click",()=>showView("profile"));
 $("change-photo").addEventListener("click",choosePhoto);
 $("settings-photo").addEventListener("click",choosePhoto);
 $("photo-input").addEventListener("change",()=>{
- const file=$("photo-input").files?.[0];
- if(!file)return;
- if(!file.type.startsWith("image/")){toast("Please choose an image.");return}
+ const file=$("photo-input").files?.[0];if(!file)return;
+ if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)){toast("Please choose a JPG, PNG, WebP or GIF image.");return}
  if(file.size>4*1024*1024){toast("Please choose an image under 4 MB.");return}
- const reader=new FileReader();
- reader.onload=()=>{setProfilePhoto(reader.result);toast("Photo preview updated. Permanent photo storage is not yet connected.")};
+ pendingProfilePhoto=file;const reader=new FileReader();
+ reader.onload=()=>{setProfilePhoto(reader.result);$("save-profile-photo").disabled=false;$("save-profile-photo").style.background="var(--blue)";$("save-profile-photo").style.color="#fff";$("profile-photo-message").textContent="Photo preview ready. Tap Save Photo to keep it on your profile.";};
  reader.readAsDataURL(file);
+});
+$("save-profile-photo").addEventListener("click",async()=>{
+ if(!pendingProfilePhoto){toast("Choose a photo first.");return}
+ const button=$("save-profile-photo"),message=$("profile-photo-message");button.disabled=true;button.textContent="Saving…";
+ try{
+  const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user)throw new Error("Please sign in again.");
+  const ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif"})[pendingProfilePhoto.type],path=user.id+"/avatar."+ext;
+  const {error:uploadError}=await supabase.storage.from("profile-photos").upload(path,pendingProfilePhoto,{upsert:true,contentType:pendingProfilePhoto.type,cacheControl:"3600"});if(uploadError)throw uploadError;
+  const {data:{publicUrl}}=supabase.storage.from("profile-photos").getPublicUrl(path),avatarUrl=publicUrl+"?v="+Date.now();
+  const {error:updateError}=await supabase.from("profiles").update({avatar_url:avatarUrl}).eq("id",user.id);if(updateError)throw updateError;
+  currentMemberProfile={...currentMemberProfile,avatar_url:avatarUrl};setProfilePhoto(avatarUrl);pendingProfilePhoto=null;$("photo-input").value="";message.textContent="Your profile photo has been saved.";toast("Profile photo saved!");
+ }catch(error){message.textContent=error.message||"Unable to save your profile photo.";toast(message.textContent);}
+ finally{button.disabled=!pendingProfilePhoto;button.textContent="Save Photo";}
 });
 
 function dayStartISO(){
@@ -3367,6 +3380,15 @@ async function loadDashboard(){
   $("profile-country").textContent=profile.country||"—";
   $("profile-currency").textContent=profile.currency||"—";
   $("profile-status").textContent=status;
+  $("profile-display-username").textContent=profile.username||"Member";
+  $("profile-photo-placeholder").textContent=(profile.username||"N").charAt(0).toUpperCase();
+  setProfilePhoto(profile.avatar_url||null);
+  if(profile.referred_by){
+   const {data:sponsor,error:sponsorError}=await supabase.from("profiles").select("username").eq("id",profile.referred_by).maybeSingle();
+   if(sponsorError)throw sponsorError;
+   $("profile-upline").textContent=sponsor?.username||"Sponsor account";
+  }else{$("profile-upline").textContent="No upline";}
+
   $("profile-created").textContent=profile.created_at?new Date(profile.created_at).toLocaleDateString():"—";
 
   const referral=profile.referral_code
