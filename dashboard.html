@@ -2027,7 +2027,7 @@ function renderAiTrainingTasks(){
   const image=task.image_url?'<img class="ai-training-image" src="'+taskEscape(task.image_url)+'" alt="Image labelling exercise" loading="lazy">':"";
   const audio=task.category==="audio_transcription"?'<button type="button" class="ai-training-play" data-ai-play="'+task.id+'" '+(disabled?"disabled":"")+'>▶ Play Audio</button>':"";
   const submit=done?'<div class="ai-training-done">Exercise completed. Your reward has been credited to your AI Training balance.</div>':'<button type="button" class="ai-training-submit" data-ai-submit="'+task.id+'" '+(disabled?"disabled":"")+'>'+(aiTrainingAvailable?"Submit Answer · "+formatDashboardMoney(aiTrainingReward,aiTrainingCurrency):"Unavailable")+'</button>';
-  return '<article class="ai-training-card"><div class="ai-training-card-head"><h4>'+taskEscape((index+1)+". "+task.title)+'</h4><span class="ai-training-card-status">'+(done?"Completed":"KES 50")+'</span></div><p class="ai-training-instructions-text">'+taskEscape(task.instructions)+'</p>'+image+'<p class="ai-training-prompt">'+taskEscape(task.prompt)+'</p>'+audio+answer+'<div class="ai-training-actions">'+submit+'</div></article>';
+  return '<article class="ai-training-card"><div class="ai-training-card-head"><h4>'+taskEscape((index+1)+". "+task.title)+'</h4><span class="ai-training-card-status">'+(done?"Completed":formatDashboardMoney(aiTrainingReward,aiTrainingCurrency))+'</span></div><p class="ai-training-instructions-text">'+taskEscape(task.instructions)+'</p>'+image+'<p class="ai-training-prompt">'+taskEscape(task.prompt)+'</p>'+audio+answer+'<div class="ai-training-actions">'+submit+'</div></article>';
  }).join("");
  list.querySelectorAll("[data-ai-play]").forEach(button=>button.addEventListener("click",()=>{
   const task=aiTrainingTasks.find(t=>t.id===button.dataset.aiPlay);
@@ -2481,7 +2481,7 @@ async function loadDashboardBalances(userId,currency){
  $("weekly-earnings").textContent=formatDashboardMoney(weekly,currencyCode);
  $("withdrawn-total").textContent=formatDashboardMoney(withdrawn,currencyCode);
  $("task-balance-affiliate").textContent=formatDashboardMoney(balanceByType.affiliate||0,currencyCode);
- ["chatting","teaching","surveys","app_reviews","hotel_reviews","youtube","tiktok","writing_blogging"].forEach(type=>{
+ ["chatting","teaching","surveys","app_reviews","hotel_reviews","youtube","tiktok","writing_blogging","ai_training"].forEach(type=>{
   const node=$("task-balance-"+type);
   if(node)node.textContent=formatDashboardMoney(balanceByType[type]||0,currencyCode);
  });
