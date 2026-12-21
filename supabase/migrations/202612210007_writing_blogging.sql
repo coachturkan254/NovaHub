@@ -51,14 +51,38 @@ create policy "Members save own unclaimed writing blogs"
   with check (
     user_id=auth.uid()
     and claimed_at is null
+    and schedule_date=(now() at time zone 'Africa/Nairobi')::date
     and exists (select 1 from public.profiles p where p.id=auth.uid() and p.account_status='active')
+    and exists (
+      select 1 from public.task_weekly_schedule s
+      where s.task_key='writing_blogging' and s.is_active
+        and extract(dow from (now() at time zone 'Africa/Nairobi'))::integer=any(s.days_of_week)
+    )
   );
 
 drop policy if exists "Members update own unclaimed writing blogs" on public.writing_blog_submissions;
 create policy "Members update own unclaimed writing blogs"
   on public.writing_blog_submissions for update to authenticated
-  using (user_id=auth.uid() and claimed_at is null)
-  with check (user_id=auth.uid() and claimed_at is null);
+  using (
+    user_id=auth.uid()
+    and claimed_at is null
+    and schedule_date=(now() at time zone 'Africa/Nairobi')::date
+    and exists (
+      select 1 from public.task_weekly_schedule s
+      where s.task_key='writing_blogging' and s.is_active
+        and extract(dow from (now() at time zone 'Africa/Nairobi'))::integer=any(s.days_of_week)
+    )
+  )
+  with check (
+    user_id=auth.uid()
+    and claimed_at is null
+    and schedule_date=(now() at time zone 'Africa/Nairobi')::date
+    and exists (
+      select 1 from public.task_weekly_schedule s
+      where s.task_key='writing_blogging' and s.is_active
+        and extract(dow from (now() at time zone 'Africa/Nairobi'))::integer=any(s.days_of_week)
+    )
+  );
 
 create or replace function public.claim_writing_blog_reward(p_submission_id uuid)
 returns table(reward_amount numeric,currency text,wallet_type text)
@@ -150,11 +174,7 @@ grant execute on function public.claim_writing_blog_reward(uuid) to authenticate
 -- Writing & Blogging appears on Wednesday in the existing NovaHub weekly timetable.
 insert into public.task_weekly_schedule(task_key,task_label,days_of_week,is_active)
 values ('writing_blogging','Writing & Blogging',array[3]::smallint[],true)
-on conflict (task_key) do update
-set task_label=excluded.task_label,
-    days_of_week=excluded.days_of_week,
-    is_active=true,
-    updated_at=now();
+on conflict (task_key) do nothing;
 
 -- Kenya reward configuration: KES 100 for each eligible 200+ word blog.
 insert into public.writing_blog_rewards(country,currency,reward_amount,is_active)
