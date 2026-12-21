@@ -701,6 +701,42 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
 .spin-rules{margin-top:16px;color:var(--muted);font-size:11px;line-height:1.8}
 @media(max-width:760px){.spin-layout{grid-template-columns:1fr}.spin-stage{padding:14px}.spin-control-panel{padding:16px}}
 
+
+/* LOANS */
+.loan-intro{margin-bottom:17px}
+.loan-notice{padding:14px 16px;border:1px solid var(--border);border-radius:14px;background:var(--panel);font-size:12px;line-height:1.7;color:var(--muted);margin:14px 0}
+.loan-till{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px;border:1px solid rgba(217,194,138,.35);border-radius:15px;background:linear-gradient(120deg,rgba(45,121,88,.24),rgba(217,194,138,.08));margin:14px 0}
+.loan-till strong{display:block;font-size:23px;color:var(--cyan);letter-spacing:1px;margin-top:4px}
+.loan-till small{font-size:10px;color:var(--muted)}
+.loan-package-list{display:grid;grid-template-columns:1fr;gap:13px;margin-top:15px}
+.loan-package-card{padding:18px;border:1px solid var(--border);border-radius:17px;background:var(--panel);box-shadow:0 8px 22px #00000012}
+.loan-package-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.loan-package-head h3{font-size:17px;font-weight:850}
+.loan-package-tag{font-size:9px;font-weight:800;letter-spacing:.7px;color:var(--cyan);padding:6px 9px;border:1px solid var(--border);border-radius:20px}
+.loan-package-amount{font-size:25px;font-weight:900;letter-spacing:-.7px;margin:3px 0 12px}
+.loan-package-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.loan-package-detail{padding:10px;border-radius:10px;background:#ffffff08}
+.loan-package-detail small{display:block;color:var(--muted);font-size:9px;margin-bottom:5px}
+.loan-package-detail strong{font-size:12px}
+.loan-package-total{margin-top:12px;padding:11px 12px;border-radius:10px;background:rgba(45,121,88,.18);display:flex;justify-content:space-between;gap:10px;font-size:12px}
+.loan-apply-btn,.loan-submit-btn{width:100%;padding:13px 16px;margin-top:13px;border:0;border-radius:11px;background:linear-gradient(120deg,#2d7958,#1f6245);color:white;font-size:12px;font-weight:850}
+.loan-apply-btn:disabled,.loan-submit-btn:disabled{opacity:.55}
+.loan-payment-form{margin-top:14px;padding:14px;border:1px solid var(--border);border-radius:13px;background:var(--surface)}
+.loan-payment-form label{display:block;font-size:10px;color:var(--muted);font-weight:800;margin:10px 0 6px}
+.loan-payment-form input{width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font-size:13px}
+.loan-payment-actions{display:flex;gap:8px}
+.loan-payment-actions button{flex:1}
+.loan-history-list{display:grid;gap:11px;margin-top:13px}
+.loan-history-card{padding:15px;border:1px solid var(--border);border-radius:14px;background:var(--panel)}
+.loan-history-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.loan-history-top strong{font-size:13px}
+.loan-history-status{font-size:9px;font-weight:850;text-transform:uppercase;color:var(--cyan)}
+.loan-history-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.loan-history-meta div{font-size:10px;color:var(--muted)}
+.loan-history-meta b{display:block;color:var(--text);font-size:11px;margin-top:4px}
+.loan-empty{padding:20px;text-align:center;color:var(--muted);font-size:11px;border:1px dashed var(--border);border-radius:12px}
+@media(max-width:420px){.loan-package-card{padding:14px}.loan-package-details{gap:7px}.loan-package-detail{padding:9px}.loan-package-amount{font-size:23px}}
+
 </style>
 </head>
 
@@ -1037,7 +1073,15 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
    <div id="app-review-list" class="app-review-list"><div class="app-review-empty">Loading apps…</div></div>
   </section>
   <section class="view" id="view-games"><div class="welcome"><h2><span>Games</span></h2><p>Games and challenges.</p></div><div class="panel"><h3>Game activities</h3><div class="empty-panel">Your available games will appear here when the task system is connected.</div></div></section>
-  <section class="view" id="view-loans"><div class="welcome"><h2><span>Loans</span></h2><p>Loan services and application information.</p></div><div class="panel"><h3>Loan services</h3><div class="empty-panel">Loan eligibility, application requirements and available offers will be displayed here when the loan service is configured.</div></div></section>
+  <section class="view" id="view-loans">
+    <div class="welcome"><h2><span>Loans</span></h2><p>Choose a loan package and follow the payment instructions to submit your application.</p></div>
+    <div class="loan-notice"><strong>How it works:</strong> Select a package, pay its one-time processing fee using M-Pesa Buy Goods and Services, then submit your transaction code. Your application will only reach loan review after an administrator verifies the payment. Approved loans are sent manually. Repayment is due 60 days after disbursement.</div>
+    <div class="loan-till"><div><small>PAY PROCESSING FEE · M-PESA BUY GOODS AND SERVICES</small><strong>1885896</strong><small>Account name: Ian Mawira</small></div><button class="secondary-button" type="button" id="loan-copy-till">Copy Till Number</button></div>
+    <div class="section-heading"><h3>Available loan packages</h3></div>
+    <div id="loan-package-list" class="loan-package-list"><div class="loan-empty">Loading loan packages…</div></div>
+    <div class="section-heading"><h3>My loan applications</h3></div>
+    <div id="loan-history-list" class="loan-history-list"><div class="loan-empty">Loading your loan history…</div></div>
+   </section>
   <section class="view" id="view-spin">
     <div class="welcome"><h2><span>Spin &amp; Win</span></h2><p>Choose your stake and try the wheel preview.</p></div>
     <div class="spin-layout">
@@ -1671,6 +1715,81 @@ function setSpinAvailableBalance(amount,currency){
 }
 renderSpinWheel();updateSpinControls();
 
+
+// LOANS — member package list, Till payment instructions and application history.
+let loanPackages=[];
+let memberLoanApplications=[];
+const loanMoney=(amount,currency="KES")=>currency+" "+Number(amount||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+function loanEscape(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function renderLoanPackages(){
+ const list=$("loan-package-list");if(!list)return;
+ const hasOpen=memberLoanApplications.some(a=>["pending_fee_verification","pending_review","approved","disbursed"].includes(a.status));
+ if(!loanPackages.length){list.innerHTML='<div class="loan-empty">No loan packages are currently available.</div>';return;}
+ list.innerHTML=loanPackages.map(p=>{
+  const disabled=hasOpen?"disabled":"";
+  return '<article class="loan-package-card" data-loan-package="'+p.id+'">'+
+   '<div class="loan-package-head"><h3>Loan Package '+p.package_order+'</h3><span class="loan-package-tag">'+p.interest_rate+'% ONE-TIME INTEREST</span></div>'+
+   '<div class="loan-package-amount">'+loanMoney(p.principal,p.currency)+'</div>'+
+   '<div class="loan-package-details">'+
+    '<div class="loan-package-detail"><small>Interest ('+p.interest_rate+'%)</small><strong>'+loanMoney(p.interest_amount,p.currency)+'</strong></div>'+
+    '<div class="loan-package-detail"><small>Processing fee</small><strong>'+loanMoney(p.processing_fee,p.currency)+'</strong></div>'+
+    '<div class="loan-package-detail"><small>Repayment period</small><strong>60 days</strong></div>'+
+    '<div class="loan-package-detail"><small>Total repayment</small><strong>'+loanMoney(Number(p.principal)+Number(p.interest_amount),p.currency)+'</strong></div>'+
+   '</div><div class="loan-package-total"><span>Principal + interest</span><strong>'+loanMoney(Number(p.principal)+Number(p.interest_amount),p.currency)+'</strong></div>'+
+   '<button type="button" class="loan-apply-btn" data-loan-apply="'+p.id+'" '+disabled+'>'+(hasOpen?"Outstanding application / loan":"Apply")+'</button>'+
+   '<div class="loan-payment-form" data-loan-form hidden><strong>Pay processing fee to submit</strong><p class="panel-subtitle">Pay '+loanMoney(p.processing_fee,p.currency)+' using M-Pesa → Lipa na M-Pesa → Buy Goods and Services. Enter Till 1885896 and confirm the name Ian Mawira before paying.</p>'+
+    '<label>M-Pesa transaction code</label><input type="text" maxlength="24" minlength="8" autocomplete="off" placeholder="e.g. QWE123ABC4" data-loan-reference>'+
+    '<div class="loan-payment-actions"><button type="button" class="loan-submit-btn" data-loan-submit="'+p.id+'">I have paid — Submit</button><button type="button" class="secondary-button" data-loan-cancel>Cancel</button></div>'+
+    '<p class="panel-subtitle">Submitting the code does not confirm payment. Your application remains pending until the admin checks the M-Pesa payment.</p></div></article>';
+ }).join("");
+ list.querySelectorAll("[data-loan-apply]").forEach(btn=>btn.addEventListener("click",()=>{
+  const card=btn.closest("[data-loan-package]");card.querySelector("[data-loan-form]").hidden=false;btn.hidden=true;
+ }));
+ list.querySelectorAll("[data-loan-cancel]").forEach(btn=>btn.addEventListener("click",()=>{
+  const card=btn.closest("[data-loan-package]");card.querySelector("[data-loan-form]").hidden=true;card.querySelector("[data-loan-apply]").hidden=false;
+ }));
+ list.querySelectorAll("[data-loan-submit]").forEach(btn=>btn.addEventListener("click",async()=>{
+  const card=btn.closest("[data-loan-package]"),input=card.querySelector("[data-loan-reference]"),reference=input.value.trim().toUpperCase();
+  if(reference.length<8||reference.length>24){toast("Enter the M-Pesa transaction code from your confirmation message.");input.focus();return;}
+  btn.disabled=true;btn.textContent="Submitting…";
+  try{
+   const {error}=await supabase.rpc("submit_loan_application",{p_package_id:btn.dataset.loanSubmit,p_payment_reference:reference});
+   if(error)throw error;
+   toast("Application submitted. Your M-Pesa payment is pending admin verification.");
+   await loadMemberLoans();
+  }catch(error){toast(error.message||"Could not submit your loan application.");btn.disabled=false;btn.textContent="I have paid — Submit";}
+ }));
+}
+function renderMemberLoanHistory(){
+ const list=$("loan-history-list");if(!list)return;
+ if(!memberLoanApplications.length){list.innerHTML='<div class="loan-empty">You have not submitted a loan application yet.</div>';return;}
+ list.innerHTML=memberLoanApplications.map(a=>{
+  const outstanding=Math.max(0,Number(a.total_repayment)-Number(a.repaid_amount||0));
+  const due=a.due_at?new Date(a.due_at).toLocaleDateString():"Not yet set";
+  return '<article class="loan-history-card"><div class="loan-history-top"><strong>'+loanMoney(a.principal,a.currency)+' loan</strong><span class="loan-history-status">'+loanEscape(a.status.replaceAll("_"," "))+'</span></div>'+
+   '<div class="loan-history-meta"><div>Processing fee<b>'+loanMoney(a.processing_fee,a.currency)+' · '+loanEscape(a.fee_status.replaceAll("_"," "))+'</b></div>'+
+   '<div>Total repayment<b>'+loanMoney(a.total_repayment,a.currency)+'</b></div>'+
+   '<div>Amount repaid<b>'+loanMoney(a.repaid_amount,a.currency)+'</b></div>'+
+   '<div>Outstanding balance<b>'+loanMoney(outstanding,a.currency)+'</b></div>'+
+   '<div>Repayment due<b>'+loanEscape(due)+'</b></div>'+
+   '<div>Submitted<b>'+loanEscape(new Date(a.requested_at).toLocaleDateString())+'</b></div></div>'+
+   (a.disbursement_reference?'<p class="panel-subtitle">Disbursement reference: '+loanEscape(a.disbursement_reference)+'</p>':"")+
+   (a.admin_note?'<p class="panel-subtitle">Admin note: '+loanEscape(a.admin_note)+'</p>':"")+'</article>';
+ }).join("");
+}
+async function loadMemberLoans(){
+ const packageResult=await supabase.from("loan_packages").select("*").eq("is_active",true).order("package_order");
+ if(packageResult.error)throw packageResult.error;
+ const appResult=await supabase.from("loan_applications").select("*").order("requested_at",{ascending:false}).limit(30);
+ if(appResult.error)throw appResult.error;
+ loanPackages=packageResult.data||[];memberLoanApplications=appResult.data||[];
+ renderLoanPackages();renderMemberLoanHistory();
+}
+$("loan-copy-till")?.addEventListener("click",async()=>{
+ try{await navigator.clipboard.writeText("1885896");toast("Till number copied.");}
+ catch{toast("Till Number: 1885896");}
+});
+
 function showView(name){
  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));
  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
@@ -1685,6 +1804,7 @@ function showView(name){
  if(name==="tiktok")loadVideoTasks("tiktok");
  if(name==="writing")loadWritingBlogs();
  if(name==="ai")loadAiTraining();
+  if(name==="loans")loadMemberLoans().catch(error=>{$("loan-package-list").innerHTML='<div class="loan-empty">' + loanEscape(error.message||"Unable to load loan packages.") + '</div>';});
 }
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
 
