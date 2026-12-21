@@ -1135,9 +1135,8 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
     </div>
    </section>
   <section class="view" id="view-fixed-odds">
- <div class="fixed-odds-hero"><div class="eyebrow">NOVAHUB SPORTS CENTRE · ENGLISH PREMIER LEAGUE</div><h2>Premier League <span style="color:#9fc9ff">Match Centre</span></h2><p>Explore Premier League clubs, official team badges, upcoming fixtures, completed results and simple 1X2 match odds — all in one place.</p></div>
- <div class="fixed-odds-intro panel"><div><h3>Fixtures &amp; match odds</h3><p class="panel-subtitle">Browse the matchups and compare the listed home, draw and away odds.</p></div><div class="fixed-odds-disclaimer"><strong>Football information only.</strong> No betting, stakes, betting slips, deposits, wallet deductions or payouts. Odds are displayed for comparison only.</div></div>
- <div class="fixed-odds-toolbar"><button type="button" class="fixed-odds-filter active" data-fixed-filter="all">All fixtures</button><button type="button" class="fixed-odds-filter" data-fixed-filter="upcoming">Upcoming</button><button type="button" class="fixed-odds-filter" data-fixed-filter="finished">Results</button></div>
+ <div class="fixed-odds-hero"><div class="eyebrow">NOVAHUB SPORTS CENTRE · ENGLISH PREMIER LEAGUE</div><h2>Premier League <span style="color:#9fc9ff">Match Centre</span></h2><p>Explore all 20 Premier League clubs in a sample matchday, with club badges, stadiums, kickoff details and simple match odds.</p></div>
+ <div class="fixed-odds-intro panel"><div><h3>Fixtures &amp; match odds</h3><p class="panel-subtitle">10 sample fixtures · all 20 clubs · one complete matchday.</p></div><div class="fixed-odds-disclaimer"><strong>Sample information only.</strong> Fixtures, dates, venues and odds are illustrative examples, not confirmed real-world schedules or bookmaker prices. No betting or wallet features.</div></div>
  <div id="fixed-odds-list"><div class="empty-panel">Loading Premier League fixtures…</div></div>
 </section>
   <section class="view" id="view-dating"><div class="welcome"><h2><span>Dating Site</span></h2><p>Discover the NovaHub dating section.</p></div><div class="panel"><h3>Dating Site</h3><div class="empty-panel">Dating site features will appear here when this section is developed.</div></div></section>
@@ -1866,7 +1865,6 @@ $("deposit-submit")?.addEventListener("click",submitMemberDeposit);
 $("deposit-copy-till")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText("1885896");toast("Till number copied.");}catch{toast("Till Number: 1885896");}});
 
 
-let fixedOddsFilter="all";
 const premierLeagueBadgeIds={
  "Arsenal":"t3","Arsenal FC":"t3","Aston Villa":"t7","Aston Villa FC":"t7",
  "Bournemouth":"t91","AFC Bournemouth":"t91","Brentford":"t94","Brentford FC":"t94",
@@ -1879,40 +1877,39 @@ const premierLeagueBadgeIds={
  "Sunderland":"t56","Sunderland AFC":"t56","Tottenham":"t6","Tottenham Hotspur":"t6",
  "West Ham":"t21","West Ham United":"t21","Wolves":"t39","Wolverhampton Wanderers":"t39"
 };
+const premierLeagueSampleFixtures=[
+ {home_team:"Arsenal",away_team:"Wolves",venue:"Emirates Stadium",kickoff_at:"2027-01-09T15:30:00+03:00",odds_home:1.48,odds_draw:4.35,odds_away:6.40},
+ {home_team:"Aston Villa",away_team:"West Ham",venue:"Villa Park",kickoff_at:"2027-01-09T15:30:00+03:00",odds_home:1.92,odds_draw:3.55,odds_away:4.10},
+ {home_team:"Bournemouth",away_team:"Manchester City",venue:"Vitality Stadium",kickoff_at:"2027-01-09T18:00:00+03:00",odds_home:5.80,odds_draw:4.50,odds_away:1.52},
+ {home_team:"Brentford",away_team:"Liverpool",venue:"Gtech Community Stadium",kickoff_at:"2027-01-09T18:00:00+03:00",odds_home:4.20,odds_draw:3.85,odds_away:1.78},
+ {home_team:"Brighton",away_team:"Chelsea",venue:"Amex Stadium",kickoff_at:"2027-01-09T18:00:00+03:00",odds_home:2.75,odds_draw:3.40,odds_away:2.48},
+ {home_team:"Burnley",away_team:"Tottenham",venue:"Turf Moor",kickoff_at:"2027-01-09T18:00:00+03:00",odds_home:3.90,odds_draw:3.65,odds_away:1.88},
+ {home_team:"Crystal Palace",away_team:"Newcastle",venue:"Selhurst Park",kickoff_at:"2027-01-09T20:30:00+03:00",odds_home:2.85,odds_draw:3.30,odds_away:2.42},
+ {home_team:"Everton",away_team:"Manchester United",venue:"Hill Dickinson Stadium",kickoff_at:"2027-01-09T20:30:00+03:00",odds_home:3.10,odds_draw:3.45,odds_away:2.22},
+ {home_team:"Fulham",away_team:"Leeds",venue:"Craven Cottage",kickoff_at:"2027-01-09T20:30:00+03:00",odds_home:2.05,odds_draw:3.50,odds_away:3.55},
+ {home_team:"Nottingham Forest",away_team:"Sunderland",venue:"The City Ground",kickoff_at:"2027-01-09T20:30:00+03:00",odds_home:2.15,odds_draw:3.25,odds_away:3.45}
+];
 function fixedTeamBadge(team){
  const id=premierLeagueBadgeIds[String(team||"").trim()];
- const initials=String(team||"FC").split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase();
+ const initials=String(team||"FC").split(/\\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase();
  if(!id)return '<div class="fixed-team-fallback" aria-label="'+taskEscape(team)+'">'+taskEscape(initials)+'</div>';
  const url="https://resources.premierleague.com/premierleague/badges/70/"+id+".png";
- return '<img class="fixed-team-badge" src="'+url+'" alt="'+taskEscape(team)+' badge" loading="lazy" onerror="this.outerHTML=\'<div class=&quot;fixed-team-fallback&quot;>'+taskEscape(initials)+'</div>\'">';
+ return '<img class="fixed-team-badge" src="'+url+'" alt="'+taskEscape(team)+' badge" loading="lazy" onerror="this.outerHTML=\\'<div class=&quot;fixed-team-fallback&quot;>'+taskEscape(initials)+'</div>\\'">';
 }
-async function loadFixedOdds(){
- const list=$("fixed-odds-list");if(!list)return;
- list.innerHTML='<div class="fixed-empty">Loading Premier League fixtures…</div>';
- try{
-  const {data:matches,error}=await supabase.from("fixed_odds_matches").select("*").order("kickoff_at",{ascending:true}).limit(100);
-  if(error)throw error;
-  renderFixedOdds(matches||[]);
- }catch(error){list.innerHTML='<div class="fixed-empty">'+taskEscape(error.message||"Premier League fixtures could not be loaded. Please try again later.")+'</div>';}
+function loadFixedOdds(){
+ renderFixedOdds(premierLeagueSampleFixtures);
 }
 function renderFixedOdds(matches){
  const list=$("fixed-odds-list");if(!list)return;
- const filtered=matches.filter(m=>fixedOddsFilter==="all"?m.status!=="cancelled":m.status===fixedOddsFilter);
- if(!filtered.length){list.innerHTML='<div class="fixed-empty">No '+(fixedOddsFilter==="all"?"Premier League fixtures":fixedOddsFilter+" fixtures")+' are available yet. New fixtures will appear here when they are published.</div>';return;}
- list.innerHTML='<div class="fixed-match-list">'+filtered.map(m=>{
-  const status=m.status==="finished"?"Full time":m.status==="live"?"Live":m.status==="cancelled"?"Cancelled":"Upcoming";
-  const result=m.result==="home"?m.home_team+" won":m.result==="away"?m.away_team+" won":m.result==="draw"?"Match drawn":"";
-  const suggestion=m.suggested_pick?m.suggested_pick==="home"?m.home_team+" win":m.suggested_pick==="away"?m.away_team+" win":"Draw":"";
+ list.innerHTML='<div class="fixed-match-list">'+matches.map((m,index)=>{
+  const kickoff=new Date(m.kickoff_at);
+  const dateLabel=kickoff.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Africa/Nairobi"});
+  const timeLabel=kickoff.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Africa/Nairobi"});
   const odds=[["1 · HOME",m.odds_home],["X · DRAW",m.odds_draw],["2 · AWAY",m.odds_away]];
   const oddsHtml=odds.map(([label,value])=>'<div class="fixed-odds-option">'+label+'<strong>'+Number(value).toFixed(2)+'</strong></div>').join("");
-  return '<article class="fixed-match-card"><div class="fixed-match-top"><div><div class="fixed-match-comp">'+taskEscape(m.competition||"Premier League")+'</div><div class="fixed-match-kickoff">'+taskEscape(new Date(m.kickoff_at).toLocaleString())+'</div></div><span class="fixed-match-status">'+status+'</span></div><div class="fixed-match-teams"><div class="fixed-match-team">'+fixedTeamBadge(m.home_team)+'<span>'+taskEscape(m.home_team)+'</span></div><div class="fixed-match-vs">VS</div><div class="fixed-match-team">'+fixedTeamBadge(m.away_team)+'<span>'+taskEscape(m.away_team)+'</span></div></div><div class="fixed-odds-label">Match odds <span>1X2 · comparison only</span></div><div class="fixed-odds-options">'+oddsHtml+'</div>'+(suggestion?'<div class="fixed-suggestion"><strong>Match insight:</strong> '+taskEscape(suggestion)+(m.prediction_note?" — "+taskEscape(m.prediction_note):"")+'</div>':(m.prediction_note?'<div class="fixed-suggestion">'+taskEscape(m.prediction_note)+'</div>':""))+(result?'<div class="fixed-result">Final result: '+taskEscape(result)+'</div>':"")+'</article>';
+  return '<article class="fixed-match-card"><div class="fixed-match-top"><div><div class="fixed-match-comp">Premier League · Sample match '+(index+1)+'</div><div class="fixed-match-kickoff">'+taskEscape(dateLabel)+' · '+taskEscape(timeLabel)+' EAT</div></div><span class="fixed-match-status">Sample fixture</span></div><div class="fixed-match-teams"><div class="fixed-match-team">'+fixedTeamBadge(m.home_team)+'<span>'+taskEscape(m.home_team)+'</span></div><div class="fixed-match-vs">VS</div><div class="fixed-match-team">'+fixedTeamBadge(m.away_team)+'<span>'+taskEscape(m.away_team)+'</span></div></div><div class="fixed-match-venue">📍 '+taskEscape(m.venue)+'</div><div class="fixed-odds-label">Sample match odds <span>1X2 · display only</span></div><div class="fixed-odds-options">'+oddsHtml+'</div></article>';
  }).join("")+'</div>';
 }
-document.querySelectorAll("[data-fixed-filter]").forEach(button=>button.addEventListener("click",()=>{
- fixedOddsFilter=button.dataset.fixedFilter;
- document.querySelectorAll("[data-fixed-filter]").forEach(b=>b.classList.toggle("active",b===button));
- loadFixedOdds();
-}));
 
 function showView(name){
  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));
