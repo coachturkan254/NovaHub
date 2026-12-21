@@ -170,7 +170,7 @@ begin
       return jsonb_build_object('session_id',v_session.id,'started_at',v_session.started_at,
         'expires_at',v_session.expires_at,'minimum_watch_seconds',30,'watched_seconds',v_session.watched_seconds);
     end if;
-    update public.video_watch_sessions set started_at=now(),expires_at=now()+interval '2 hours'
+    update public.video_watch_sessions set started_at=now(),expires_at=now()+interval '2 hours',watched_seconds=0,last_heartbeat_at=null
     where id=v_session.id returning * into v_session;
   else
     insert into public.video_watch_sessions(user_id,video_id,task_key,schedule_date)
@@ -179,7 +179,7 @@ begin
   end if;
 
   return jsonb_build_object('session_id',v_session.id,'started_at',v_session.started_at,
-    'expires_at',v_session.expires_at,'minimum_watch_seconds',30);
+    'expires_at',v_session.expires_at,'minimum_watch_seconds',30,'watched_seconds',v_session.watched_seconds);
 end;
 $$;
 
