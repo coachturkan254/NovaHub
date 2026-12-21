@@ -88,6 +88,17 @@ h1{font-size:clamp(24px,4vw,34px);margin:0 0 8px}.intro{color:var(--muted);font-
  </form>
  <div id="membership-group-link-status" class="membership-link-status" role="status">Loading saved group link…</div>
 </section>
+<section class="membership-link-admin" id="customer-support-settings">
+ <h2>Customer Service WhatsApp Number</h2>
+ <p>Set the official WhatsApp number members will use when they open Support. Include the country code, for example +2547XXXXXXXX. Saving a new number immediately replaces the previous contact.</p>
+ <form class="membership-link-form" id="support-contact-form">
+  <label>Official WhatsApp number
+   <input id="support-whatsapp-number" type="tel" inputmode="tel" maxlength="24" placeholder="+2547XXXXXXXX" autocomplete="tel" required>
+  </label>
+  <button class="btn primary" id="support-contact-save" type="submit">Save WhatsApp number</button>
+ </form>
+ <div id="support-contact-admin-status" class="membership-link-status" role="status">Loading saved customer-service number…</div>
+</section>
  <section class="loan-admin-panel">
   <h2>Loan Management</h2>
   <p>Verify processing-fee payments against your M-Pesa Till statement before reviewing applications. Approve or reject verified applications, manually send approved loans, then record the disbursement code. Record each manual repayment to update the outstanding balance.</p>
@@ -207,6 +218,28 @@ async function guard(){
  if(!admin){document.body.innerHTML='<main style="font-family:Inter,sans-serif;color:#f7f3e8;background:#0b1713;min-height:100vh;display:grid;place-items:center;text-align:center;padding:25px"><div><h2>Administrator access required</h2><p style="color:#b4c1b5">This account is not listed as a NovaHub administrator.</p><a style="color:#d9c28a" href="./dashboard.html">Return to dashboard</a></div></main>';return false}
  return true;
 }
+async function loadSupportContactSettings(){
+ const input=$("support-whatsapp-number"),status=$("support-contact-admin-status");
+ const {data,error}=await supabase.from("support_contact_settings").select("whatsapp_number,updated_at").eq("id",1).maybeSingle();
+ if(error)throw error;
+ input.value=data?.whatsapp_number||"";
+ status.className="membership-link-status";
+ status.textContent=data?.whatsapp_number?"Current WhatsApp number: "+data.whatsapp_number+(data.updated_at?" · Last updated: "+new Date(data.updated_at).toLocaleString():""):"No customer-service WhatsApp number has been saved yet.";
+}
+$("support-contact-form").addEventListener("submit",async event=>{
+ event.preventDefault();
+ const input=$("support-whatsapp-number"),button=$("support-contact-save"),status=$("support-contact-admin-status");
+ const number=input.value.trim(),digits=number.replace(/\\D/g,"");
+ if(digits.length<7||digits.length>15){status.className="membership-link-status error";status.textContent="Enter a valid WhatsApp number with its country code (7–15 digits).";return;}
+ button.disabled=true;button.textContent="Saving…";status.className="membership-link-status";
+ try{
+  const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user)throw new Error("Please sign in again.");
+  const {error}=await supabase.from("support_contact_settings").upsert({id:1,whatsapp_number:number,updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:"id"});
+  if(error)throw error;
+  status.className="membership-link-status success";status.textContent="Customer-service WhatsApp number saved. Members will now see this contact on the Support page.";
+ }catch(error){status.className="membership-link-status error";status.textContent=error.message||"Unable to save the WhatsApp number.";}
+ finally{button.disabled=false;button.textContent="Save WhatsApp number";}
+});
 async function loadMembershipGroupSettings(){
  const status=$("membership-group-link-status"),input=$("membership-group-url");
  const {data,error}=await supabase.from("membership_group_settings").select("group_url,updated_at").eq("id",1).maybeSingle();
@@ -609,7 +642,7 @@ $("status-filter").addEventListener("change",render);
 $("search").addEventListener("input",render);
 $("back").addEventListener("click",()=>location.href="./dashboard.html");
 $("logout").addEventListener("click",async()=>{await supabase.auth.signOut();location.replace("./index.html")});
-try{if(await guard())await load()}catch(error){show(error.message||"Unable to load admin withdrawals.","error");$("requests").innerHTML='<tr><td colspan="8" class="empty">Could not load requests. Check administrator access and database policies.</td></tr>'}
+try{if(await guard()){await load();await loadSupportContactSettings()}}catch(error){show(error.message||"Unable to load admin withdrawals.","error");$("requests").innerHTML='<tr><td colspan="8" class="empty">Could not load requests. Check administrator access and database policies.</td></tr>';const status=$("support-contact-admin-status");if(status){status.className="membership-link-status error";status.textContent=error.message||"Unable to load support settings."}}
 </script>
 </body>
 </html>
