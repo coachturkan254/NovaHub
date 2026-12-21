@@ -1407,7 +1407,7 @@ async function attachVideoPlaybackTracker(video,iframe){
  if(video.provider==="youtube"){
   try{
    const YT=await loadYouTubePlayerApi();
-   const player=new YT.Player(iframe,{events:{onStateChange:event=>videoTaskSetPlaying(video.video_id,event.data===1)}});
+   const player=new YT.Player(iframe,{events:{onStateChange:event=>videoTaskSetPlaying(video.id,event.data===1)}});
    const state=videoTaskRuntime[video.id];if(state)state.player=player;
   }catch(error){console.warn("YouTube playback tracking could not start",error);}
  }else{
