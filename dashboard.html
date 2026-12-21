@@ -1415,10 +1415,10 @@ window.addEventListener("message",event=>{
  if(!iframe)return;
  let data=event.data;
  if(typeof data==="string"){try{data=JSON.parse(data)}catch{return}}
- if(!data||typeof data!=="object")return;
- const eventName=String(data.type||data.event||data.eventName||"");
- const value=Number(data.value??data.data?.value);
- if(/state/i.test(eventName))videoTaskSetPlaying(iframe.dataset.videoId,value===1);
+ if(!data||typeof data!=="object"||data["x-tiktok-player"]!==true)return;
+ const eventName=String(data.type||"");
+ const value=Number(data.value);
+ if(eventName==="onStateChange")videoTaskSetPlaying(iframe.dataset.videoId,value===1);
 });
 async function attachVideoPlaybackTracker(video,iframe){
  if(video.provider==="youtube"){
@@ -1427,8 +1427,6 @@ async function attachVideoPlaybackTracker(video,iframe){
    const player=new YT.Player(iframe,{events:{onStateChange:event=>videoTaskSetPlaying(video.id,event.data===1)}});
    const state=videoTaskRuntime[video.id];if(state)state.player=player;
   }catch(error){console.warn("YouTube playback tracking could not start",error);}
- }else{
-  iframe.contentWindow?.postMessage({type:"onStateChange",value:1},"https://www.tiktok.com");
  }
 }
 function renderVideoTaskCard(video,options){
