@@ -953,6 +953,35 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
 .upgrade-history-item small{display:block;color:var(--muted);margin-top:4px}
 @media(max-width:850px){.upgrade-grid{grid-template-columns:1fr}.upgrade-tier{max-width:560px;width:100%;margin:auto}.tier-art{height:115px}.upgrade-payment-grid{grid-template-columns:1fr}}
 
+
+/* NovaHub Settings page */
+.settings-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;align-items:start}
+.settings-card{min-width:0;padding:20px}
+.settings-card-heading{display:flex;align-items:center;gap:12px;margin-bottom:17px}
+.settings-card-heading h3{font-size:16px}
+.settings-icon{width:39px;height:39px;flex:none;display:grid;place-items:center;border-radius:12px;background:rgba(217,194,138,.13);color:#d9c28a;font-size:20px}
+.settings-form{display:grid;gap:12px}
+.settings-form label{display:grid;gap:7px;color:var(--muted);font-size:11px;font-weight:700}
+.settings-form input{width:100%;min-width:0;padding:12px 13px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;font-size:12px;outline:none}
+.settings-form input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(217,194,138,.10)}
+.settings-form small,.settings-card>small{color:var(--muted);font-size:10px;line-height:1.6;font-weight:400}
+.settings-readonly-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:5px 0 13px}
+.settings-readonly-grid>div{min-width:0;padding:12px;border:1px solid var(--border);border-radius:11px;background:var(--surface)}
+.settings-readonly-grid span,.settings-readonly-grid strong,.settings-readonly-grid small{display:block}
+.settings-readonly-grid span{color:var(--muted);font-size:9px}
+.settings-readonly-grid strong{margin-top:6px;font-size:14px;overflow-wrap:anywhere}
+.settings-readonly-grid small{margin-top:5px;color:var(--muted);font-size:9px;line-height:1.5}
+.settings-message{min-height:16px;color:#8ed3a9;font-size:11px;line-height:1.5}
+.settings-message.error{color:#ff8790}
+.settings-preferences{display:grid;gap:0;margin-bottom:13px}
+.settings-preferences label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);cursor:pointer}
+.settings-preferences label span{display:grid;gap:4px}
+.settings-preferences strong{font-size:11px}
+.settings-preferences small{color:var(--muted);font-size:9px;line-height:1.4}
+.settings-preferences input{width:18px;height:18px;flex:none;accent-color:#2d7958}
+.settings-logout{color:#ff9baa;border-color:#ff879044}
+@media(max-width:760px){.settings-layout{grid-template-columns:1fr}.settings-card{padding:17px}}
+
 </style>
 </head>
 
@@ -1545,10 +1574,76 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
   </section>
 
   <section class="view" id="view-settings">
-   <div class="welcome"><h2>Account <span>Settings</span></h2><p>Personalise your NovaHub experience.</p></div>
-   <div class="panel">
-    <div class="setting-row"><span>Appearance</span><button class="theme-switch" id="settings-theme">Switch theme</button></div>
-    <div class="setting-row"><span>Profile photo</span><button class="theme-switch" id="settings-photo">Choose photo</button></div>
+   <div class="welcome"><h2>Account <span>Settings</span></h2><p>Manage your account, security and NovaHub preferences.</p></div>
+   <div class="settings-layout">
+    <section class="panel settings-card">
+     <div class="settings-card-heading"><span class="settings-icon">◎</span><div><h3>Personal details</h3><p class="panel-subtitle">Update the details connected to your NovaHub account.</p></div></div>
+     <form id="settings-profile-form" class="settings-form">
+      <label>Username<input id="settings-username" type="text" minlength="3" maxlength="30" autocomplete="username" required></label>
+      <label>Registered phone number<input id="settings-phone" type="tel" maxlength="20" autocomplete="tel" required><small>Your updated number will be used for future withdrawals. Enter a number you control.</small></label>
+      <div class="settings-readonly-grid">
+       <div><span>Registered country</span><strong id="settings-country">—</strong><small>Country cannot be changed after registration.</small></div>
+       <div><span>Account currency</span><strong id="settings-currency">—</strong><small>Automatically follows your registered country.</small></div>
+      </div>
+      <button class="primary-button" type="submit" id="settings-profile-save">Save personal details</button>
+      <p class="settings-message" id="settings-profile-message" role="status"></p>
+     </form>
+    </section>
+
+    <section class="panel settings-card">
+     <div class="settings-card-heading"><span class="settings-icon">✉</span><div><h3>Email address</h3><p class="panel-subtitle">Change the email used to sign in.</p></div></div>
+     <form id="settings-email-form" class="settings-form">
+      <label>New email address<input id="settings-email" type="email" autocomplete="email" required></label>
+      <button class="primary-button" type="submit" id="settings-email-save">Update email</button>
+      <p class="settings-message" id="settings-email-message" role="status"></p>
+      <small>Supabase may ask you to confirm the new email address before it becomes active.</small>
+     </form>
+    </section>
+
+    <section class="panel settings-card">
+     <div class="settings-card-heading"><span class="settings-icon">♙</span><div><h3>Security</h3><p class="panel-subtitle">Keep your NovaHub account protected.</p></div></div>
+     <form id="settings-password-form" class="settings-form">
+      <label>New password<input id="settings-new-password" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters" required></label>
+      <label>Confirm new password<input id="settings-confirm-password" type="password" minlength="8" autocomplete="new-password" placeholder="Enter the password again" required></label>
+      <button class="primary-button" type="submit" id="settings-password-save">Change password</button>
+      <p class="settings-message" id="settings-password-message" role="status"></p>
+     </form>
+    </section>
+
+    <section class="panel settings-card">
+     <div class="settings-card-heading"><span class="settings-icon">♧</span><div><h3>Notifications</h3><p class="panel-subtitle">Choose which account updates you want to receive.</p></div></div>
+     <div class="settings-preferences">
+      <label><span><strong>Task rewards</strong><small>When a task reward is credited.</small></span><input type="checkbox" id="notify-task-rewards" checked></label>
+      <label><span><strong>Team updates</strong><small>When someone joins your referral team.</small></span><input type="checkbox" id="notify-team" checked></label>
+      <label><span><strong>Wallet updates</strong><small>Deposit and withdrawal status changes.</small></span><input type="checkbox" id="notify-wallet" checked></label>
+      <label><span><strong>Membership updates</strong><small>Membership upgrade and review updates.</small></span><input type="checkbox" id="notify-membership" checked></label>
+      <label><span><strong>Promotions</strong><small>Optional NovaHub news and offers.</small></span><input type="checkbox" id="notify-promotions"></label>
+     </div>
+     <button class="primary-button" type="button" id="settings-notifications-save">Save notification preferences</button>
+     <p class="settings-message" id="settings-notifications-message" role="status"></p>
+    </section>
+
+    <section class="panel settings-card">
+     <div class="settings-card-heading"><span class="settings-icon">◐</span><div><h3>Appearance</h3><p class="panel-subtitle">Choose how NovaHub looks on this device.</p></div></div>
+     <div class="setting-row"><span>Light / dark theme</span><button class="theme-switch" id="settings-theme" type="button">Switch theme</button></div>
+     <div class="setting-row"><span>Profile picture</span><button class="theme-switch" id="settings-photo" type="button">Choose photo</button></div>
+    </section>
+
+    <section class="panel settings-card">
+     <div class="settings-card-heading"><span class="settings-icon">♛</span><div><h3>Membership</h3><p class="panel-subtitle">Your membership tier and task reward boost.</p></div></div>
+     <div class="settings-readonly-grid">
+      <div><span>Current membership</span><strong id="settings-membership-tier">Standard</strong></div>
+      <div><span>Task reward boost</span><strong id="settings-membership-boost">0%</strong></div>
+     </div>
+     <button class="primary-button" type="button" id="settings-membership-open">View membership packages</button>
+    </section>
+
+    <section class="panel settings-card">
+     <div class="settings-card-heading"><span class="settings-icon">?</span><div><h3>Help and account</h3><p class="panel-subtitle">Get assistance or safely end your session.</p></div></div>
+     <div class="setting-row"><span>Need help?</span><button class="theme-switch" type="button" id="settings-support-open">Contact support</button></div>
+     <div class="setting-row"><span>Sign out of NovaHub</span><button class="theme-switch settings-logout" type="button" id="settings-logout">Log out</button></div>
+     <small>Account deletion requests should be handled through NovaHub support so wallet balances and pending transactions can be checked first.</small>
+    </section>
    </div>
   </section>
   <section class="view" id="view-support"><div class="welcome"><h2><span>Support</span></h2><p>Help and assistance.</p></div><div class="panel"><div class="empty-panel">Support options will be added here.</div></div></section>
@@ -3305,6 +3400,79 @@ $("save-profile-photo").addEventListener("click",async()=>{
  finally{button.disabled=!pendingProfilePhoto;button.textContent="Save Photo";}
 });
 
+
+/* Settings: profile, email, password and notification preferences */
+function setSettingsMessage(id,message,isError=false){
+ const node=$(id);if(!node)return;
+ node.textContent=message;node.classList.toggle("error",!!isError);
+}
+$("settings-profile-form").addEventListener("submit",async event=>{
+ event.preventDefault();
+ const button=$("settings-profile-save"),username=$("settings-username").value.trim(),phone=$("settings-phone").value.trim();
+ if(username.length<3||username.length>30||!/^[a-zA-Z0-9_]+$/.test(username)){setSettingsMessage("settings-profile-message","Username must be 3–30 characters and use only letters, numbers or underscores.",true);return}
+ if(!/^\+?[0-9\s\-()]{7,20}$/.test(phone)){setSettingsMessage("settings-profile-message","Please enter a valid phone number.",true);return}
+ button.disabled=true;button.textContent="Saving…";setSettingsMessage("settings-profile-message","");
+ try{
+  const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user)throw new Error("Please sign in again.");
+  const {data:saved,error}=await supabase.from("profiles").update({username,phone}).eq("id",user.id).select("id,username,phone").single();
+  if(error)throw error;
+  currentMemberProfile={...currentMemberProfile,...saved};
+  $("profile-username").textContent=saved.username;$("profile-phone").textContent=saved.phone;
+  $("profile-display-username").textContent=saved.username;$("side-username").textContent=saved.username;
+  $("profile-photo-placeholder").textContent=saved.username.charAt(0).toUpperCase();
+  setSettingsMessage("settings-profile-message","Your personal details have been updated.");toast("Profile details saved.");
+ }catch(error){setSettingsMessage("settings-profile-message",error.message||"Unable to update your details.",true)}
+ finally{button.disabled=false;button.textContent="Save personal details"}
+});
+$("settings-email-form").addEventListener("submit",async event=>{
+ event.preventDefault();const button=$("settings-email-save"),email=$("settings-email").value.trim().toLowerCase();
+ if(!email){setSettingsMessage("settings-email-message","Enter a valid email address.",true);return}
+ button.disabled=true;button.textContent="Updating…";setSettingsMessage("settings-email-message","");
+ try{
+  const {data,error}=await supabase.auth.updateUser({email});if(error)throw error;
+  setSettingsMessage("settings-email-message","Email change requested. Follow the confirmation instructions sent by Supabase.");
+  toast("Check your email to confirm the change.");
+ }catch(error){setSettingsMessage("settings-email-message",error.message||"Unable to update email.",true)}
+ finally{button.disabled=false;button.textContent="Update email"}
+});
+$("settings-password-form").addEventListener("submit",async event=>{
+ event.preventDefault();const button=$("settings-password-save"),password=$("settings-new-password").value,confirm=$("settings-confirm-password").value;
+ if(password.length<8){setSettingsMessage("settings-password-message","Your password must contain at least 8 characters.",true);return}
+ if(password!==confirm){setSettingsMessage("settings-password-message","The passwords do not match.",true);return}
+ button.disabled=true;button.textContent="Changing…";setSettingsMessage("settings-password-message","");
+ try{
+  const {error}=await supabase.auth.updateUser({password});if(error)throw error;
+  $("settings-password-form").reset();setSettingsMessage("settings-password-message","Your password has been changed successfully.");toast("Password updated.");
+ }catch(error){setSettingsMessage("settings-password-message",error.message||"Unable to change password.",true)}
+ finally{button.disabled=false;button.textContent="Change password"}
+});
+const notificationIds=["notify-task-rewards","notify-team","notify-wallet","notify-membership","notify-promotions"];
+async function loadSettingsNotifications(){
+ try{
+  const {data:{user},error}=await supabase.auth.getUser();if(error||!user)return;
+  const prefs=user.user_metadata?.novahub_notification_preferences||{};
+  notificationIds.forEach(id=>{const key=id.replace("notify-","").replaceAll("-","_");$(id).checked=prefs[key]!==undefined?!!prefs[key]:!["promotions"].includes(key)});
+ }catch(error){console.warn("Notification preferences could not be loaded:",error)}
+}
+loadSettingsNotifications();
+$("settings-notifications-save").addEventListener("click",async()=>{
+ const button=$("settings-notifications-save");button.disabled=true;button.textContent="Saving…";setSettingsMessage("settings-notifications-message","");
+ try{
+  const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user)throw new Error("Please sign in again.");
+  const prefs={};notificationIds.forEach(id=>{const key=id.replace("notify-","").replaceAll("-","_");prefs[key]=$(id).checked});
+  const {error}=await supabase.auth.updateUser({data:{...(user.user_metadata||{}),novahub_notification_preferences:prefs}});if(error)throw error;
+  setSettingsMessage("settings-notifications-message","Your notification preferences have been saved.");toast("Notification preferences saved.");
+ }catch(error){setSettingsMessage("settings-notifications-message",error.message||"Unable to save preferences.",true)}
+ finally{button.disabled=false;button.textContent="Save notification preferences"}
+});
+$("settings-membership-open").addEventListener("click",()=>showView("upgrade"));
+$("settings-support-open").addEventListener("click",()=>showView("support"));
+$("settings-logout").addEventListener("click",async()=>{
+ const button=$("settings-logout");button.disabled=true;button.textContent="Signing out…";
+ try{const {error}=await supabase.auth.signOut();if(error)throw error;window.location.replace("./index.html")}
+ catch(error){toast(error.message||"Unable to sign out.");button.disabled=false;button.textContent="Log out"}
+});
+
 function dayStartISO(){
  const now=new Date();
  return new Date(now.getFullYear(),now.getMonth(),now.getDate()).toISOString();
@@ -3498,6 +3666,14 @@ async function loadDashboard(){
   if(error)throw error;
 
   currentMemberProfile=profile;
+  $("settings-username").value=profile.username||"";
+  $("settings-phone").value=profile.phone||"";
+  $("settings-email").value=user.email||profile.email||"";
+  $("settings-country").textContent=profile.country||"—";
+  $("settings-currency").textContent=profile.currency||"—";
+  const settingsTier=String(profile.membership_tier||"standard").toLowerCase();
+  $("settings-membership-tier").textContent=settingsTier.charAt(0).toUpperCase()+settingsTier.slice(1);
+  $("settings-membership-boost").textContent=({standard:"0%",silver:"10%",gold:"20%",platinum:"30%"})[settingsTier]||"0%";
   const membershipTier=String(profile.membership_tier||"standard").toLowerCase();
   const membershipBadge=$("membership-indicator");
   if(membershipBadge){
