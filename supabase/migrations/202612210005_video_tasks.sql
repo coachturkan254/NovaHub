@@ -99,6 +99,8 @@ create table if not exists public.video_watch_sessions (
   started_at timestamptz not null default now(),
   expires_at timestamptz not null default (now()+interval '2 hours'),
   claimed_at timestamptz,
+  watched_seconds integer not null default 0 check (watched_seconds between 0 and 7200),
+  last_heartbeat_at timestamptz,
   reward_amount numeric(14,2),
   currency text,
   created_at timestamptz not null default now(),
@@ -166,7 +168,7 @@ begin
     if v_session.claimed_at is not null then raise exception 'You have already claimed this video today.'; end if;
     if now()<v_session.expires_at then
       return jsonb_build_object('session_id',v_session.id,'started_at',v_session.started_at,
-        'expires_at',v_session.expires_at,'minimum_watch_seconds',30);
+        'expires_at',v_session.expires_at,'minimum_watch_seconds',30,'watched_seconds',v_session.watched_seconds);
     end if;
     update public.video_watch_sessions set started_at=now(),expires_at=now()+interval '2 hours'
     where id=v_session.id returning * into v_session;
@@ -180,6 +182,40 @@ begin
     'expires_at',v_session.expires_at,'minimum_watch_seconds',30);
 end;
 $$;
+
+create or replace function public.record_video_watch_progress(p_session_id uuid)
+returns integer
+language plpgsql
+security definer
+set search_path=''
+as $
+declare
+  v_user uuid:=auth.uid();
+  v_session public.video_watch_sessions%rowtype;
+  v_today date:=(now() at time zone 'Africa/Nairobi')::date;
+begin
+  if v_user is null then raise exception 'Please sign in again.'; end if;
+  select * into v_session from public.video_watch_sessions
+  where id=p_session_id and user_id=v_user for update;
+  if not found then raise exception 'Watch session not found.'; end if;
+  if v_session.claimed_at is not null then raise exception 'This video reward has already been claimed.'; end if;
+  if now()>v_session.expires_at then raise exception 'This watch session expired. Please start the video again.'; end if;
+  if v_session.schedule_date<>v_today then raise exception 'This video belongs to a previous timetable day.'; end if;
+  if not exists(
+    select 1 from public.task_weekly_schedule s
+    where s.task_key=v_session.task_key and s.is_active
+      and extract(dow from v_today)::integer=any(s.days_of_week)
+  ) then raise exception 'This video task is not scheduled today.'; end if;
+
+  if v_session.last_heartbeat_at is null
+     or now()-v_session.last_heartbeat_at>=interval '900 milliseconds' then
+    update public.video_watch_sessions
+    set watched_seconds=least(7200,watched_seconds+1),last_heartbeat_at=now()
+    where id=v_session.id returning watched_seconds into v_session.watched_seconds;
+  end if;
+  return v_session.watched_seconds;
+end;
+$;
 
 create or replace function public.claim_video_watch_reward(p_session_id uuid)
 returns jsonb
@@ -204,8 +240,8 @@ begin
   if v_session.claimed_at is not null then raise exception 'This video reward has already been claimed.'; end if;
   if now()>v_session.expires_at then raise exception 'This watch session expired. Please start the video again.'; end if;
   if v_session.schedule_date<>v_today then raise exception 'This video belongs to a previous timetable day.'; end if;
-  if now()<v_session.started_at+interval '30 seconds' then
-    raise exception 'Please watch for at least 30 seconds before claiming your reward.';
+  if now()<v_session.started_at+interval '30 seconds' or v_session.watched_seconds<30 then
+    raise exception 'Please keep the video playing for at least 30 seconds before claiming your reward.';
   end if;
 
   if not exists(
@@ -258,8 +294,10 @@ end;
 $$;
 
 revoke all on function public.start_video_watch(uuid) from public,anon;
+revoke all on function public.record_video_watch_progress(uuid) from public,anon;
 revoke all on function public.claim_video_watch_reward(uuid) from public,anon;
 grant execute on function public.start_video_watch(uuid) to authenticated;
+grant execute on function public.record_video_watch_progress(uuid) to authenticated;
 grant execute on function public.claim_video_watch_reward(uuid) to authenticated;
 
 -- NOTE: add only creator-published or otherwise licensed video links to video_task_catalog.
