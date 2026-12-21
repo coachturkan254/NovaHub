@@ -42,6 +42,18 @@ h1{font-size:clamp(24px,4vw,34px);margin:0 0 8px}.intro{color:var(--muted);font-
 @media(max-width:480px){.reward-form{grid-template-columns:1fr}}
 
 @media(max-width:650px){.wrap{padding:20px 12px 40px}header{align-items:flex-start;flex-direction:column}.stats{grid-template-columns:1fr}.stat{padding:13px}.header-actions{width:100%}.header-actions .btn{flex:1}}
+
+.loan-admin-panel{margin:26px 0;padding:18px;border:1px solid var(--border);border-radius:16px;background:var(--surface)}
+.loan-admin-panel h2{font-size:19px;margin-bottom:7px}.loan-admin-panel>p{font-size:11px;color:var(--muted);line-height:1.6;margin-bottom:14px}
+.loan-admin-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 16px}
+.loan-admin-stat{padding:12px;border-radius:12px;background:var(--surface2)}.loan-admin-stat small{display:block;color:var(--muted);font-size:10px}.loan-admin-stat strong{display:block;font-size:20px;margin-top:6px}
+.loan-admin-toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}.loan-admin-toolbar input,.loan-admin-toolbar select{padding:10px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);font-size:11px}
+.loan-admin-toolbar input{flex:1;min-width:170px}
+.loan-admin-table{overflow-x:auto;border:1px solid var(--border);border-radius:12px}.loan-admin-table table{min-width:1250px}
+.loan-admin-table td{vertical-align:top;line-height:1.6}.loan-admin-actions{display:flex;gap:6px;flex-wrap:wrap;min-width:180px}.loan-admin-actions .btn{padding:8px 9px;font-size:10px}
+.loan-admin-status{font-size:9px;font-weight:800;text-transform:uppercase;color:var(--gold)}
+@media(max-width:650px){.loan-admin-stats{grid-template-columns:1fr}.loan-admin-panel{padding:13px}}
+
 </style>
 </head>
 <body>
@@ -53,6 +65,26 @@ h1{font-size:clamp(24px,4vw,34px);margin:0 0 8px}.intro{color:var(--muted);font-
 <h1>Withdrawal requests</h1>
 <p class="intro">Review requests, send M-Pesa manually, then record the transaction code. Only authorized NovaHub administrators can access this page.</p>
 <div id="notice" class="notice" role="status"></div>
+ <section class="loan-admin-panel">
+  <h2>Loan Management</h2>
+  <p>Verify processing-fee payments against your M-Pesa Till statement before reviewing applications. Approve or reject verified applications, manually send approved loans, then record the disbursement code. Record each manual repayment to update the outstanding balance.</p>
+  <div class="loan-admin-stats">
+   <div class="loan-admin-stat"><small>Fees awaiting verification</small><strong id="loan-pending-fees">—</strong></div>
+   <div class="loan-admin-stat"><small>Applications awaiting decision</small><strong id="loan-pending-review">—</strong></div>
+   <div class="loan-admin-stat"><small>Loans currently outstanding</small><strong id="loan-outstanding-count">—</strong></div>
+  </div>
+  <div class="loan-admin-toolbar">
+   <select id="loan-status-filter" aria-label="Filter loan applications">
+    <option value="all">All loan statuses</option><option value="pending_fee_verification">Fee verification pending</option><option value="pending_review">Awaiting loan decision</option><option value="approved">Approved — not disbursed</option><option value="disbursed">Disbursed / repayment due</option><option value="completed">Completed</option><option value="rejected">Rejected</option>
+   </select>
+   <input id="loan-search" type="search" placeholder="Search borrower, phone or M-Pesa code">
+  </div>
+  <div class="loan-admin-table"><table>
+   <thead><tr><th>Borrower</th><th>Loan package</th><th>Interest / fee</th><th>Total repayment</th><th>Processing fee payment</th><th>Loan status</th><th>Repaid / outstanding</th><th>Due date</th><th>Disbursement reference</th><th>Actions</th></tr></thead>
+   <tbody id="loan-admin-rows"><tr><td colspan="10" class="empty">Checking loan applications…</td></tr></tbody>
+  </table></div>
+  <p class="footnote">Till: 1885896 · Account name: Ian Mawira. A submitted transaction code is not proof of payment; verify the actual M-Pesa receipt before confirming.</p>
+ </section>
 <section class="stats">
  <div class="stat"><small>Pending requests</small><strong id="pending-count">—</strong></div>
  <div class="stat"><small>Pending value</small><strong id="pending-value">—</strong></div>
@@ -101,6 +133,8 @@ import { supabase } from "./supabase.js";
 const $=id=>document.getElementById(id);
 let rows=[];
 let profileMap={};
+let loanRows=[];
+let loanProfileMap={};
 function show(message,type=""){const el=$("notice");el.textContent=message;el.className="notice "+type;el.style.display="block"}
 function money(amount,currency){return new Intl.NumberFormat(undefined,{style:"currency",currency:currency||"KES",maximumFractionDigits:2}).format(Number(amount||0))}
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -128,6 +162,7 @@ async function load(){
  }
  render();
  await Promise.all([loadPracticeRewards(),loadTaskRewards()]);
+  await loadLoans();
 }
 const taskCurrencyByCountry={"Kenya":"KES","Uganda":"UGX","Tanzania":"TZS","Rwanda":"RWF","Nigeria":"NGN","Ghana":"GHS","United States":"USD","United Kingdom":"GBP","South Africa":"ZAR","Ethiopia":"ETB","Somalia":"SOS","Burundi":"BIF","South Sudan":"SSP","Zambia":"ZMW","Zimbabwe":"USD","Malawi":"MWK","Cameroon":"XAF","Senegal":"XOF","India":"INR","Philippines":"PHP","Pakistan":"PKR"};
 const taskCountries=["Afghanistan","Albania","Algeria","Andorra","Angola","Antigua and Barbuda","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burundi","Cabo Verde","Cambodia","Cameroon","Canada","Central African Republic","Chad","Chile","China","Colombia","Comoros","Costa Rica","Croatia","Cuba","Cyprus","Czechia","DR Congo","Denmark","Djibouti","Dominica","Dominican Republic","Ecuador","Egypt","El Salvador","Equatorial Guinea","Eritrea","Estonia","Eswatini","Ethiopia","Fiji","Finland","France","Gabon","Gambia","Georgia","Germany","Ghana","Greece","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti","Honduras","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Ivory Coast","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kiribati","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Liechtenstein","Lithuania","Luxembourg","Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Marshall Islands","Mauritania","Mauritius","Mexico","Micronesia","Moldova","Monaco","Mongolia","Montenegro","Morocco","Mozambique","Myanmar","Namibia","Nauru","Nepal","Netherlands","New Zealand","Nicaragua","Niger","Nigeria","North Korea","North Macedonia","Norway","Oman","Pakistan","Palau","Palestine","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Republic of the Congo","Romania","Russia","Rwanda","Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines","Samoa","San Marino","Sao Tome and Principe","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Solomon Islands","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand","Timor-Leste","Togo","Tonga","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Tuvalu","Uganda","Ukraine","United Arab Emirates","United Kingdom","United States","Uruguay","Uzbekistan","Vanuatu","Vatican City","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe"];
@@ -197,6 +232,99 @@ $("practice-reward-rows").addEventListener("click",e=>{
  $("reward-activity").value=b.dataset.activity;$("reward-country").value=b.dataset.country;$("reward-currency").value=b.dataset.currency;$("reward-amount").value=b.dataset.amount;$("reward-active").checked=b.dataset.active==="true";
  $("reward-amount").focus();
 });
+
+async function loadLoans(){
+ const body=$("loan-admin-rows");
+ if(!body)return;
+ body.innerHTML='<tr><td colspan="10" class="empty">Loading loan applications…</td></tr>';
+ const {data,error}=await supabase.from("loan_applications").select("*").order("requested_at",{ascending:false}).limit(500);
+ if(error){body.innerHTML='<tr><td colspan="10" class="empty">Loan tables are not available yet. Apply the NEW QUERY migration 202612210010_loan_management.sql in Supabase.</td></tr>';throw error;}
+ loanRows=data||[];
+ const ids=[...new Set(loanRows.map(r=>r.user_id))];loanProfileMap={};
+ if(ids.length){
+  const {data:profiles,error:profileError}=await supabase.from("profiles").select("id,username,phone,country,currency").in("id",ids);
+  if(profileError)throw profileError;
+  for(const p of profiles||[])loanProfileMap[p.id]=p;
+ }
+ renderLoans();
+}
+function renderLoans(){
+ const body=$("loan-admin-rows");if(!body)return;
+ $("loan-pending-fees").textContent=loanRows.filter(r=>r.fee_status==="pending_verification").length;
+ $("loan-pending-review").textContent=loanRows.filter(r=>r.status==="pending_review").length;
+ $("loan-outstanding-count").textContent=loanRows.filter(r=>r.status==="disbursed").length;
+ const filter=$("loan-status-filter").value,term=$("loan-search").value.trim().toLowerCase();
+ const filtered=loanRows.filter(r=>{
+  const p=loanProfileMap[r.user_id]||{};
+  const hay=[p.username,p.phone,p.country,r.payment_reference,r.disbursement_reference,r.id].join(" ").toLowerCase();
+  return (filter==="all"||r.status===filter)&&(!term||hay.includes(term));
+ });
+ if(!filtered.length){body.innerHTML='<tr><td colspan="10" class="empty">No loan applications found.</td></tr>';return;}
+ body.innerHTML=filtered.map(r=>{
+  const p=loanProfileMap[r.user_id]||{},outstanding=Math.max(0,Number(r.total_repayment)-Number(r.repaid_amount||0));
+  let actions='<span class="muted">No action</span>';
+  if(r.fee_status==="pending_verification"&&r.status==="pending_fee_verification"){
+   actions='<button class="btn primary" data-loan-action="verify" data-id="'+r.id+'">Verify fee</button><button class="btn danger" data-loan-action="fee-reject" data-id="'+r.id+'">Reject fee</button>';
+  }else if(r.fee_status==="verified"&&r.status==="pending_review"){
+   actions='<button class="btn primary" data-loan-action="approve" data-id="'+r.id+'">Approve loan</button><button class="btn danger" data-loan-action="reject" data-id="'+r.id+'">Reject loan</button>';
+  }else if(r.status==="approved"){
+   actions='<button class="btn primary" data-loan-action="disburse" data-id="'+r.id+'">Record disbursement</button>';
+  }else if(r.status==="disbursed"){
+   actions='<button class="btn primary" data-loan-action="repay" data-id="'+r.id+'">Record repayment</button>';
+  }
+  const due=r.due_at?new Date(r.due_at).toLocaleDateString():"—";
+  return '<tr><td><strong>'+escapeHtml(p.username||"Member")+'</strong><br><span class="muted">'+escapeHtml(p.phone||"No phone")+'</span><br><span class="muted">'+escapeHtml(p.country||"")+'</span></td>'+
+   '<td class="amount">'+escapeHtml(money(r.principal,r.currency))+'<br><span class="muted">'+Number(r.repayment_days)+' days</span></td>'+
+   '<td>'+Number(r.interest_rate).toFixed(2)+'% · '+escapeHtml(money(r.interest_amount,r.currency))+'<br><span class="muted">Fee: '+escapeHtml(money(r.processing_fee,r.currency))+'</span></td>'+
+   '<td class="amount">'+escapeHtml(money(r.total_repayment,r.currency))+'</td>'+
+   '<td><strong>'+escapeHtml(r.payment_reference)+'</strong><br><span class="loan-admin-status">'+escapeHtml(r.fee_status.replaceAll("_"," "))+'</span></td>'+
+   '<td><span class="loan-admin-status">'+escapeHtml(r.status.replaceAll("_"," "))+'</span><br><span class="muted">'+escapeHtml(new Date(r.requested_at).toLocaleString())+'</span></td>'+
+   '<td>'+escapeHtml(money(r.repaid_amount,r.currency))+'<br><strong>'+escapeHtml(money(outstanding,r.currency))+'</strong></td>'+
+   '<td>'+escapeHtml(due)+'</td><td>'+escapeHtml(r.disbursement_reference||"—")+'</td><td><div class="loan-admin-actions">'+actions+'</div></td></tr>';
+ }).join("");
+}
+$("loan-admin-rows").addEventListener("click",async event=>{
+ const button=event.target.closest("button[data-loan-action]");if(!button)return;
+ const id=button.dataset.id,action=button.dataset.loanAction,app=loanRows.find(r=>r.id===id);if(!app)return;
+ button.disabled=true;
+ try{
+  if(action==="verify"){
+   if(!confirm("Have you checked your M-Pesa Till statement and confirmed this exact processing-fee payment?")){button.disabled=false;return;}
+   const note=prompt("Optional verification note:")||null;
+   const {error}=await supabase.rpc("admin_verify_loan_fee",{p_application_id:id,p_verified:true,p_admin_note:note});if(error)throw error;
+   show("Processing fee verified. Application moved to loan review.","success");
+  }else if(action==="fee-reject"){
+   const note=prompt("Reason for rejecting this fee payment?");if(!note||!note.trim()){button.disabled=false;return;}
+   const {error}=await supabase.rpc("admin_verify_loan_fee",{p_application_id:id,p_verified:false,p_admin_note:note.trim()});if(error)throw error;
+   show("Processing fee marked as rejected.","success");
+  }else if(action==="approve"||action==="reject"){
+   const approve=action==="approve";
+   const note=prompt(approve?"Optional approval note:":"Reason for rejecting this loan application:");if(!approve&&(!note||!note.trim())){button.disabled=false;return;}
+   if(!confirm(approve?"Approve this loan application?":"Reject this loan application?")){button.disabled=false;return;}
+   const {error}=await supabase.rpc("admin_decide_loan_application",{p_application_id:id,p_approve:approve,p_admin_note:note||null});if(error)throw error;
+   show(approve?"Loan approved. You can now send the money manually and record its transaction code.":"Loan application rejected.","success");
+  }else if(action==="disburse"){
+   const code=prompt("First send "+money(app.principal,app.currency)+" to the borrower's registered phone ("+(loanProfileMap[app.user_id]?.phone||"phone not listed")+"). Enter the M-Pesa transaction code after the transfer succeeds:");
+   if(!code||!code.trim()){button.disabled=false;return;}
+   const note=prompt("Optional disbursement note:")||null;
+   const {error}=await supabase.rpc("admin_record_loan_disbursement",{p_application_id:id,p_payment_reference:code.trim(),p_admin_note:note});if(error)throw error;
+   show("Loan disbursement recorded. The 60-day repayment period has started.","success");
+  }else if(action==="repay"){
+   const outstanding=Number(app.total_repayment)-Number(app.repaid_amount||0);
+   const amountText=prompt("Enter the repayment amount received. Outstanding balance: "+money(outstanding,app.currency));
+   if(!amountText){button.disabled=false;return;}
+   const amount=Number(amountText);if(!Number.isFinite(amount)||amount<=0){throw new Error("Enter a valid repayment amount.");}
+   const code=prompt("Enter the repayment M-Pesa transaction code:");if(!code||!code.trim()){button.disabled=false;return;}
+   const note=prompt("Optional repayment note:")||null;
+   const {data,error}=await supabase.rpc("admin_record_loan_repayment",{p_application_id:id,p_amount:amount,p_payment_reference:code.trim(),p_admin_note:note});if(error)throw error;
+   show("Repayment recorded. Remaining balance: "+money(data,app.currency),"success");
+  }
+  await loadLoans();
+ }catch(error){show(error.message||"Unable to update loan application.","error");button.disabled=false;}
+});
+$("loan-status-filter").addEventListener("change",renderLoans);
+$("loan-search").addEventListener("input",renderLoans);
+
 function render(){
  const pending=rows.filter(r=>["pending","processing"].includes(r.status));
  $("pending-count").textContent=pending.length;
