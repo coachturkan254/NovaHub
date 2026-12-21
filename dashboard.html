@@ -1891,10 +1891,10 @@ const premierLeagueSampleFixtures=[
 ];
 function fixedTeamBadge(team){
  const id=premierLeagueBadgeIds[String(team||"").trim()];
- const initials=String(team||"FC").split(/\\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase();
+ const initials=String(team||"FC").split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase();
  if(!id)return '<div class="fixed-team-fallback" aria-label="'+taskEscape(team)+'">'+taskEscape(initials)+'</div>';
  const url="https://resources.premierleague.com/premierleague/badges/70/"+id+".png";
- return '<img class="fixed-team-badge" src="'+url+'" alt="'+taskEscape(team)+' badge" loading="lazy" onerror="this.outerHTML=\\'<div class=&quot;fixed-team-fallback&quot;>'+taskEscape(initials)+'</div>\\'">';
+ return '<img class="fixed-team-badge" src="'+url+'" alt="'+taskEscape(team)+' badge" loading="lazy" onerror="this.style.display=\'none\'">';
 }
 function loadFixedOdds(){
  renderFixedOdds(premierLeagueSampleFixtures);
