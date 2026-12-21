@@ -2591,6 +2591,12 @@ function chooseMembershipUpgrade(tier){
  $("upgrade-payment-summary").textContent="Your one-time upgrade fee is "+membershipMoney(amount,currency)+". The package base price is KES "+membershipBasePrices[tier].toLocaleString()+".";
  $("upgrade-pay-amount").value=membershipMoney(amount,currency);$("upgrade-pay-currency").value=currency;
  $("upgrade-payment-reference").value="";$("upgrade-payment-message").textContent="";
+ const submit=$("upgrade-submit-button"),refInput=$("upgrade-payment-reference");
+ if(currency!=="KES"){
+  submit.disabled=true;refInput.disabled=true;
+  $("upgrade-payment-message").className="upgrade-message error";
+  $("upgrade-payment-message").textContent="Your package price is converted to "+currency+" for display. However, the current Till 1885896 (Ian Mawira) accepts Kenyan Shillings only. We cannot accept a foreign-currency payment code through this Till. Please contact support for a local payment method.";
+ }else{submit.disabled=false;refInput.disabled=false;$("upgrade-payment-message").className="upgrade-message";$("upgrade-payment-message").textContent="Pay the exact amount shown to the M-Pesa Till, then enter the transaction code.";}
  $("upgrade-payment-panel").hidden=false;$("upgrade-payment-panel").scrollIntoView({behavior:"smooth",block:"start"});
 }
 document.querySelectorAll("[data-upgrade-tier]").forEach(button=>button.addEventListener("click",()=>chooseMembershipUpgrade(button.dataset.upgradeTier)));
