@@ -1606,6 +1606,12 @@ function toast(message){
  toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2500);
 }
 
+function memberTaskRewardAmount(amount){
+ const tier=String(currentMemberProfile?.membership_tier||"standard").toLowerCase();
+ const percent=tier==="silver"?10:tier==="gold"?20:tier==="platinum"?30:0;
+ return Math.round((Number(amount||0)*(1+percent/100)+Number.EPSILON)*100)/100;
+}
+
 function openMenu(){sidebar.classList.add("open");backdrop.classList.add("open")}
 function closeMenu(){sidebar.classList.remove("open");backdrop.classList.remove("open")}
 $("menu-button").addEventListener("click",openMenu);
@@ -1780,7 +1786,7 @@ $("practice-claim")?.addEventListener("click",async()=>{
   const {data,error}=await supabase.rpc("claim_practice_session_reward",{p_session_id:practiceSessionId});
   if(error)throw error;
   const reward=Array.isArray(data)?data[0]:data;
-  toast("Reward credited: "+reward.currency+" "+Number(reward.reward_amount).toFixed(2));
+  toast("Reward credited: "+reward.currency+" "+memberTaskRewardAmount(reward.reward_amount).toFixed(2));
   $("practice-claim").textContent="Reward claimed";
   $("practice-note").textContent="Your "+reward.wallet_type+" reward has been credited to your NovaHub wallet.";
   await loadDashboard();
@@ -1880,7 +1886,7 @@ async function submitSurveyAnswers(){
   if(result?.status!=="submitted")throw new Error("The survey could not be submitted. Please try again.");
   stopSurveyCountdown();activeSurveySession=null;
   $("survey-quiz").hidden=true;$("survey-instructions").hidden=true;$("survey-timeup").hidden=true;$("survey-results").hidden=false;
-  const score=Number(result.score||0),reward=Number(result.reward_amount||0),currency=String(result.currency||"KES");
+  const score=Number(result.score||0),reward=memberTaskRewardAmount(result.reward_amount),currency=String(result.currency||"KES");
   $("survey-result-heading").textContent=score===5?"Congratulations!":"Survey Completed!";
   $("survey-result-score").textContent=score+"/5";
   $("survey-result-message").textContent=score===5?"Excellent work! You answered all five questions correctly.":score===0?"You did not get any answers correct this time. Keep practising and try again.":"You answered "+score+" out of 5 questions correctly. Well done!";
@@ -2010,8 +2016,8 @@ async function claimVideoTaskReward(video,card){
   if(error)throw error;
   const result=Array.isArray(data)?data[0]:data;
   state.claimed=true;
-  card.querySelector(".video-task-actions").innerHTML='<div class="video-task-done">Reward claimed: '+taskEscape(result.currency)+' '+Number(result.reward_amount).toFixed(2)+' added to your '+taskEscape(result.wallet_type)+' wallet.</div>';
-  toast("Reward credited: "+result.currency+" "+Number(result.reward_amount).toFixed(2));
+  card.querySelector(".video-task-actions").innerHTML='<div class="video-task-done">Reward claimed: '+taskEscape(result.currency)+' '+memberTaskRewardAmount(result.reward_amount).toFixed(2)+' added to your '+taskEscape(result.wallet_type)+' wallet.</div>';
+  toast("Reward credited: "+result.currency+" "+memberTaskRewardAmount(result.reward_amount).toFixed(2));
   const {data:{session}}=await supabase.auth.getSession();
   if(session&&currentMemberProfile)await loadDashboardBalances(session.user.id,currentMemberProfile.currency);
  }catch(error){button.disabled=false;button.textContent="Claim Reward";toast(error.message||"Could not claim this video reward.");}
@@ -2767,8 +2773,8 @@ async function loadHotelReviews(force=false){
      const {data:reward,error:rewardError}=await supabase.rpc("claim_hotel_review_reward",{p_submission_id:submissionId});
      if(rewardError)throw rewardError;
      const result=Array.isArray(reward)?reward[0]:reward;
-     card.querySelector(".hotel-review-body").innerHTML='<h3>'+taskEscape(card.querySelector("h3").textContent)+'</h3><div class="hotel-claimed">✓ Reward claimed: '+taskEscape(result.currency)+' '+Number(result.reward_amount).toFixed(2)+' added to your Hotel Reviews balance and Total Earnings.</div>';
-     toast("Hotel Reviews reward credited: "+result.currency+" "+Number(result.reward_amount).toFixed(2));
+     card.querySelector(".hotel-review-body").innerHTML='<h3>'+taskEscape(card.querySelector("h3").textContent)+'</h3><div class="hotel-claimed">✓ Reward claimed: '+taskEscape(result.currency)+' '+memberTaskRewardAmount(result.reward_amount).toFixed(2)+' added to your Hotel Reviews balance and Total Earnings.</div>';
+     toast("Hotel Reviews reward credited: "+result.currency+" "+memberTaskRewardAmount(result.reward_amount).toFixed(2));
      await loadDashboard();
      await loadHotelReviews(true);
     }catch(error){
@@ -2873,8 +2879,8 @@ async function loadAppReviews(force=false){
      const {data:reward,error:rewardError}=await supabase.rpc("claim_app_review_reward",{p_submission_id:submissionId});
      if(rewardError)throw rewardError;
      const result=Array.isArray(reward)?reward[0]:reward;
-     card.querySelector(".app-review-body").innerHTML='<h3>'+taskEscape(card.querySelector("h3").textContent)+'</h3><div class="app-claimed">✓ Reward claimed: '+taskEscape(result.currency)+' '+Number(result.reward_amount).toFixed(2)+' added to your App Reviews balance and Total Earnings.</div>';
-     toast("App Reviews reward credited: "+result.currency+" "+Number(result.reward_amount).toFixed(2));
+     card.querySelector(".app-review-body").innerHTML='<h3>'+taskEscape(card.querySelector("h3").textContent)+'</h3><div class="app-claimed">✓ Reward claimed: '+taskEscape(result.currency)+' '+memberTaskRewardAmount(result.reward_amount).toFixed(2)+' added to your App Reviews balance and Total Earnings.</div>';
+     toast("App Reviews reward credited: "+result.currency+" "+memberTaskRewardAmount(result.reward_amount).toFixed(2));
      await loadDashboard();
      await loadAppReviews(true);
     }catch(error){
@@ -2921,7 +2927,7 @@ async function loadAiTraining(keepWorkspace=false){
   aiTrainingReward=Number(rewardResult.data?.reward_amount||0);
   aiTrainingCurrency=rewardResult.data?.currency||profile.currency||"KES";
   aiTrainingAvailable=!!scheduleResult.is_scheduled_today&&profile.account_status==="active"&&aiTrainingReward>0;
-  $("ai-training-reward").textContent=aiTrainingReward>0?formatDashboardMoney(aiTrainingReward,aiTrainingCurrency)+" per correct exercise":"Reward not configured for your country";
+  $("ai-training-reward").textContent=aiTrainingReward>0?formatDashboardMoney(memberTaskRewardAmount(aiTrainingReward),aiTrainingCurrency)+" per correct exercise":"Reward not configured for your country";
   if(!scheduleResult.is_scheduled_today)status.innerHTML='<div class="schedule-locked-message">AI Training exercises remain visible, but submissions and rewards are disabled until the next scheduled session.</div>';
   else if(profile.account_status!=="active")status.innerHTML='<div class="schedule-locked-message">Your account must be active before you can submit exercises or earn AI Training rewards.</div>';
   else if(!aiTrainingReward)status.innerHTML='<div class="schedule-locked-message">AI Training rewards are not configured for your registered country and currency yet.</div>';
@@ -2958,8 +2964,8 @@ function renderAiTrainingTasks(){
   }
   const image=task.image_url?'<img class="ai-training-image" src="'+taskEscape(task.image_url)+'" alt="Image labelling exercise" loading="lazy">':"";
   const audio=task.category==="audio_transcription"?'<button type="button" class="ai-training-play" data-ai-play="'+task.id+'" '+(disabled?"disabled":"")+'>▶ Play Audio</button>':"";
-  const submit=done?'<div class="ai-training-done">Exercise completed. Your reward has been credited to your AI Training balance.</div>':'<button type="button" class="ai-training-submit" data-ai-submit="'+task.id+'" '+(disabled?"disabled":"")+'>'+(aiTrainingAvailable?"Submit Answer · "+formatDashboardMoney(aiTrainingReward,aiTrainingCurrency):"Unavailable")+'</button>';
-  return '<article class="ai-training-card"><div class="ai-training-card-head"><h4>'+taskEscape((index+1)+". "+task.title)+'</h4><span class="ai-training-card-status">'+(done?"Completed":formatDashboardMoney(aiTrainingReward,aiTrainingCurrency))+'</span></div><p class="ai-training-instructions-text">'+taskEscape(task.instructions)+'</p>'+image+'<p class="ai-training-prompt">'+taskEscape(task.prompt)+'</p>'+audio+answer+'<div class="ai-training-actions">'+submit+'</div></article>';
+  const submit=done?'<div class="ai-training-done">Exercise completed. Your reward has been credited to your AI Training balance.</div>':'<button type="button" class="ai-training-submit" data-ai-submit="'+task.id+'" '+(disabled?"disabled":"")+'>'+(aiTrainingAvailable?"Submit Answer · "+formatDashboardMoney(memberTaskRewardAmount(aiTrainingReward),aiTrainingCurrency):"Unavailable")+'</button>';
+  return '<article class="ai-training-card"><div class="ai-training-card-head"><h4>'+taskEscape((index+1)+". "+task.title)+'</h4><span class="ai-training-card-status">'+(done?"Completed":formatDashboardMoney(memberTaskRewardAmount(aiTrainingReward),aiTrainingCurrency))+'</span></div><p class="ai-training-instructions-text">'+taskEscape(task.instructions)+'</p>'+image+'<p class="ai-training-prompt">'+taskEscape(task.prompt)+'</p>'+audio+answer+'<div class="ai-training-actions">'+submit+'</div></article>';
  }).join("");
  list.querySelectorAll("[data-ai-play]").forEach(button=>button.addEventListener("click",()=>{
   const task=aiTrainingTasks.find(t=>t.id===button.dataset.aiPlay);
@@ -2979,12 +2985,12 @@ function renderAiTrainingTasks(){
    const {data,error}=await supabase.rpc("claim_ai_training_reward",{p_task_id:taskId,p_answer:answer});
    if(error)throw error;
    const result=Array.isArray(data)?data[0]:data;
-   toast("Correct! "+result.currency+" "+Number(result.reward_amount).toFixed(2)+" added to your AI Training balance.");
+   toast("Correct! "+result.currency+" "+memberTaskRewardAmount(result.reward_amount).toFixed(2)+" added to your AI Training balance.");
    task.completed_today=true;
    const {data:{session}}=await supabase.auth.getSession();
    if(session)await loadDashboardBalances(session.user.id,currentMemberProfile.currency);
    await loadAiTraining(true);
-  }catch(error){button.disabled=false;button.textContent="Submit Answer · "+formatDashboardMoney(aiTrainingReward,aiTrainingCurrency);toast(error.message||"Could not submit this AI Training answer.");}
+  }catch(error){button.disabled=false;button.textContent="Submit Answer · "+formatDashboardMoney(memberTaskRewardAmount(aiTrainingReward),aiTrainingCurrency);toast(error.message||"Could not submit this AI Training answer.");}
  }));
 }
 
@@ -3024,7 +3030,7 @@ async function loadWritingBlogs(){
   });
   const completedSlots=new Set((completed||[]).map(row=>Number(String(row.item_key).replace("blog-",""))));
   const isActive=profile.account_status==="active",available=!!schedule.is_scheduled_today&&isActive;
-  const rewardAmount=Number(reward?.reward_amount||0),rewardCurrency=reward?.currency||profile.currency||"KES";
+  const rewardAmount=memberTaskRewardAmount(reward?.reward_amount||0),rewardCurrency=reward?.currency||profile.currency||"KES";
   const allDone=Array.from({length:10},(_,i)=>i+1).every(n=>completedSlots.has(n)||!!rows.get(n)?.claimed_at);
   $("writing-reward-label").textContent=rewardAmount>0?formatDashboardMoney(rewardAmount,rewardCurrency)+" per blog":"Reward not configured for your country";
   if(schedule.is_scheduled_today)status.innerHTML=allDone?"":sessionCountdownHtml(schedule,"Writing & Blogging");
@@ -3084,7 +3090,7 @@ async function loadWritingBlogs(){
      const {data,error}=await supabase.rpc("claim_writing_blog_reward",{p_submission_id:saved.id});
      if(error)throw error;
      const result=Array.isArray(data)?data[0]:data;
-     toast("Blog "+slot+" reward credited: "+result.currency+" "+Number(result.reward_amount).toFixed(2));
+     toast("Blog "+slot+" reward credited: "+result.currency+" "+memberTaskRewardAmount(result.reward_amount).toFixed(2));
      const {data:{session:activeSession}}=await supabase.auth.getSession();
      if(activeSession)await loadDashboardBalances(activeSession.user.id,currentMemberProfile.currency);
      await loadWritingBlogs();instructions.hidden=true;workspace.hidden=false;
@@ -3138,7 +3144,7 @@ async function loadChattingTasks(){
   }
   list.innerHTML=available.map((task,index)=>{
    const reward=rewardMap.get(task.id);
-   return '<article class="task-card"><h3>'+taskEscape(task.title)+'</h3><p>'+taskEscape(task.description||"Complete this activity and submit your work for review.")+'</p><div class="task-reward">'+taskEscape(reward.currency)+' '+Number(reward.reward_amount).toLocaleString(undefined,{maximumFractionDigits:2})+'</div>'+(task.instructions?'<div class="task-instructions">'+taskEscape(task.instructions)+'</div>':'')+'<form class="task-submit" data-task-id="'+taskEscape(task.id)+'"><label for="chat-task-text-'+index+'">Your submission</label><textarea id="chat-task-text-'+index+'" name="submission_text" placeholder="Describe or paste your completed work…" required></textarea><label for="chat-task-evidence-'+index+'">Evidence link (optional)</label><input id="chat-task-evidence-'+index+'" name="evidence_url" type="url" placeholder="https://…"><button type="submit">Submit for review</button><div class="task-message" aria-live="polite"></div></form></article>';
+   return '<article class="task-card"><h3>'+taskEscape(task.title)+'</h3><p>'+taskEscape(task.description||"Complete this activity and submit your work for review.")+'</p><div class="task-reward">'+taskEscape(reward.currency)+' '+memberTaskRewardAmount(reward.reward_amount).toLocaleString(undefined,{maximumFractionDigits:2})+'</div>'+(task.instructions?'<div class="task-instructions">'+taskEscape(task.instructions)+'</div>':'')+'<form class="task-submit" data-task-id="'+taskEscape(task.id)+'"><label for="chat-task-text-'+index+'">Your submission</label><textarea id="chat-task-text-'+index+'" name="submission_text" placeholder="Describe or paste your completed work…" required></textarea><label for="chat-task-evidence-'+index+'">Evidence link (optional)</label><input id="chat-task-evidence-'+index+'" name="evidence_url" type="url" placeholder="https://…"><button type="submit">Submit for review</button><div class="task-message" aria-live="polite"></div></form></article>';
   }).join("");
   list.querySelectorAll(".task-submit").forEach(form=>form.addEventListener("submit",submitChattingTask));
   chattingTasksLoaded=true;
