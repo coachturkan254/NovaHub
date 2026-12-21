@@ -54,6 +54,17 @@ h1{font-size:clamp(24px,4vw,34px);margin:0 0 8px}.intro{color:var(--muted);font-
 .loan-admin-status{font-size:9px;font-weight:800;text-transform:uppercase;color:var(--gold)}
 @media(max-width:650px){.loan-admin-stats{grid-template-columns:1fr}.loan-admin-panel{padding:13px}}
 
+
+.fixed-admin-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:16px 0}
+.fixed-admin-form label{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:10px;font-weight:750}
+.fixed-admin-form input,.fixed-admin-form select,.fixed-admin-form textarea{width:100%;min-width:0;padding:10px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);font:inherit;font-size:12px}
+.fixed-admin-wide{grid-column:1/-1}
+.fixed-admin-actions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.fixed-admin-actions .btn{min-width:120px}
+.fixed-admin-edit{padding:7px 9px;font-size:10px}
+@media(max-width:700px){.fixed-admin-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:430px){.fixed-admin-form{grid-template-columns:1fr}.fixed-admin-wide,.fixed-admin-actions{grid-column:auto}}
+
 </style>
 </head>
 <body>
@@ -92,6 +103,27 @@ h1{font-size:clamp(24px,4vw,34px);margin:0 0 8px}.intro{color:var(--muted);font-
  <div class="loan-admin-toolbar"><select id="deposit-status-filter"><option value="all">All deposit statuses</option><option value="pending_verification">Pending verification</option><option value="verified">Verified</option><option value="rejected">Rejected</option></select><input id="deposit-search" type="search" placeholder="Search member, phone or M-Pesa code"></div>
  <div class="loan-admin-table"><table><thead><tr><th>Member</th><th>Amount</th><th>M-Pesa transaction code</th><th>Submitted</th><th>Status</th><th>Admin note</th><th>Actions</th></tr></thead><tbody id="deposit-admin-rows"><tr><td colspan="7" class="empty">Loading deposit requests…</td></tr></tbody></table></div>
  <p class="footnote">Till Number: 1885896 · Business name: Ian Mawira. Never verify a code based only on the member's submitted text; confirm the payment in the M-Pesa Till statement.</p>
+</section>
+<section class="loan-admin-panel" id="fixed-odds-management">
+ <h2>Fixed Odds Management</h2>
+ <p>Add upcoming football fixtures, enter the 1X2 odds, publish a suggested outcome, and record the final result after the match. These are free predictions only; no betting or wallet transactions are connected.</p>
+ <form id="fixed-odds-form" class="fixed-admin-form">
+  <input type="hidden" id="fixed-match-id">
+  <label>Competition<input id="fixed-competition" maxlength="100" required placeholder="e.g. Premier League"></label>
+  <label>Home team<input id="fixed-home-team" maxlength="100" required placeholder="Home team"></label>
+  <label>Away team<input id="fixed-away-team" maxlength="100" required placeholder="Away team"></label>
+  <label>Kickoff date & time<input id="fixed-kickoff" type="datetime-local" required></label>
+  <label>Home odds<input id="fixed-odds-home" type="number" min="1.01" step="0.01" required></label>
+  <label>Draw odds<input id="fixed-odds-draw" type="number" min="1.01" step="0.01" required></label>
+  <label>Away odds<input id="fixed-odds-away" type="number" min="1.01" step="0.01" required></label>
+  <label>Suggested outcome<select id="fixed-suggested-pick"><option value="">No suggestion</option><option value="home">Home win</option><option value="draw">Draw</option><option value="away">Away win</option></select></label>
+  <label>Match status<select id="fixed-match-status"><option value="upcoming">Upcoming</option><option value="live">Live</option><option value="finished">Finished</option><option value="cancelled">Cancelled</option></select></label>
+  <label>Final result<select id="fixed-match-result"><option value="">Not decided</option><option value="home">Home win</option><option value="draw">Draw</option><option value="away">Away win</option></select></label>
+  <label class="fixed-admin-wide">Prediction note<textarea id="fixed-prediction-note" maxlength="500" rows="2" placeholder="Optional short explanation or match insight"></textarea></label>
+  <div class="fixed-admin-actions"><button class="btn primary" id="fixed-save-button" type="submit">Save fixture</button><button class="btn" id="fixed-reset-button" type="button">Clear form</button></div>
+ </form>
+ <div class="loan-admin-toolbar"><button class="btn" id="fixed-refresh" type="button">Refresh fixtures</button></div>
+ <div class="loan-admin-table"><table><thead><tr><th>Fixture</th><th>Kickoff</th><th>1X2 odds</th><th>Suggestion</th><th>Status / result</th><th>Action</th></tr></thead><tbody id="fixed-admin-rows"><tr><td colspan="6" class="empty">Loading fixed odds fixtures…</td></tr></tbody></table></div>
 </section>
 <section class="stats">
  <div class="stat"><small>Pending requests</small><strong id="pending-count">—</strong></div>
@@ -197,6 +229,82 @@ $("deposit-admin-rows").addEventListener("click",async event=>{
 $("deposit-status-filter").addEventListener("change",renderDeposits);
 $("deposit-search").addEventListener("input",renderDeposits);
 
+
+let fixedOddsAdminRows=[];
+function resetFixedOddsForm(){
+ $("fixed-match-id").value="";
+ $("fixed-odds-form").reset();
+ $("fixed-save-button").textContent="Save fixture";
+}
+function localDateTimeValue(value){
+ const d=new Date(value);if(Number.isNaN(d.getTime()))return "";
+ const local=new Date(d.getTime()-d.getTimezoneOffset()*60000);
+ return local.toISOString().slice(0,16);
+}
+async function loadFixedOddsAdmin(){
+ const body=$("fixed-admin-rows");if(!body)return;
+ body.innerHTML='<tr><td colspan="6" class="empty">Loading fixtures…</td></tr>';
+ const {data,error}=await supabase.from("fixed_odds_matches").select("*").order("kickoff_at",{ascending:true}).limit(300);
+ if(error)throw error;
+ fixedOddsAdminRows=data||[];
+ if(!fixedOddsAdminRows.length){body.innerHTML='<tr><td colspan="6" class="empty">No fixtures added yet. Use the form above to create the first match.</td></tr>';return;}
+ body.innerHTML=fixedOddsAdminRows.map(m=>{
+  const result=m.result==="home"?m.home_team:m.result==="away"?m.away_team:m.result==="draw"?"Draw":"—";
+  const suggestion=m.suggested_pick==="home"?m.home_team:m.suggested_pick==="away"?m.away_team:m.suggested_pick==="draw"?"Draw":"—";
+  return '<tr><td><strong>'+escapeHtml(m.home_team)+' vs '+escapeHtml(m.away_team)+'</strong><br><span class="muted">'+escapeHtml(m.competition)+'</span></td><td>'+escapeHtml(new Date(m.kickoff_at).toLocaleString())+'</td><td>1: '+Number(m.odds_home).toFixed(2)+'<br>X: '+Number(m.odds_draw).toFixed(2)+'<br>2: '+Number(m.odds_away).toFixed(2)+'</td><td>'+escapeHtml(suggestion)+'</td><td><span class="status">'+escapeHtml(m.status)+'</span><br><span class="muted">Result: '+escapeHtml(result)+'</span></td><td><button class="btn fixed-admin-edit" type="button" data-fixed-edit="'+m.id+'">Edit</button></td></tr>';
+ }).join("");
+}
+$("fixed-odds-form")?.addEventListener("submit",async event=>{
+ event.preventDefault();
+ const id=$("fixed-match-id").value||null;
+ const status=$("fixed-match-status").value,result=$("fixed-match-result").value||null;
+ if(status==="finished"&&!result){show("Choose the final result before marking a match as finished.","error");return;}
+ const kickoff=new Date($("fixed-kickoff").value);
+ if(Number.isNaN(kickoff.getTime())){show("Enter a valid kickoff date and time.","error");return;}
+ const payload={
+  competition:$("fixed-competition").value.trim(),
+  home_team:$("fixed-home-team").value.trim(),
+  away_team:$("fixed-away-team").value.trim(),
+  kickoff_at:kickoff.toISOString(),
+  odds_home:Number($("fixed-odds-home").value),
+  odds_draw:Number($("fixed-odds-draw").value),
+  odds_away:Number($("fixed-odds-away").value),
+  suggested_pick:$("fixed-suggested-pick").value||null,
+  prediction_note:$("fixed-prediction-note").value.trim()||null,
+  status,result,updated_at:new Date().toISOString()
+ };
+ if(!payload.competition||!payload.home_team||!payload.away_team||payload.home_team.toLowerCase()===payload.away_team.toLowerCase()){show("Enter a competition and two different team names.","error");return;}
+ if([payload.odds_home,payload.odds_draw,payload.odds_away].some(n=>!Number.isFinite(n)||n<=1)){show("All three odds must be greater than 1.00.","error");return;}
+ if(id)payload.id=id;
+ const button=$("fixed-save-button");button.disabled=true;button.textContent="Saving…";
+ try{
+  const {error}=await supabase.from("fixed_odds_matches").upsert(payload);if(error)throw error;
+  show(id?"Fixture updated successfully.":"Fixture added successfully.","success");
+  resetFixedOddsForm();await loadFixedOddsAdmin();
+ }catch(error){show(error.message||"Unable to save this fixture.","error");}
+ finally{button.disabled=false;button.textContent="Save fixture";}
+});
+$("fixed-admin-rows")?.addEventListener("click",event=>{
+ const button=event.target.closest("button[data-fixed-edit]");if(!button)return;
+ const m=fixedOddsAdminRows.find(row=>row.id===button.dataset.fixedEdit);if(!m)return;
+ $("fixed-match-id").value=m.id;
+ $("fixed-competition").value=m.competition;
+ $("fixed-home-team").value=m.home_team;
+ $("fixed-away-team").value=m.away_team;
+ $("fixed-kickoff").value=localDateTimeValue(m.kickoff_at);
+ $("fixed-odds-home").value=m.odds_home;
+ $("fixed-odds-draw").value=m.odds_draw;
+ $("fixed-odds-away").value=m.odds_away;
+ $("fixed-suggested-pick").value=m.suggested_pick||"";
+ $("fixed-match-status").value=m.status;
+ $("fixed-match-result").value=m.result||"";
+ $("fixed-prediction-note").value=m.prediction_note||"";
+ $("fixed-save-button").textContent="Update fixture";
+ $("fixed-odds-form").scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("fixed-reset-button")?.addEventListener("click",resetFixedOddsForm);
+$("fixed-refresh")?.addEventListener("click",()=>loadFixedOddsAdmin().catch(error=>show(error.message||"Could not refresh fixtures.","error")));
+
 async function load(){
  $("requests").innerHTML='<tr><td colspan="8" class="empty">Loading withdrawal requests…</td></tr>';
  const {data,error}=await supabase.from("withdrawal_requests").select("*").order("created_at",{ascending:false}).limit(500);
@@ -213,6 +321,7 @@ async function load(){
  await Promise.all([loadPracticeRewards(),loadTaskRewards()]);
   await loadLoans().catch(error=>show(error.message||'Loan applications could not be loaded.','error'));
   await loadDeposits().catch(error=>show(error.message||'Deposit requests could not be loaded.','error'));
+  await loadFixedOddsAdmin().catch(error=>show(error.message||"Fixed Odds fixtures could not be loaded. Apply the Fixed Odds migration first.","error"));
 }
 const taskCurrencyByCountry={"Kenya":"KES","Uganda":"UGX","Tanzania":"TZS","Rwanda":"RWF","Nigeria":"NGN","Ghana":"GHS","United States":"USD","United Kingdom":"GBP","South Africa":"ZAR","Ethiopia":"ETB","Somalia":"SOS","Burundi":"BIF","South Sudan":"SSP","Zambia":"ZMW","Zimbabwe":"USD","Malawi":"MWK","Cameroon":"XAF","Senegal":"XOF","India":"INR","Philippines":"PHP","Pakistan":"PKR"};
 const taskCountries=["Afghanistan","Albania","Algeria","Andorra","Angola","Antigua and Barbuda","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burundi","Cabo Verde","Cambodia","Cameroon","Canada","Central African Republic","Chad","Chile","China","Colombia","Comoros","Costa Rica","Croatia","Cuba","Cyprus","Czechia","DR Congo","Denmark","Djibouti","Dominica","Dominican Republic","Ecuador","Egypt","El Salvador","Equatorial Guinea","Eritrea","Estonia","Eswatini","Ethiopia","Fiji","Finland","France","Gabon","Gambia","Georgia","Germany","Ghana","Greece","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti","Honduras","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Ivory Coast","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kiribati","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Liechtenstein","Lithuania","Luxembourg","Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Marshall Islands","Mauritania","Mauritius","Mexico","Micronesia","Moldova","Monaco","Mongolia","Montenegro","Morocco","Mozambique","Myanmar","Namibia","Nauru","Nepal","Netherlands","New Zealand","Nicaragua","Niger","Nigeria","North Korea","North Macedonia","Norway","Oman","Pakistan","Palau","Palestine","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Republic of the Congo","Romania","Russia","Rwanda","Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines","Samoa","San Marino","Sao Tome and Principe","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Solomon Islands","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand","Timor-Leste","Togo","Tonga","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Tuvalu","Uganda","Ukraine","United Arab Emirates","United Kingdom","United States","Uruguay","Uzbekistan","Vanuatu","Vatican City","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe"];
