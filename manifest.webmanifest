@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "Nova Hub",
+  "short_name": "Nova Hub",
+  "description": "Connect, create and grow with Nova Hub.",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#080F22",
+  "theme_color": "#080F22",
+  "icons": [
+    {
+      "src": "/icons/novahub-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
