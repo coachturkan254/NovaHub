@@ -226,7 +226,7 @@ begin
  if not found then raise exception 'Loan application not found.'; end if;
  if v_app.status not in ('disbursed','completed') then raise exception 'Repayments can only be recorded for a disbursed loan.'; end if;
  v_outstanding:=v_app.total_repayment-v_app.repaid_amount;
- if p_amount>v_outstanding then raise exception 'Repayment is greater than the outstanding balance ('||v_outstanding||').'; end if;
+ if p_amount>v_outstanding then raise exception 'Repayment is greater than the outstanding balance (%).', v_outstanding; end if;
  insert into public.loan_repayments(application_id,user_id,amount,currency,payment_reference,admin_note,recorded_by)
  values(p_application_id,v_app.user_id,p_amount,v_app.currency,v_ref,nullif(trim(coalesce(p_admin_note,'')),''),auth.uid());
  update public.loan_applications set repaid_amount=repaid_amount+p_amount,
