@@ -22,6 +22,15 @@
  <main id="adminApp" class="hidden">
   <section class="heading"><div class="eyebrow">WALLET MANAGEMENT</div><h1>Withdrawal requests</h1><p>Review member requests and record manual M-Pesa payments. Only mark a request as paid after the transfer has been completed.</p></section>
   <div id="notice" class="notice" role="status" aria-live="polite"></div>
+  <section class="request" id="customer-support-settings" style="margin:20px 0">
+   <h2 style="font-size:17px;margin:0 0 7px">Customer Service WhatsApp Number</h2>
+   <p class="small-note" style="margin:0 0 14px">Set the official number members will use from the Support page. Include Kenya's country code, for example +2547XXXXXXXX.</p>
+   <form id="support-contact-form" class="actions" style="grid-template-columns:minmax(0,1fr) auto">
+    <div class="field"><label for="support-whatsapp-number">Official WhatsApp number</label><input id="support-whatsapp-number" type="tel" inputmode="tel" maxlength="24" placeholder="+2547XXXXXXXX" required></div>
+    <button class="btn primary" id="support-contact-save" type="submit">Save WhatsApp number</button>
+   </form>
+   <p id="support-contact-admin-status" class="small-note" role="status">Loading saved support number…</p>
+  </section>
   <section class="stats">
    <div class="stat"><small>Pending requests</small><strong id="pendingCount">—</strong></div>
    <div class="stat"><small>Paid requests</small><strong id="paidCount">—</strong></div>
@@ -41,6 +50,7 @@ import { supabase } from "./supabase.js";
 const $ = (id) => document.getElementById(id);
 let currentFilter = "all";
 let requests = [];
+let adminUser = null;
 
 function notice(message, type = "") {
   const box = $("notice");
@@ -93,6 +103,29 @@ function render() {
   document.querySelectorAll(".pay-btn").forEach(b => b.addEventListener("click", () => markPaid(b.dataset.id,b)));
   document.querySelectorAll(".reject-btn").forEach(b => b.addEventListener("click", () => rejectRequest(b.dataset.id,b)));
 }
+
+async function loadSupportContactSettings() {
+  const input = $("support-whatsapp-number");
+  const status = $("support-contact-admin-status");
+  const {data,error} = await supabase.from("support_contact_settings").select("whatsapp_number").eq("id",1).maybeSingle();
+  if (error) { status.textContent = "Could not load support number: " + error.message; return; }
+  input.value = data?.whatsapp_number ? "+" + data.whatsapp_number.replace(/\D/g,"") : "";
+  status.textContent = data?.whatsapp_number ? "Current customer-service number is loaded. You can update it below." : "No customer-service number has been saved yet.";
+}
+$("support-contact-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const input = $("support-whatsapp-number");
+  const button = $("support-contact-save");
+  const status = $("support-contact-admin-status");
+  const number = input.value.replace(/\D/g,"");
+  if (number.length < 7 || number.length > 15) { status.textContent = "Enter a valid number with country code (7–15 digits)."; return; }
+  button.disabled = true;
+  const {error} = await supabase.from("support_contact_settings").upsert({id:1,whatsapp_number:number,updated_by:adminUser.id,updated_at:new Date().toISOString()},{onConflict:"id"});
+  button.disabled = false;
+  if (error) { status.textContent = "Could not save number: " + error.message; return; }
+  input.value = "+" + number;
+  status.textContent = "Customer-service WhatsApp number saved. Members can now contact support.";
+});
 
 async function loadRequests() {
   $("refreshBtn").disabled = true;
@@ -149,8 +182,9 @@ async function init() {
     $("locked").classList.remove("hidden");
     return;
   }
+  adminUser = session.user;
   $("adminApp").classList.remove("hidden");
-  await loadRequests();
+  await Promise.all([loadRequests(),loadSupportContactSettings()]);
 }
 $("refreshBtn").addEventListener("click",loadRequests);
 $("dashboardBtn").addEventListener("click",()=>window.location.href="./dashboard.html");
