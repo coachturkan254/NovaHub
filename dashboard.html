@@ -186,7 +186,7 @@ input{font:inherit}
 .task-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .task-card{min-width:0;padding:7px 8px;border:1px solid var(--border);border-radius:10px;background:var(--panel)}
 .task-name{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:700;line-height:1.3}
-.task-icon{color:#91b9ff;font-size:13px}
+.task-icon{color:#91b9ff;font-size:17px}.task-color-icon{width:20px;height:20px;font-size:17px;line-height:1;filter:saturate(1.15)}
 .task-reward{margin-top:5px;font-size:15px;font-weight:850}
 .task-note{margin-top:3px;color:var(--muted);font-size:8px}
 .panel{padding:22px;border:1px solid var(--border);border-radius:19px;background:var(--panel)}
@@ -999,8 +999,8 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
   <div class="nav-group">
    <div class="nav-heading">MAIN</div>
    <nav class="nav-list">
-    <button class="nav-item active" data-view="overview"><span class="nav-ico">⌂</span>Dashboard</button>
-    <button class="nav-item team-menu-toggle" id="team-menu-toggle" type="button" aria-expanded="false" aria-controls="team-submenu"><span class="nav-ico">♧</span>Team <span class="menu-chevron" aria-hidden="true">⌄</span></button>
+    <button class="nav-item active" data-view="overview"><span class="nav-ico">🏨</span>Dashboard</button>
+    <button class="nav-item team-menu-toggle" id="team-menu-toggle" type="button" aria-expanded="false" aria-controls="team-submenu"><span class="nav-ico">💬</span>Team <span class="menu-chevron" aria-hidden="true">⌄</span></button>
      <div class="nav-submenu team-submenu" id="team-submenu" hidden>
       <button class="nav-subitem team-level-toggle" type="button" aria-expanded="false" aria-controls="team-level-1-submenu">Level 1 <span class="menu-chevron">⌄</span></button>
       <div class="nav-submenu team-status-submenu" id="team-level-1-submenu" hidden>
@@ -1024,7 +1024,7 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
   <div class="nav-group wallet-nav-group">
    <div class="nav-heading heading-wallet">WALLET</div>
    <nav class="nav-list">
-    <a class="nav-item" href="./wallet.html" style="text-decoration:none"><span class="nav-ico">▣</span>Wallet</a>
+    <a class="nav-item" href="./wallet.html" style="text-decoration:none"><span class="nav-ico">🎓</span>Wallet</a>
     <button class="nav-item" data-view="deposit"><span class="nav-ico">＋</span>Deposit</button>
     <button class="nav-item withdraw-menu-toggle" id="withdraw-menu-toggle" type="button" aria-expanded="false" aria-controls="withdraw-submenu"><span class="nav-ico">↗</span>Withdraw <span class="menu-chevron" aria-hidden="true">⌄</span></button>
      <div class="nav-submenu" id="withdraw-submenu" hidden>
@@ -1040,18 +1040,18 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
    <nav class="nav-list">
     <button class="nav-item" data-view="chatting"><span class="nav-ico">♧</span>Chatting</button>
     <button class="nav-item" data-view="teaching"><span class="nav-ico">▣</span>Teaching</button>
-    <button class="nav-item" data-view="surveys"><span class="nav-ico">▤</span>Surveys</button>
+    <button class="nav-item" data-view="surveys"><span class="nav-ico">📋</span>Surveys</button>
     <button class="nav-item" data-view="hotel"><span class="nav-ico">⌂</span>Hotel Reviews</button>
-    <button class="nav-item" data-view="youtube"><span class="nav-ico">▶</span>YouTube Videos</button>
-    <button class="nav-item" data-view="tiktok"><span class="nav-ico">♪</span>TikTok Videos</button>
-    <button class="nav-item" data-view="ai"><span class="nav-ico">✧</span>AI Training</button>
-    <button class="nav-item" data-view="writing"><span class="nav-ico">✎</span>Writing &amp; Blogging</button>
-    <button class="nav-item" data-view="apps"><span class="nav-ico">▯</span>App Reviews</button>
-    <button class="nav-item" data-view="games"><span class="nav-ico">♜</span>Games</button>
+    <button class="nav-item" data-view="youtube"><span class="nav-ico">▶️</span>YouTube Videos</button>
+    <button class="nav-item" data-view="tiktok"><span class="nav-ico">🎵</span>TikTok Videos</button>
+    <button class="nav-item" data-view="ai"><span class="nav-ico">✨</span>AI Training</button>
+    <button class="nav-item" data-view="writing"><span class="nav-ico">✍️</span>Writing &amp; Blogging</button>
+    <button class="nav-item" data-view="apps"><span class="nav-ico">📱</span>App Reviews</button>
+    <button class="nav-item" data-view="games"><span class="nav-ico">🎮</span>Games</button>
     <button class="nav-item" data-view="loans"><span class="nav-ico">▤</span>Loans</button>
-    <button class="nav-item" data-view="spin"><span class="nav-ico">◎</span>Spin &amp; Win</button>
+    <button class="nav-item" data-view="spin"><span class="nav-ico">🎁</span>Spin &amp; Win</button>
     <button class="nav-item" data-view="fixed-odds"><span class="nav-ico">⚽</span>Premier League</button>
-    <button class="nav-item" data-view="dating"><span class="nav-ico">♡</span>Dating Site</button>
+    <button class="nav-item" data-view="dating"><span class="nav-ico">💗</span>Dating Site</button>
    </nav>
   </div>
 
