@@ -229,7 +229,7 @@ async function loadSupportContactSettings(){
 $("support-contact-form").addEventListener("submit",async event=>{
  event.preventDefault();
  const input=$("support-whatsapp-number"),button=$("support-contact-save"),status=$("support-contact-admin-status");
- const number=input.value.trim(),digits=number.replace(/\\D/g,"");
+ const number=input.value.trim(),digits=number.replace(/\D/g,"");
  if(digits.length<7||digits.length>15){status.className="membership-link-status error";status.textContent="Enter a valid WhatsApp number with its country code (7–15 digits).";return;}
  button.disabled=true;button.textContent="Saving…";status.className="membership-link-status";
  try{
