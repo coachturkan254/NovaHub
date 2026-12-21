@@ -5,6 +5,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080F22">
+<meta name="description" content="Nova Hub — Connect, create and grow.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/novahub-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/novahub-icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nova Hub">
 <title>NovaHub — Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -1441,7 +1448,7 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
   <div id="membership-group-action" class="membership-group-action"><div class="empty-panel">Checking the official group link…</div></div>
  </div>
 </section>
-  <section class="view" id="view-download"><div class="welcome"><h2><span>Download App</span></h2><p>Access NovaHub on your device.</p></div><div class="panel"><h3>NovaHub Download</h3><div class="empty-panel">The official app or installation link will be added here when available.</div></div></section>
+  <section class="view" id="view-download"><div class="welcome"><h2><span>Download App</span></h2><p>Install Nova Hub on your phone for quick access.</p></div><div class="panel" style="max-width:680px"><div style="display:flex;align-items:center;gap:14px;margin-bottom:18px"><img src="/icons/novahub-icon.svg" alt="Nova Hub logo" width="68" height="68" style="border-radius:17px;box-shadow:0 8px 24px #0004"><div><h3 style="font-size:20px">Nova Hub</h3><p style="color:var(--muted);font-size:12px;margin-top:5px">Your Nova Hub experience, right on your home screen.</p></div></div><button class="primary-button" id="install-app-button" type="button" style="width:100%;padding:15px;font-size:13px">Install Nova Hub</button><p id="install-app-status" class="empty-panel" style="margin-top:14px;line-height:1.7">Tap Install Nova Hub and follow the instructions to add it to your phone.</p><div id="install-ios-help" hidden style="margin-top:16px;padding:15px;border:1px solid var(--border);border-radius:12px;color:var(--muted);font-size:12px;line-height:1.8"><strong style="color:var(--text)">On iPhone or iPad:</strong><br>1. Open this website in Safari.<br>2. Tap the Share button.<br>3. Choose “Add to Home Screen”, then tap Add.</div></div></section>
 
   <section class="view" id="view-team"><div class="welcome"><h2>My <span>Team</span></h2><p>Your referral network.</p></div><div class="panel"><h3>Your referral link</h3><div class="referral-link"><input id="referral-link" readonly value="Loading referral link"><button class="primary-button" id="copy-link">Copy link</button></div><div class="empty-panel">Your team network details will appear here.</div></div></section>
    <section class="view team-members-view" id="view-team-level-1-active" data-team-level="1" data-team-status="active">
@@ -3412,5 +3419,45 @@ loadDashboard();
 <script type="module" src="./draughts-game.js"></script>
 <script type="module" src="./brain-games.js"></script>
 <script type="module" src="./games-online.js"></script>
+<script>
+if ("serviceWorker" in navigator) {
+ window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(err => console.warn("Nova Hub offline support could not be registered:", err)));
+}
+let novaHubInstallPrompt = null;
+window.addEventListener("beforeinstallprompt", event => {
+ event.preventDefault();
+ novaHubInstallPrompt = event;
+ const installButton = document.getElementById("install-app-button");
+ if (installButton) installButton.hidden = false;
+});
+window.addEventListener("appinstalled", () => {
+ novaHubInstallPrompt = null;
+ const status = document.getElementById("install-app-status");
+ if (status) status.textContent = "Nova Hub has been installed successfully. You can now open it from your home screen.";
+});
+const installButton = document.getElementById("install-app-button");
+if (installButton) installButton.addEventListener("click", async () => {
+ const status = document.getElementById("install-app-status");
+ const iosHelp = document.getElementById("install-ios-help");
+ if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone) {
+  status.textContent = "Nova Hub is already installed on this device.";
+  return;
+ }
+ if (novaHubInstallPrompt) {
+  novaHubInstallPrompt.prompt();
+  const choice = await novaHubInstallPrompt.userChoice;
+  status.textContent = choice && choice.outcome === "accepted" ? "Installation started. Follow your phone's prompts to finish." : "Installation was cancelled. You can tap Install Nova Hub again whenever you are ready.";
+  novaHubInstallPrompt = null;
+  return;
+ }
+ const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+ if (isIOS && iosHelp) {
+  iosHelp.hidden = false;
+  status.textContent = "Use Safari's Share menu to add Nova Hub to your Home Screen.";
+ } else {
+  status.textContent = "If your browser offers it, open its menu (⋮) and choose “Install app” or “Add to Home screen”. If the option is not visible, refresh this page and try again using Chrome.";
+ }
+});
+</script>
 </body>
 </html>
