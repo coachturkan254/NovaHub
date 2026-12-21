@@ -109,9 +109,9 @@ h1{font-size:clamp(24px,4vw,34px);margin:0 0 8px}.intro{color:var(--muted);font-
  <p>Add upcoming football fixtures, enter the 1X2 odds, publish a suggested outcome, and record the final result after the match. These are free predictions only; no betting or wallet transactions are connected.</p>
  <form id="fixed-odds-form" class="fixed-admin-form">
   <input type="hidden" id="fixed-match-id">
-  <label>Competition<input id="fixed-competition" maxlength="100" required placeholder="e.g. Premier League"></label>
-  <label>Home team<input id="fixed-home-team" maxlength="100" required placeholder="Home team"></label>
-  <label>Away team<input id="fixed-away-team" maxlength="100" required placeholder="Away team"></label>
+  <label>Competition<input id="fixed-competition" maxlength="100" required value="Premier League" placeholder="Premier League"></label>
+  <label>Home team<input id="fixed-home-team" list="premier-league-teams" maxlength="100" required placeholder="Choose a Premier League club"></label>
+  <label>Away team<input id="fixed-away-team" list="premier-league-teams" maxlength="100" required placeholder="Choose a Premier League club"></label>
   <label>Kickoff date & time<input id="fixed-kickoff" type="datetime-local" required></label>
   <label>Home odds<input id="fixed-odds-home" type="number" min="1.01" step="0.01" required></label>
   <label>Draw odds<input id="fixed-odds-draw" type="number" min="1.01" step="0.01" required></label>
@@ -122,6 +122,7 @@ h1{font-size:clamp(24px,4vw,34px);margin:0 0 8px}.intro{color:var(--muted);font-
   <label class="fixed-admin-wide">Prediction note<textarea id="fixed-prediction-note" maxlength="500" rows="2" placeholder="Optional short explanation or match insight"></textarea></label>
   <div class="fixed-admin-actions"><button class="btn primary" id="fixed-save-button" type="submit">Save fixture</button><button class="btn" id="fixed-reset-button" type="button">Clear form</button></div>
  </form>
+ <datalist id="premier-league-teams"><option value="Arsenal"><option value="Aston Villa"><option value="Bournemouth"><option value="Brentford"><option value="Brighton"><option value="Burnley"><option value="Chelsea"><option value="Crystal Palace"><option value="Everton"><option value="Fulham"><option value="Leeds United"><option value="Liverpool"><option value="Manchester City"><option value="Manchester United"><option value="Newcastle United"><option value="Nottingham Forest"><option value="Sunderland"><option value="Tottenham Hotspur"><option value="West Ham United"><option value="Wolverhampton Wanderers"></datalist>
  <div class="loan-admin-toolbar"><button class="btn" id="fixed-refresh" type="button">Refresh fixtures</button></div>
  <div class="loan-admin-table"><table><thead><tr><th>Fixture</th><th>Kickoff</th><th>1X2 odds</th><th>Suggestion</th><th>Status / result</th><th>Action</th></tr></thead><tbody id="fixed-admin-rows"><tr><td colspan="6" class="empty">Loading fixed odds fixtures…</td></tr></tbody></table></div>
 </section>
