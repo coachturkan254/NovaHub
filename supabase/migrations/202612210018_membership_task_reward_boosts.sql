@@ -70,7 +70,7 @@ begin
   -- inserting the transaction. Add only the membership difference here.
   insert into public.wallet_accounts(user_id,wallet_type,balance,currency)
   values(new.user_id,new.wallet_type,v_bonus,new.currency)
-  on conflict (user_id,wallet_type)
+  on conflict on constraint wallet_accounts_user_id_wallet_type_key
   do update set
     balance = public.wallet_accounts.balance + excluded.balance,
     currency = excluded.currency,
