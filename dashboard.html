@@ -1580,7 +1580,7 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
      <div class="settings-card-heading"><span class="settings-icon">◎</span><div><h3>Personal details</h3><p class="panel-subtitle">Update the details connected to your NovaHub account.</p></div></div>
      <form id="settings-profile-form" class="settings-form">
       <label>Username<input id="settings-username" type="text" minlength="3" maxlength="30" autocomplete="username" required></label>
-      <label>Registered phone number<input id="settings-phone" type="tel" maxlength="20" autocomplete="tel" required><small>Your updated number will be used for future withdrawals. Enter a number you control.</small></label>
+      <label>Registered phone number<input id="settings-phone" type="tel" maxlength="20" autocomplete="tel" readonly aria-readonly="true"><small>Your registered phone number is fixed and is used for withdrawals. To request a correction, contact NovaHub support.</small></label>
       <div class="settings-readonly-grid">
        <div><span>Registered country</span><strong id="settings-country">—</strong><small>Country cannot be changed after registration.</small></div>
        <div><span>Account currency</span><strong id="settings-currency">—</strong><small>Automatically follows your registered country.</small></div>
@@ -3408,20 +3408,19 @@ function setSettingsMessage(id,message,isError=false){
 }
 $("settings-profile-form").addEventListener("submit",async event=>{
  event.preventDefault();
- const button=$("settings-profile-save"),username=$("settings-username").value.trim(),phone=$("settings-phone").value.trim();
+ const button=$("settings-profile-save"),username=$("settings-username").value.trim();
  if(username.length<3||username.length>30||!/^[a-zA-Z0-9_]+$/.test(username)){setSettingsMessage("settings-profile-message","Username must be 3–30 characters and use only letters, numbers or underscores.",true);return}
- if(!/^\+?[0-9\s\-()]{7,20}$/.test(phone)){setSettingsMessage("settings-profile-message","Please enter a valid phone number.",true);return}
  button.disabled=true;button.textContent="Saving…";setSettingsMessage("settings-profile-message","");
  try{
   const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user)throw new Error("Please sign in again.");
-  const {data:saved,error}=await supabase.from("profiles").update({username,phone}).eq("id",user.id).select("id,username,phone").single();
+  const {data:saved,error}=await supabase.from("profiles").update({username}).eq("id",user.id).select("id,username,phone").single();
   if(error)throw error;
   currentMemberProfile={...currentMemberProfile,...saved};
-  $("profile-username").textContent=saved.username;$("profile-phone").textContent=saved.phone;
+  $("profile-username").textContent=saved.username;$("profile-phone").textContent=saved.phone||"—";
   $("profile-display-username").textContent=saved.username;$("side-username").textContent=saved.username;
   $("profile-photo-placeholder").textContent=saved.username.charAt(0).toUpperCase();
-  setSettingsMessage("settings-profile-message","Your personal details have been updated.");toast("Profile details saved.");
- }catch(error){setSettingsMessage("settings-profile-message",error.message||"Unable to update your details.",true)}
+  setSettingsMessage("settings-profile-message","Your username has been updated. Your registered phone number cannot be changed here.");toast("Username saved.");
+ }catch(error){setSettingsMessage("settings-profile-message",error.message||"Unable to update your username.",true)}
  finally{button.disabled=false;button.textContent="Save personal details"}
 });
 $("settings-email-form").addEventListener("submit",async event=>{
