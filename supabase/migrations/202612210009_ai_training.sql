@@ -88,7 +88,7 @@ grant select on public.ai_training_rewards,public.ai_training_tasks,public.ai_tr
 -- Add AI Training to Monday and Wednesday, matching the existing dashboard timetable.
 insert into public.task_weekly_schedule(task_key,task_label,days_of_week,is_active)
 values ('ai_training','AI Training',array[1,3]::smallint[],true)
-on conflict(task_key) do nothing;
+on conflict(task_key) do update set task_label=excluded.task_label,days_of_week=excluded.days_of_week,is_active=true,updated_at=now();
 
 -- Five Question & Answer exercises.
 with seed(category,title,instructions,prompt,options,answer,display_order) as (
