@@ -838,6 +838,18 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
 .bonus-claim:disabled{opacity:.5;cursor:not-allowed}
 .bonus-footnote{margin:13px 2px 0;color:var(--muted);font-size:10px;line-height:1.6}
 @media(max-width:520px){.bonus-grid{grid-template-columns:1fr}.bonus-card{padding:16px}}
+
+/* NovaHub Games hub */
+.games-points-banner{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 22px;margin:0 0 16px;border:1px solid rgba(57,215,244,.22);border-radius:17px;background:linear-gradient(115deg,rgba(36,123,250,.19),rgba(45,121,88,.16))}
+.games-eyebrow{display:block;color:var(--cyan);font-size:9px;font-weight:900;letter-spacing:1.4px;margin-bottom:7px}.games-points-banner strong{font-size:18px}.games-points-banner p,.games-section-heading p,.game-card-body p,.games-play-header p{color:var(--muted);font-size:11px;line-height:1.6;margin-top:5px}.games-points-mark{font-size:42px;color:#7edfc2;opacity:.8}
+.games-stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:25px}.games-stat{padding:14px;border:1px solid var(--border);border-radius:13px;background:var(--surface)}.games-stat span,.games-stat small{display:block;color:var(--muted);font-size:10px}.games-stat strong{display:block;font-size:23px;margin:7px 0 4px}.games-stat small{font-size:9px;line-height:1.4}
+.games-section-heading{display:flex;justify-content:space-between;align-items:end;margin:23px 0 12px}.games-section-heading h3{font-size:16px}.games-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.game-card{overflow:hidden;border:1px solid var(--border);border-radius:15px;background:var(--surface);min-width:0}.game-card-art{height:104px;display:grid;place-items:center;font-size:47px;font-weight:900;color:#e8f7ff;background:linear-gradient(135deg,#172e55,#245d78)}.draughts-art{background:linear-gradient(135deg,#372c4f,#865a42)}.ttt-art{font-size:35px;letter-spacing:8px;background:linear-gradient(135deg,#174a4b,#287e70)}.brain-art{background:linear-gradient(135deg,#3a315d,#7257a0)}
+.game-card-body{padding:13px}.game-card-body h4{font-size:14px;margin:8px 0 4px}.game-card-body p{min-height:36px}.game-status-live,.game-status-soon{font-size:8px;font-weight:900;letter-spacing:.8px;color:#73d8ac}.game-status-soon{color:#e5bf78}.game-launch-button{border:0;border-radius:9px;background:linear-gradient(110deg,#247bfa,#168d91);color:white;font-size:10px;font-weight:800;padding:10px 12px;margin-top:12px;width:100%}.game-launch-button:disabled{background:var(--surface2);color:var(--muted);cursor:not-allowed}
+.games-info-panel{display:flex;gap:13px;align-items:flex-start;padding:15px;border:1px solid var(--border);border-radius:13px;background:var(--surface);font-size:11px;line-height:1.7}.games-info-panel p{color:var(--muted);margin-top:4px}.games-info-icon{font-size:23px;color:#7edfc2}.games-lower-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.games-info-column{display:block}.games-info-column h3{font-size:14px;margin-bottom:9px}.games-point-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)}.games-point-row strong{color:#7edfc2}.games-muted-note{font-size:9px;margin-top:10px!important}.games-coming-note{display:block;color:var(--muted)}
+.games-play-panel{margin-top:22px;padding:17px;border:1px solid rgba(57,215,244,.3);border-radius:16px;background:var(--surface)}.games-play-header{display:flex;justify-content:space-between;align-items:center}.games-play-header h3{font-size:17px}.games-close-button{border:0;background:var(--surface2);color:var(--text);border-radius:9px;width:34px;height:34px;font-size:22px}.games-mode-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:17px 0}.games-mode-row label{font-size:11px;color:var(--muted)}.games-mode-row select{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:9px;font-size:11px}.games-turn-message{text-align:center;font-size:13px;font-weight:800;margin:12px 0}
+.games-ttt-board{width:min(100%,300px);aspect-ratio:1;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.games-ttt-board button{border:1px solid var(--border);border-radius:12px;background:var(--surface2);color:var(--cyan);font-size:clamp(32px,10vw,52px);font-weight:900;min-width:0;aspect-ratio:1}.games-ttt-board button:disabled{cursor:default}.games-ttt-board button:nth-child(2n){color:#e5bf78}.games-ttt-actions{display:flex;align-items:center;gap:12px;margin-top:15px}.games-ttt-actions .game-launch-button{width:auto;margin:0}.games-ttt-actions span{font-size:10px;color:var(--muted)}
+@media(max-width:520px){.games-card-grid{gap:9px}.game-card-art{height:88px}.game-card-body{padding:10px}.games-lower-grid{grid-template-columns:1fr}.games-stats-grid{gap:7px}.games-stat{padding:10px}.games-stat strong{font-size:19px}.games-stat span{font-size:9px}.games-stat small{font-size:8px}}
+
 </style>
 </head>
 
@@ -1173,7 +1185,37 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
    </div>
    <div id="app-review-list" class="app-review-list"><div class="app-review-empty">Loading apps…</div></div>
   </section>
-  <section class="view" id="view-games"><div class="welcome"><h2><span>Games</span></h2><p>Games and challenges.</p></div><div class="panel"><h3>Game activities</h3><div class="empty-panel">Your available games will appear here when the task system is connected.</div></div></section>
+  <section class="view" id="view-games">
+    <div class="welcome"><h2><span>Games</span></h2><p>Play, practise and challenge your skills on NovaHub.</p></div>
+    <div class="games-points-banner"><div><span class="games-eyebrow">NOVA GAME POINTS</span><strong>Competition only</strong><p>Points are for rankings and fun. They have no cash value and never enter your wallet.</p></div><div class="games-points-mark">♜</div></div>
+    <div class="games-stats-grid"><div class="games-stat"><span>My game points</span><strong id="games-total-points">—</strong><small>Official points will appear here</small></div><div class="games-stat"><span>Games played</span><strong id="games-played-count">0</strong><small>This practice session</small></div><div class="games-stat"><span>Practice wins</span><strong id="games-win-count">0</strong><small>This practice session</small></div></div>
+    <div class="games-section-heading"><div><h3>All Games</h3><p>Choose a game to get started.</p></div></div>
+    <div class="games-card-grid">
+     <article class="game-card"><div class="game-card-art chess-art">♜</div><div class="game-card-body"><span class="game-status-soon">IN DEVELOPMENT</span><h4>Chess</h4><p>Build your strategy and practise your next move.</p><button class="game-launch-button" type="button" disabled>Coming soon</button></div></article>
+     <article class="game-card"><div class="game-card-art draughts-art">◉</div><div class="game-card-body"><span class="game-status-soon">IN DEVELOPMENT</span><h4>Draughts</h4><p>Plan your captures and aim to crown your pieces.</p><button class="game-launch-button" type="button" disabled>Coming soon</button></div></article>
+     <article class="game-card"><div class="game-card-art ttt-art">✕ ○</div><div class="game-card-body"><span class="game-status-live">PLAY NOW</span><h4>Tic-Tac-Toe</h4><p>Quick strategy game against the computer or a friend beside you.</p><button class="game-launch-button" id="games-open-ttt" type="button">Play Tic-Tac-Toe</button></div></article>
+     <article class="game-card"><div class="game-card-art brain-art">✧</div><div class="game-card-body"><span class="game-status-soon">IN DEVELOPMENT</span><h4>Brain Games</h4><p>Word puzzles, memory challenges and number quizzes.</p><button class="game-launch-button" type="button" disabled>Coming soon</button></div></article>
+    </div>
+    <div class="games-section-heading"><div><h3>Daily Challenges</h3><p>Fresh challenges and bonus opportunities will appear here.</p></div></div>
+    <div class="games-info-panel"><div class="games-info-icon">✦</div><div><strong>Daily challenge rewards</strong><p>Complete an eligible daily challenge for 2 bonus game points once the verified challenge system is enabled.</p></div></div>
+    <div class="games-lower-grid">
+     <div class="games-info-panel games-info-column"><h3>Points system</h3><div class="games-point-row"><span>Win</span><strong>10 points</strong></div><div class="games-point-row"><span>Draw</span><strong>5 points</strong></div><div class="games-point-row"><span>Loss</span><strong>0 points</strong></div><div class="games-point-row"><span>Daily challenge</span><strong>+2 points</strong></div><p class="games-muted-note">Planned official scoring rules. Practice games do not award official points.</p></div>
+     <div class="games-info-panel games-info-column"><h3>Fair play</h3><p>• No betting or wagering.</p><p>• No paid game entry fees.</p><p>• Points cannot be bought, transferred, withdrawn or exchanged for money.</p><p>• Only completed, verified games count toward official rankings.</p></div>
+    </div>
+    <div class="games-section-heading"><div><h3>Leaderboard</h3><p>Official member rankings will appear when multiplayer scoring is connected.</p></div></div>
+    <div class="games-info-panel games-coming-note">The official leaderboard and member-versus-member challenges are being prepared. Game points remain separate from your NovaHub wallet.</div>
+    <div class="games-play-panel" id="games-ttt-panel" hidden>
+     <div class="games-play-header"><div><h3>Tic-Tac-Toe</h3><p>Practice mode · No wallet rewards</p></div><button class="games-close-button" id="games-close-ttt" type="button" aria-label="Close game">×</button></div>
+     <div class="games-mode-row"><label for="games-ttt-mode">Play mode</label><select id="games-ttt-mode"><option value="computer">Against computer</option><option value="local">Two players · same device</option></select></div>
+     <div class="games-turn-message" id="games-ttt-status" aria-live="polite">Your turn — X</div>
+     <div class="games-ttt-board" id="games-ttt-board" role="group" aria-label="Tic-Tac-Toe board">
+      <button type="button" data-cell="0" aria-label="Top left"></button><button type="button" data-cell="1" aria-label="Top middle"></button><button type="button" data-cell="2" aria-label="Top right"></button>
+      <button type="button" data-cell="3" aria-label="Middle left"></button><button type="button" data-cell="4" aria-label="Center"></button><button type="button" data-cell="5" aria-label="Middle right"></button>
+      <button type="button" data-cell="6" aria-label="Bottom left"></button><button type="button" data-cell="7" aria-label="Bottom middle"></button><button type="button" data-cell="8" aria-label="Bottom right"></button>
+     </div>
+     <div class="games-ttt-actions"><button class="game-launch-button" id="games-ttt-restart" type="button">New game</button><span id="games-ttt-result">First to play is X.</span></div>
+    </div>
+   </section>
   <section class="view" id="view-loans">
     <div class="welcome"><h2><span>Loans</span></h2><p>Choose a loan package and follow the payment instructions to submit your application.</p></div>
     <div class="loan-notice"><strong>How it works:</strong> Select a package, pay its one-time processing fee using M-Pesa Buy Goods and Services, then submit your transaction code. Your application will only reach loan review after an administrator verifies the payment. Approved loans are sent manually. Repayment is due 60 days after disbursement.</div>
@@ -2141,6 +2183,33 @@ $("dating-profile-form").addEventListener("submit",async event=>{
  finally{button.disabled=false;button.textContent="Save dating profile";}
 });
 
+/* Local Tic-Tac-Toe practice. It never awards wallet credits or official points. */
+(()=>{
+ const panel=$("games-ttt-panel"),board=$("games-ttt-board"),status=$("games-ttt-status"),result=$("games-ttt-result"),mode=$("games-ttt-mode");
+ if(!panel||!board)return;
+ let cells=Array(9).fill(""),turn="X",finished=false,played=0,wins=0;
+ const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+ function winner(b){for(const line of lines){const a=line[0],c=line[1],d=line[2];if(b[a]&&b[a]===b[c]&&b[a]===b[d])return b[a];}return b.every(Boolean)?"draw":null;}
+ function render(){
+  [...board.querySelectorAll("button")].forEach((button,i)=>{button.textContent=cells[i];button.disabled=finished||!!cells[i];button.setAttribute("aria-label","Square "+(i+1)+(cells[i]?", "+cells[i]:" empty"));});
+  status.textContent=finished?(winner(cells)==="draw"?"It is a draw!":winner(cells)+" wins!"):"Turn: "+turn;
+  $("games-played-count").textContent=played;$("games-win-count").textContent=wins;
+ }
+ function reset(){cells=Array(9).fill("");turn="X";finished=false;result.textContent="First to play is X.";render();}
+ function finishIfNeeded(){const w=winner(cells);if(!w)return false;finished=true;played++;if(w==='X')wins++;result.textContent=w==='draw'?'Draw — good game.':w+' wins. Practice only; no official points awarded.';render();return true;}
+ function computerMove(){
+  if(finished)return;
+  const available=cells.map((v,i)=>v?null:i).filter(v=>v!==null);
+  function score(b,player){const w=winner(b);if(w==="O")return 10;if(w==="X")return -10;if(w==="draw")return 0;let best=player==="O"?-Infinity:Infinity;for(const i of b.map((v,j)=>v?null:j).filter(v=>v!==null)){b[i]=player;const val=score(b,player==="O"?"X":"O");b[i]="";best=player==="O"?Math.max(best,val):Math.min(best,val);}return best;}
+  let best=-Infinity,choice=available[0];for(const i of available){cells[i]='O';const val=score(cells,'X');cells[i]='';if(val>best){best=val;choice=i;}}
+  cells[choice]='O';turn='X';finishIfNeeded();render();
+ }
+ board.addEventListener('click',e=>{const button=e.target.closest('button[data-cell]');if(!button||finished||cells[Number(button.dataset.cell)]||(mode.value==='computer'&&turn!=='X'))return;const i=Number(button.dataset.cell);cells[i]=turn;if(!finishIfNeeded()){turn=turn==='X'?'O':'X';render();if(mode.value==='computer'&&turn==='O'){status.textContent='Computer is thinking…';setTimeout(computerMove,180);}}});
+ $("games-ttt-restart").addEventListener("click",reset);
+ $("games-open-ttt").addEventListener("click",()=>{panel.hidden=false;reset();panel.scrollIntoView({behavior:"smooth",block:"start"});});
+ $("games-close-ttt").addEventListener("click",()=>{panel.hidden=true;});
+ mode.addEventListener("change",reset);render();
+})();
 function showView(name){
  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));
  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
