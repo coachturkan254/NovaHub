@@ -1018,6 +1018,39 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
  .membership-indicator .membership-crown{display:none}
 }
 
+
+/* Keep every dashboard section aligned to the same viewport width */
+html,body{
+ width:100%;
+ max-width:100%;
+ overflow-x:hidden;
+}
+#app,.main,.view,.view.active{
+ width:100%;
+ min-width:0;
+ max-width:100%;
+ box-sizing:border-box;
+}
+.main{
+ margin-left:auto;
+ margin-right:auto;
+ overflow-x:clip;
+}
+.main>*{
+ min-width:0;
+ max-width:100%;
+}
+.wallet-grid,.task-grid,.quick-actions,.panel,.welcome,.referral-panel,
+.section-heading,.chart-wrap,.schedule-list,.profile-list{
+ width:100%;
+ min-width:0;
+ max-width:100%;
+ box-sizing:border-box;
+}
+@supports not (overflow:clip){
+ .main{overflow-x:hidden}
+}
+
 </style>
 </head>
 
