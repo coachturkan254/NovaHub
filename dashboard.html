@@ -983,7 +983,7 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
 @media(max-width:760px){.settings-layout{grid-template-columns:1fr}.settings-card{padding:17px}}
 
 
-/* Dashboard header stays visible and uses the exact page background treatment */
+/* Dashboard header stays visible and matches the page's theme background exactly */
 .topbar{
  position:sticky;
  top:0;
@@ -995,8 +995,8 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
  margin:-24px 0 25px;
  padding:16px 0 12px;
  gap:8px;
- background:radial-gradient(ellipse at 80% 0%,rgba(36,123,250,.13),transparent 35%),var(--bg);
- background-attachment:fixed;
+ background-color:var(--bg);
+ background-image:none;
  border-bottom:1px solid var(--border);
 }
 .top-left{min-width:0;flex:1 1 auto;gap:10px}
