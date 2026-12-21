@@ -914,6 +914,42 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
 @media(max-width:380px){.brain-mode-buttons{gap:4px}.brain-mode-buttons button{font-size:9px}.brain-memory-grid{max-width:230px}}
 
 .commission-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 20px}.commission-summary-card{min-width:0;padding:17px 15px;border:1px solid var(--border);border-radius:15px;background:var(--panel)}.commission-summary-card small{display:block;color:var(--muted);font-size:9px;font-weight:850;letter-spacing:.7px}.commission-summary-card strong{display:block;margin-top:11px;color:#d9c28a;font-size:clamp(16px,2vw,23px);font-weight:850;overflow-wrap:anywhere}.commission-history-panel{margin-top:8px}.commission-history-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.commission-history-heading h3{font-size:17px}.commission-table{min-width:460px}.commission-level-pill{display:inline-block;padding:6px 10px;border-radius:20px;background:rgba(45,121,88,.2);color:#a8d9b7;font-size:10px;font-weight:800}.commission-amount{font-weight:850;color:#d9c28a}.commission-empty{padding:24px 12px;text-align:center;color:var(--muted);font-size:11px;line-height:1.7}
+
+/* Membership upgrade packages */
+.upgrade-intro{margin-bottom:20px;color:var(--muted);font-size:13px;line-height:1.7}
+.upgrade-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.upgrade-tier{position:relative;overflow:hidden;border:1px solid var(--tier-border);border-radius:20px;padding:20px 17px;background:linear-gradient(155deg,var(--tier-bg),var(--surface) 70%);box-shadow:0 16px 40px #0002;display:flex;flex-direction:column;min-width:0}
+.upgrade-tier:before{content:"";position:absolute;width:190px;height:190px;border-radius:50%;right:-85px;top:-100px;background:var(--tier-glow);filter:blur(2px)}
+.upgrade-tier.silver{--tier-border:#b8c3d5;--tier-bg:#344256;--tier-glow:#dce8ff55}
+.upgrade-tier.gold{--tier-border:#d9b75e;--tier-bg:#49391c;--tier-glow:#ffd76b66}
+.upgrade-tier.platinum{--tier-border:#a8e2e5;--tier-bg:#203b4c;--tier-glow:#a8f3ff66}
+.tier-art{height:126px;display:grid;place-items:center;position:relative;margin-bottom:10px}
+.tier-art svg{width:116px;height:116px;filter:drop-shadow(0 10px 15px #0007)}
+.tier-name{font-size:21px;font-weight:900;letter-spacing:.08em;text-align:center}
+.tier-tagline{text-align:center;color:var(--muted);font-size:11px;margin:5px 0 14px}
+.tier-price{text-align:center;font-size:25px;font-weight:900;margin:4px 0 2px}
+.tier-price-note{text-align:center;color:var(--muted);font-size:10px;margin-bottom:16px}
+.tier-benefits{list-style:none;display:grid;gap:10px;margin:0 0 20px;padding:0;flex:1}
+.tier-benefits li{font-size:11px;line-height:1.5;color:var(--text);display:flex;gap:8px}
+.tier-benefits li:before{content:"✦";color:var(--tier-border);font-weight:900}
+.tier-upgrade-btn{border:0;border-radius:12px;padding:13px 12px;font-weight:800;color:#101827;background:linear-gradient(135deg,#f4f6fb,#b7c6d9);width:100%}
+.gold .tier-upgrade-btn{background:linear-gradient(135deg,#ffe9a5,#c89528)}
+.platinum .tier-upgrade-btn{background:linear-gradient(135deg,#e4ffff,#83c9d4)}
+.tier-current{background:transparent;color:var(--muted);border:1px solid var(--tier-border)}
+.upgrade-payment{margin-top:20px;padding:20px;border:1px solid var(--border);border-radius:18px;background:var(--panel)}
+.upgrade-payment h3{margin-bottom:8px}
+.upgrade-payment p{font-size:12px;color:var(--muted);line-height:1.7}
+.upgrade-payment-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0}
+.upgrade-payment label{display:grid;gap:7px;font-size:11px;color:var(--muted)}
+.upgrade-payment input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
+.upgrade-submit{border:0;border-radius:11px;padding:13px 18px;background:linear-gradient(135deg,#d9c28a,#f2e2b6);color:#172017;font-weight:900}
+.upgrade-message{font-size:12px;margin-top:12px;line-height:1.6}
+.upgrade-message.error{color:#ff9292}.upgrade-message.success{color:#75d5a7}
+.upgrade-history{display:grid;gap:9px;margin-top:18px}
+.upgrade-history-item{display:flex;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--border);border-radius:12px;font-size:11px}
+.upgrade-history-item small{display:block;color:var(--muted);margin-top:4px}
+@media(max-width:850px){.upgrade-grid{grid-template-columns:1fr}.upgrade-tier{max-width:560px;width:100%;margin:auto}.tier-art{height:115px}.upgrade-payment-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 
@@ -1512,7 +1548,25 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
    </div>
   </section>
   <section class="view" id="view-support"><div class="welcome"><h2><span>Support</span></h2><p>Help and assistance.</p></div><div class="panel"><div class="empty-panel">Support options will be added here.</div></div></section>
-  <section class="view" id="view-upgrade"><div class="welcome"><h2>NovaHub <span>Upgrade</span></h2><p>Explore membership upgrade options.</p></div><div class="panel"><h3>Upgrade your account</h3><div class="empty-panel">Upgrade plans, prices and payment instructions will be added here.</div></div></section>
+  <section class="view" id="view-upgrade">
+ <div class="welcome"><h2>NovaHub <span>Membership</span></h2><p>Choose the membership level that matches your goals.</p></div>
+ <p class="upgrade-intro">Move up through Silver, Gold and Platinum to unlock progressively enhanced member benefits. Package prices are based on KES 500, KES 750 and KES 1,000, converted to your registered currency using the latest available exchange rate.</p>
+ <div id="upgrade-current-tier" class="panel" style="margin-bottom:16px">Your current membership: <strong id="upgrade-tier-label">Standard</strong></div>
+ <div class="upgrade-grid" id="upgrade-package-grid">
+  <article class="upgrade-tier silver"><div class="tier-art"><svg viewBox="0 0 120 120" role="img" aria-label="Silver shield emblem"><defs><linearGradient id="silverMetal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".35" stop-color="#aebed0"/><stop offset=".65" stop-color="#f4f7fb"/><stop offset="1" stop-color="#71849b"/></linearGradient></defs><path d="M60 5 104 22v34c0 28-18 47-44 59C34 103 16 84 16 56V22Z" fill="#52657b" stroke="#eef5ff" stroke-width="3"/><path d="M60 13 96 27v28c0 23-14 39-36 50C38 94 24 78 24 55V27Z" fill="url(#silverMetal)" stroke="#fff" stroke-width="2"/><path d="m60 29 8 17 19 3-14 13 4 19-17-10-17 10 4-19-14-13 19-3Z" fill="#71849b" stroke="#fff" stroke-width="2"/><circle cx="60" cy="55" r="7" fill="#fff"/></svg></div><div class="tier-name">SILVER</div><div class="tier-tagline">A brighter way to grow</div><div class="tier-price" data-price-tier="silver">Loading price…</div><div class="tier-price-note">One-time upgrade fee</div><ul class="tier-benefits"><li>Improved earning-rate opportunities</li><li>Reduced loan processing fees</li><li>Access to Silver member privileges</li><li>Enhanced account experience</li></ul><button class="tier-upgrade-btn" data-upgrade-tier="silver">Upgrade to Silver</button></article>
+  <article class="upgrade-tier gold"><div class="tier-art"><svg viewBox="0 0 120 120" role="img" aria-label="Gold crown medallion"><defs><linearGradient id="goldMetal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff4bf"/><stop offset=".35" stop-color="#e5b94f"/><stop offset=".7" stop-color="#a66b13"/><stop offset="1" stop-color="#ffe79a"/></linearGradient></defs><circle cx="60" cy="60" r="53" fill="#6b4a12" stroke="#ffe6a0" stroke-width="3"/><circle cx="60" cy="60" r="44" fill="url(#goldMetal)" stroke="#fff0b7" stroke-width="2"/><path d="m30 47 18 13 12-25 12 25 18-13-8 38H38Z" fill="#8d5b0d" stroke="#fff0b7" stroke-width="3" stroke-linejoin="round"/><circle cx="30" cy="43" r="5" fill="#fff4bf"/><circle cx="60" cy="32" r="5" fill="#fff4bf"/><circle cx="90" cy="43" r="5" fill="#fff4bf"/><path d="M42 91h36" stroke="#fff3c0" stroke-width="4" stroke-linecap="round"/></svg></div><div class="tier-name">GOLD</div><div class="tier-tagline">More opportunities. More rewards.</div><div class="tier-price" data-price-tier="gold">Loading price…</div><div class="tier-price-note">One-time upgrade fee</div><ul class="tier-benefits"><li>Higher earning-rate opportunities</li><li>Lower loan processing fees than Silver</li><li>Priority access to selected opportunities</li><li>All Silver privileges, plus Gold benefits</li></ul><button class="tier-upgrade-btn" data-upgrade-tier="gold">Upgrade to Gold</button></article>
+  <article class="upgrade-tier platinum"><div class="tier-art"><svg viewBox="0 0 120 120" role="img" aria-label="Platinum diamond crest"><defs><linearGradient id="platinumMetal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".4" stop-color="#a9e7ed"/><stop offset=".7" stop-color="#527c94"/><stop offset="1" stop-color="#edffff"/></linearGradient></defs><path d="M60 5 108 33 95 88 60 114 25 88 12 33Z" fill="#34566c" stroke="#d7ffff" stroke-width="3"/><path d="M60 14 98 36 87 82 60 103 33 82 22 36Z" fill="url(#platinumMetal)" stroke="#fff" stroke-width="2"/><path d="m60 28 23 18-23 38-23-38Z" fill="#f2ffff" stroke="#6b9dad" stroke-width="2"/><path d="m37 46 23-18 23 18M37 46h46M60 28v56" fill="none" stroke="#6b9dad" stroke-width="2"/></svg></div><div class="tier-name">PLATINUM</div><div class="tier-tagline">The ultimate member experience</div><div class="tier-price" data-price-tier="platinum">Loading price…</div><div class="tier-price-note">One-time upgrade fee</div><ul class="tier-benefits"><li>Highest earning-rate opportunities</li><li>Lowest loan processing fees</li><li>Priority member support and opportunities</li><li>All Silver and Gold privileges</li></ul><button class="tier-upgrade-btn" data-upgrade-tier="platinum">Upgrade to Platinum</button></article>
+ </div>
+ <section class="upgrade-payment" id="upgrade-payment-panel" hidden>
+  <h3 id="upgrade-payment-title">Complete your upgrade</h3><p id="upgrade-payment-summary"></p>
+  <p style="margin-top:10px"><strong>Pay using M-Pesa Buy Goods and Services</strong><br>Till Number: <strong>1885896</strong><br>Account name: <strong>Ian Mawira</strong><br>Enter the exact displayed amount, then submit the M-Pesa transaction code below.</p>
+  <div class="upgrade-payment-grid"><label>Amount to pay<input id="upgrade-pay-amount" readonly></label><label>Registered currency<input id="upgrade-pay-currency" readonly></label></div>
+  <label style="display:grid;gap:7px;font-size:11px;color:var(--muted)">M-Pesa transaction code<input id="upgrade-payment-reference" maxlength="24" placeholder="e.g. QAB12CD34EF" autocomplete="off"></label>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="upgrade-submit" id="upgrade-submit-button">I have paid — submit code</button><button class="tier-upgrade-btn" style="width:auto" id="upgrade-cancel-button">Back to packages</button></div>
+  <div class="upgrade-message" id="upgrade-payment-message" role="status"></div>
+ </section>
+ <section class="panel" style="margin-top:18px"><h3>Upgrade payment history</h3><div id="upgrade-history" class="upgrade-history"><div class="empty-panel">Your upgrade requests will appear here.</div></div></section>
+</section>
  </main>
 </div>
 
@@ -2492,8 +2546,69 @@ function showView(name){
  if(name==="fixed-odds")loadFixedOdds();
  if(name==="dating"){setDatingTab("profile");loadDatingProfile().catch(error=>{$("dating-message").textContent=error.message||"Unable to load your dating profile.";});}
  if(name==="deposit")loadMemberDeposits().catch(error=>{$("deposit-history").innerHTML='<div class="empty-panel">'+taskEscape(error.message||"Unable to load deposit history.")+'</div>';});
+ if(name==="upgrade")loadMembershipUpgrade().catch(error=>{const m=$("upgrade-payment-message");if(m){m.className="upgrade-message error";m.textContent=error.message||"Unable to load membership packages."}});
 }
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
+
+
+const membershipBasePrices={silver:500,gold:750,platinum:1000};
+let membershipExchangeRate=1,membershipQuoteCurrency="KES",membershipSelectedTier=null;
+function membershipMoney(amount,currency){try{return new Intl.NumberFormat(undefined,{style:"currency",currency,maximumFractionDigits:2}).format(amount)}catch{return currency+" "+Number(amount).toFixed(2)}}
+async function loadMembershipUpgrade(){
+ const currency=String(currentMemberProfile?.currency||"KES").toUpperCase();membershipQuoteCurrency=currency;
+ const tier=String(currentMemberProfile?.membership_tier||"standard").toLowerCase();
+ $("upgrade-tier-label").textContent=tier.charAt(0).toUpperCase()+tier.slice(1);
+ let rate=1;
+ if(currency!=="KES"){
+  const response=await fetch("https://open.er-api.com/v6/latest/KES");
+  if(!response.ok)throw new Error("Live exchange rates are unavailable. Please try again shortly.");
+  const payload=await response.json();rate=Number(payload?.rates?.[currency]);
+  if(payload?.result!=="success"||!Number.isFinite(rate)||rate<=0)throw new Error("A live exchange rate for "+currency+" is not available. Please contact support.");
+ }
+ membershipExchangeRate=rate;
+ document.querySelectorAll("[data-price-tier]").forEach(node=>{const base=membershipBasePrices[node.dataset.priceTier];node.textContent=membershipMoney(base*rate,currency)});
+ document.querySelectorAll("[data-upgrade-tier]").forEach(button=>{
+  const order={standard:0,silver:1,gold:2,platinum:3};
+  const already=order[tier]>=order[button.dataset.upgradeTier];
+  button.disabled=already;button.textContent=already?(tier===button.dataset.upgradeTier?"Current package":"Included in your package"):"Upgrade to "+button.dataset.upgradeTier.charAt(0).toUpperCase()+button.dataset.upgradeTier.slice(1);
+  button.classList.toggle("tier-current",already);
+ });
+ await loadMembershipUpgradeHistory();
+}
+async function loadMembershipUpgradeHistory(){
+ const host=$("upgrade-history");if(!host)return;
+ const {data,error}=await supabase.from("membership_upgrade_requests").select("tier,quoted_amount,currency,payment_reference,status,requested_at,admin_note").order("requested_at",{ascending:false}).limit(20);
+ if(error)throw error;
+ if(!data?.length){host.innerHTML='<div class="empty-panel">No upgrade payments submitted yet.</div>';return;}
+ host.innerHTML=data.map(r=>'<div class="upgrade-history-item"><div><strong>'+taskEscape(r.tier.toUpperCase())+' · '+taskEscape(membershipMoney(r.quoted_amount,r.currency))+'</strong><small>'+taskEscape(r.payment_reference)+' · '+taskEscape(new Date(r.requested_at).toLocaleString())+(r.admin_note?' · '+taskEscape(r.admin_note):'')+'</small></div><strong>'+taskEscape(r.status.replace(/_/g," "))+'</strong></div>').join("");
+}
+function chooseMembershipUpgrade(tier){
+ const order={silver:1,gold:2,platinum:3},current={standard:0,silver:1,gold:2,platinum:3}[String(currentMemberProfile?.membership_tier||"standard").toLowerCase()]||0;
+ if(!order[tier]||order[tier]<=current)return;
+ membershipSelectedTier=tier;
+ const amount=membershipBasePrices[tier]*membershipExchangeRate,currency=membershipQuoteCurrency;
+ $("upgrade-payment-title").textContent="Upgrade to "+tier.charAt(0).toUpperCase()+tier.slice(1);
+ $("upgrade-payment-summary").textContent="Your one-time upgrade fee is "+membershipMoney(amount,currency)+". The package base price is KES "+membershipBasePrices[tier].toLocaleString()+".";
+ $("upgrade-pay-amount").value=membershipMoney(amount,currency);$("upgrade-pay-currency").value=currency;
+ $("upgrade-payment-reference").value="";$("upgrade-payment-message").textContent="";
+ $("upgrade-payment-panel").hidden=false;$("upgrade-payment-panel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+document.querySelectorAll("[data-upgrade-tier]").forEach(button=>button.addEventListener("click",()=>chooseMembershipUpgrade(button.dataset.upgradeTier)));
+$("upgrade-cancel-button")?.addEventListener("click",()=>{$("upgrade-payment-panel").hidden=true;membershipSelectedTier=null;});
+$("upgrade-submit-button")?.addEventListener("click",async()=>{
+ const button=$("upgrade-submit-button"),message=$("upgrade-payment-message"),reference=$("upgrade-payment-reference").value.trim().toUpperCase();
+ message.className="upgrade-message";message.textContent="";
+ if(!membershipSelectedTier){message.className="upgrade-message error";message.textContent="Choose a membership package first.";return;}
+ if(reference.length<8||reference.length>24){message.className="upgrade-message error";message.textContent="Enter the M-Pesa transaction code from your confirmation message.";return;}
+ button.disabled=true;button.textContent="Submitting…";
+ try{
+  const amount=membershipBasePrices[membershipSelectedTier]*membershipExchangeRate;
+  const {error}=await supabase.rpc("submit_membership_upgrade",{p_tier:membershipSelectedTier,p_quoted_amount:Number(amount.toFixed(2)),p_currency:membershipQuoteCurrency,p_exchange_rate:membershipExchangeRate,p_payment_reference:reference});
+  if(error)throw error;
+  message.className="upgrade-message success";message.textContent="Your upgrade payment code has been submitted. Your package will change after an administrator verifies the payment.";
+  button.textContent="Submitted";await loadMembershipUpgradeHistory();
+ }catch(error){message.className="upgrade-message error";message.textContent=error.message||"Unable to submit your upgrade request.";button.disabled=false;button.textContent="I have paid — submit code";}
+});
 
 function taskEscape(value){
  return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
