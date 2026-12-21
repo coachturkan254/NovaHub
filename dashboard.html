@@ -3163,8 +3163,13 @@ $("save-profile-photo").addEventListener("click",async()=>{
   const ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif"})[pendingProfilePhoto.type],path=user.id+"/avatar."+ext;
   const {error:uploadError}=await supabase.storage.from("profile-photos").upload(path,pendingProfilePhoto,{upsert:true,contentType:pendingProfilePhoto.type,cacheControl:"3600"});if(uploadError)throw uploadError;
   const {data:{publicUrl}}=supabase.storage.from("profile-photos").getPublicUrl(path),avatarUrl=publicUrl+"?v="+Date.now();
-  const {error:updateError}=await supabase.from("profiles").update({avatar_url:avatarUrl}).eq("id",user.id);if(updateError)throw updateError;
-  currentMemberProfile={...currentMemberProfile,avatar_url:avatarUrl};setProfilePhoto(avatarUrl);pendingProfilePhoto=null;$("photo-input").value="";message.textContent="Your profile photo has been saved.";toast("Profile photo saved!");
+  const {data:savedProfile,error:updateError}=await supabase.from("profiles").update({avatar_url:avatarUrl}).eq("id",user.id).select("id,avatar_url").maybeSingle();
+  if(updateError)throw updateError;
+  if(!savedProfile?.avatar_url)throw new Error("The photo uploaded, but your profile did not confirm that it was saved. Please refresh and try again. If this continues, contact Nova Hub support.");
+  const {data:verifiedProfile,error:verifyError}=await supabase.from("profiles").select("avatar_url").eq("id",user.id).single();
+  if(verifyError)throw verifyError;
+  if(!verifiedProfile?.avatar_url)throw new Error("Your profile photo could not be verified as permanent. Please try saving again.");
+  currentMemberProfile={...currentMemberProfile,avatar_url:verifiedProfile.avatar_url};setProfilePhoto(verifiedProfile.avatar_url);pendingProfilePhoto=null;$("photo-input").value="";message.textContent="Your profile photo has been saved permanently. It will stay until you change it.";toast("Profile photo saved!");
  }catch(error){message.textContent=error.message||"Unable to save your profile photo.";toast(message.textContent);}
  finally{button.disabled=!pendingProfilePhoto;button.textContent="Save Photo";}
 });
