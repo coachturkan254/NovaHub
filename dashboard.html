@@ -33,7 +33,7 @@ body.light{
 *{box-sizing:border-box;margin:0;padding:0}
 body{
  min-height:100vh;font-family:Inter,sans-serif;color:var(--text);
- background:radial-gradient(ellipse at 80% 0%,rgba(36,123,250,.13),transparent 35%),var(--bg);
+ background:var(--bg);
  transition:background .25s,color .25s;
 }
 button{font:inherit;cursor:pointer}
@@ -1166,7 +1166,6 @@ html,body{
     <button class="menu-button" id="menu-button" aria-label="Open main menu">☰</button>
     <div><div class="page-eyebrow">NOVAHUB WORKSPACE</div><h1 class="page-title" id="page-title">Dashboard</h1></div>
    </div>
-   <div class="membership-indicator" id="membership-indicator" title="Your current membership package"><span class="membership-crown">♛</span><span id="membership-indicator-label">Standard</span></div>
    <div class="top-actions">
     <button class="top-action" id="theme-toggle" aria-label="Switch theme" title="Switch dark or light mode">☼</button>
     <span class="country-flag" id="country-flag" title="Your country">🌍</span>
@@ -1187,6 +1186,7 @@ html,body{
     </div>
     <h2>Welcome, <span id="welcome-name">Member</span>!</h2>
     <p>Your earning dashboard</p>
+    <div class="membership-indicator" id="membership-indicator" title="Your current membership package" style="margin-top:13px"><span class="membership-crown">♛</span><span id="membership-indicator-label">Standard</span></div>
    </div>
 
    <div class="section-heading"><h3>My Wallet</h3></div>
