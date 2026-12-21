@@ -1376,21 +1376,36 @@ function loadYouTubePlayerApi(){
  });
  return videoYoutubeApiPromise;
 }
+function renderVideoTaskProgress(videoId){
+ const state=videoTaskRuntime[videoId];if(!state)return;
+ const card=document.querySelector('[data-video-card="'+videoId+'"]');if(!card)return;
+ const bar=card.querySelector(".video-task-progress span"),status=card.querySelector(".video-task-status");
+ if(bar)bar.style.width=(Math.min(30,state.watchedSeconds)/30*100)+"%";
+ if(status)status.textContent=state.watchedSeconds>=30?"You have watched for 30 seconds. You can claim your reward.":"Watch while the video is playing: "+state.watchedSeconds+"/30 seconds.";
+ if(state.watchedSeconds>=30){
+  const claim=card.querySelector('[data-video-claim]');if(claim){claim.hidden=false;claim.disabled=false;}
+ }
+}
+async function recordVideoTaskProgress(videoId,state){
+ if(state.heartbeatPending||!state.sessionId)return;
+ state.heartbeatPending=true;
+ try{
+  const {data,error}=await supabase.rpc("record_video_watch_progress",{p_session_id:state.sessionId});
+  if(error)throw error;
+  state.watchedSeconds=Math.max(state.watchedSeconds,Number(data)||0);
+  renderVideoTaskProgress(videoId);
+ }catch(error){
+  state.playing=false;
+  if(state.interval){clearInterval(state.interval);state.interval=null;}
+  toast(error.message||"Video watch progress could not be saved.");
+ }finally{state.heartbeatPending=false;}
+}
 function videoTaskSetPlaying(videoId,playing){
  const state=videoTaskRuntime[videoId];if(!state||!state.sessionId||state.claimed)return;
  state.playing=!!playing;
  if(state.playing&&!state.interval){
   state.interval=setInterval(()=>{
-   if(document.hidden||!state.playing)return;
-   state.watchedSeconds=Math.min(30,state.watchedSeconds+1);
-   const card=document.querySelector('[data-video-card="'+videoId+'"]');if(!card)return;
-   const bar=card.querySelector(".video-task-progress span"),status=card.querySelector(".video-task-status");
-   if(bar)bar.style.width=(state.watchedSeconds/30*100)+"%";
-   if(status)status.textContent=state.watchedSeconds>=30?"You have watched for 30 seconds. You can claim your reward.":"Watch while the video is playing: "+state.watchedSeconds+"/30 seconds.";
-   if(state.watchedSeconds>=30){
-    clearInterval(state.interval);state.interval=null;
-    const claim=card.querySelector('[data-video-claim]');if(claim){claim.hidden=false;claim.disabled=false;}
-   }
+   if(!document.hidden&&state.playing)recordVideoTaskProgress(videoId,state);
   },1000);
  }else if(!state.playing&&state.interval){clearInterval(state.interval);state.interval=null;}
 }
@@ -1442,12 +1457,13 @@ async function startVideoTaskWatch(video,card){
   if(error)throw error;
   const result=Array.isArray(data)?data[0]:data;
   const state=videoTaskRuntime[video.id]||{watchedSeconds:0,playing:false,interval:null,claimed:false};
-  state.sessionId=result.session_id;videoTaskRuntime[video.id]=state;
+  state.sessionId=result.session_id;state.watchedSeconds=Number(result.watched_seconds)||0;videoTaskRuntime[video.id]=state;
   const iframe=card.querySelector("iframe");
   if(!iframe.src)iframe.src=iframe.dataset.videoSrc;
   button.textContent="Watch the video";
   button.disabled=true;
   await attachVideoPlaybackTracker(video,iframe);
+  renderVideoTaskProgress(video.id);
   const status=card.querySelector(".video-task-status");
   if(status)status.textContent="Your watch session has started. Keep the video playing; progress pauses when playback pauses or this page is hidden.";
  }catch(error){button.disabled=false;button.textContent="Start Watching";toast(error.message||"Could not start this video.");}
