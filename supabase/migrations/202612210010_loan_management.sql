@@ -129,7 +129,7 @@ declare
  v_country text;
  v_currency text;
  v_id uuid;
- v_reference text:=upper(regexp_replace(trim(coalesce(p_payment_reference,'')),'\\s','','g'));
+ v_reference text:=upper(regexp_replace(trim(coalesce(p_payment_reference,'')),'[[:space:]]','','g'));
 begin
  if v_user is null then raise exception 'Please sign in again.'; end if;
  if length(v_reference)<8 or length(v_reference)>24 then raise exception 'Enter a valid M-Pesa transaction code.'; end if;
@@ -217,7 +217,7 @@ language plpgsql
 security definer
 set search_path=''
 as $$
-declare v_app public.loan_applications%rowtype; v_ref text:=upper(regexp_replace(trim(coalesce(p_payment_reference,'')),'\\s','','g')); v_outstanding numeric(12,2);
+declare v_app public.loan_applications%rowtype; v_ref text:=upper(regexp_replace(trim(coalesce(p_payment_reference,'')),'[[:space:]]','','g')); v_outstanding numeric(12,2);
 begin
  if auth.uid() is null or not exists(select 1 from public.admin_users a where a.user_id=auth.uid()) then raise exception 'Administrator access required.'; end if;
  if p_amount is null or p_amount<=0 then raise exception 'Enter a repayment amount greater than zero.'; end if;
@@ -241,7 +241,7 @@ $$;
 revoke all on function public.submit_loan_application(uuid,text) from public,anon;
 revoke all on function public.admin_verify_loan_fee(uuid,boolean,text) from public,anon;
 revoke all on function public.admin_decide_loan_application(uuid,boolean,text) from public,anon;
-revoke all on function public.admin_record_loan_disbursement(uuid,text) from public,anon;
+revoke all on function public.admin_record_loan_disbursement(uuid,text,text) from public,anon;
 revoke all on function public.admin_record_loan_repayment(uuid,numeric,text,text) from public,anon;
 grant execute on function public.submit_loan_application(uuid,text) to authenticated;
 grant execute on function public.admin_verify_loan_fee(uuid,boolean,text) to authenticated;
