@@ -797,6 +797,29 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
 .dating-preview p{margin:5px 0;color:var(--muted);font-size:11px;line-height:1.5}
 .dating-preview small{color:#d9c28a;font-size:10px}
 @media(max-width:600px){.dating-form-grid{grid-template-columns:1fr}.dating-full{grid-column:auto}.dating-save{width:100%}}
+
+.bonus-summary{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px;padding:20px 22px;background:linear-gradient(125deg,rgba(45,121,88,.28),rgba(20,39,31,.96));border:1px solid rgba(217,194,138,.24);border-radius:18px}
+.bonus-summary small{display:block;color:#d9c28a;font-size:9px;font-weight:900;letter-spacing:1.4px}
+.bonus-summary strong{display:block;margin:7px 0;font-size:30px;font-weight:900}
+.bonus-summary span{display:block;color:var(--muted);font-size:11px;line-height:1.5}
+.bonus-summary-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:#d9c28a1c;color:#d9c28a;font-size:27px}
+.bonus-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bonus-card{padding:17px;border:1px solid var(--border);border-radius:16px;background:var(--panel);min-width:0}
+.bonus-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:13px}
+.bonus-package{color:var(--muted);font-size:9px;font-weight:900;letter-spacing:1.2px}
+.bonus-state{padding:5px 8px;border-radius:20px;background:rgba(255,255,255,.07);color:var(--muted);font-size:9px;font-weight:800}
+.bonus-state.ready{background:rgba(45,121,88,.2);color:#80d6a7}
+.bonus-state.claimed{background:rgba(217,194,138,.16);color:#d9c28a}
+.bonus-target{font-size:21px;font-weight:900;line-height:1.25}
+.bonus-target small{display:block;margin-top:3px;color:var(--muted);font-size:10px;font-weight:600}
+.bonus-amount{margin:13px 0 12px;color:#d9c28a;font-size:23px;font-weight:900}
+.bonus-progress{height:6px;overflow:hidden;border-radius:10px;background:rgba(255,255,255,.09)}
+.bonus-progress span{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#2d7958,#d9c28a)}
+.bonus-progress-text{display:flex;justify-content:space-between;gap:8px;margin-top:7px;color:var(--muted);font-size:9px}
+.bonus-claim{width:100%;margin-top:13px;padding:11px;border:0;border-radius:10px;background:linear-gradient(120deg,#2d7958,#1f6245);color:#fff;font-size:11px;font-weight:900}
+.bonus-claim:disabled{opacity:.5;cursor:not-allowed}
+.bonus-footnote{margin:13px 2px 0;color:var(--muted);font-size:10px;line-height:1.6}
+@media(max-width:520px){.bonus-grid{grid-template-columns:1fr}.bonus-card{padding:16px}}
 </style>
 </head>
 
@@ -1203,7 +1226,15 @@ button:focus-visible{outline:2px solid #55e5e4;outline-offset:3px}
 <div class="panel"><h3>My deposit history</h3><div id="deposit-history" class="deposit-history"><div class="empty-panel">Loading deposit history…</div></div></div></section>
   <section class="view" id="view-withdraw"><div class="welcome"><h2><span>Withdraw</span></h2><p>Withdraw your available earnings.</p></div><div class="panel"><h3>Withdraw funds</h3><div class="empty-panel">Withdrawal requests and payment processing will be connected here.</div></div></section>
   <section class="view" id="view-transactions"><div class="welcome"><h2><span>Transactions</span></h2><p>Your account transaction history.</p></div><div class="panel"><h3>Recent transactions</h3><div class="empty-panel">Your transaction history will appear here.</div></div></section>
-  <section class="view" id="view-bonuses"><div class="welcome"><h2><span>Bonuses</span></h2><p>Your available bonuses.</p></div><div class="panel"><div class="empty-panel">Your eligible bonuses will appear here.</div></div></section>
+  <section class="view" id="view-bonuses">
+ <div class="welcome"><h2><span>Bonuses</span></h2><p>Earn milestone rewards by growing your active Level 1 team.</p></div>
+ <div class="bonus-summary panel">
+  <div><small>YOUR ACTIVE LEVEL 1 AFFILIATES</small><strong id="bonus-active-count">—</strong><span>Only personally invited active members count.</span></div>
+  <div class="bonus-summary-icon">✧</div>
+ </div>
+ <div class="bonus-grid" id="affiliate-bonus-grid"><div class="panel empty-panel">Loading your bonus packages…</div></div>
+ <p class="bonus-footnote">Each package can be claimed once. When you claim an unlocked package, its reward is added automatically to your Available Balance.</p>
+</section>
   <section class="view" id="view-commissions"><div class="welcome"><h2>My <span>Commissions</span></h2><p>Your team commissions.</p></div><div class="panel"><div class="empty-panel">Your commission records will appear here.</div></div></section>
   <section class="view" id="view-membership"><div class="welcome"><h2>Join <span>Membership Group</span></h2><p>Connect with the NovaHub membership community.</p></div><div class="panel"><h3>Membership Group</h3><div class="empty-panel">The official membership group link will be added here.</div></div></section>
   <section class="view" id="view-download"><div class="welcome"><h2><span>Download App</span></h2><p>Access NovaHub on your device.</p></div><div class="panel"><h3>NovaHub Download</h3><div class="empty-panel">The official app or installation link will be added here when available.</div></div></section>
@@ -2813,6 +2844,53 @@ function renderEarningsCharts(earned,currencyCode){
  const legend=entries.map(([key,value],i)=>'<div class="breakdown-row"><span class="breakdown-dot" style="background:'+colors[i%colors.length]+'"></span><span class="breakdown-name">'+(names[key]||key.replace(/_/g," "))+'</span><strong>'+((value/sum)*100).toFixed(1)+'%</strong><small>'+formatDashboardMoney(value,currencyCode)+'</small></div>').join("");
  $("earnings-breakdown").innerHTML='<div class="pie-chart" style="background:conic-gradient('+slices.join(",")+')"><div class="pie-hole"><strong>'+formatDashboardMoney(sum,currencyCode)+'</strong><small>Total earned</small></div></div><div class="breakdown-legend">'+legend+'</div>';
 }
+
+const affiliateBonusPackages=[
+ {package_no:1,required_affiliates:30,bonus_amount:100},{package_no:2,required_affiliates:50,bonus_amount:150},
+ {package_no:3,required_affiliates:70,bonus_amount:200},{package_no:4,required_affiliates:90,bonus_amount:250},
+ {package_no:5,required_affiliates:120,bonus_amount:300},{package_no:6,required_affiliates:150,bonus_amount:350},
+ {package_no:7,required_affiliates:180,bonus_amount:400},{package_no:8,required_affiliates:220,bonus_amount:450},
+ {package_no:9,required_affiliates:260,bonus_amount:500},{package_no:10,required_affiliates:300,bonus_amount:600}
+];
+async function loadAffiliateBonusStatus(){
+ const grid=$("affiliate-bonus-grid");
+ if(!grid)return;
+ try{
+  const {data,error}=await supabase.rpc("get_affiliate_bonus_status");
+  if(error)throw error;
+  const rows=data||[];
+  const active=Number(rows[0]?.active_affiliates||0);
+  $("bonus-active-count").textContent=active.toLocaleString();
+  grid.innerHTML=affiliateBonusPackages.map(pkg=>{
+   const row=rows.find(x=>Number(x.package_no)===pkg.package_no)||{};
+   const claimed=Boolean(row.is_claimed),ready=Boolean(row.can_claim),progress=Math.min(100,Math.round(active/pkg.required_affiliates*100));
+   const state=claimed?"Claimed":ready?"Ready to claim":"Locked";
+   const button=claimed?'<button class="bonus-claim" type="button" disabled>Bonus claimed</button>':ready?'<button class="bonus-claim" type="button" data-claim-bonus="'+pkg.package_no+'">Claim Bonus</button>':'<button class="bonus-claim" type="button" disabled>Not yet unlocked</button>';
+   return '<article class="bonus-card"><div class="bonus-card-top"><span class="bonus-package">PACKAGE '+pkg.package_no+'</span><span class="bonus-state '+(claimed?'claimed':ready?'ready':'')+'">'+state+'</span></div><div class="bonus-target">'+pkg.required_affiliates+' active affiliates<small>Personally invited · Level 1</small></div><div class="bonus-amount">KES '+pkg.bonus_amount.toLocaleString()+'</div><div class="bonus-progress"><span style="width:'+progress+'%"></span></div><div class="bonus-progress-text"><span>'+Math.min(active,pkg.required_affiliates)+' / '+pkg.required_affiliates+' active</span><span>'+progress+'%</span></div>'+button+'</article>';
+  }).join("");
+  grid.querySelectorAll("[data-claim-bonus]").forEach(button=>button.addEventListener("click",()=>claimAffiliateBonus(Number(button.dataset.claimBonus),button)));
+ }catch(error){
+  console.warn("Affiliate bonus status unavailable:",error);
+  grid.innerHTML='<div class="panel empty-panel">Bonus packages could not be loaded. Please refresh and try again.</div>';
+ }
+}
+async function claimAffiliateBonus(packageNo,button){
+ if(!Number.isInteger(packageNo)||button.disabled)return;
+ button.disabled=true;button.textContent="Claiming…";
+ try{
+  const {data,error}=await supabase.rpc("claim_affiliate_bonus",{p_package_no:packageNo});
+  if(error)throw error;
+  const reward=Number(data?.bonus_amount||0);
+  await loadDashboardBalances((await supabase.auth.getUser()).data.user.id,currentMemberProfile?.currency||"KES");
+  await loadAffiliateBonusStatus();
+  toast("Success! KES "+reward.toLocaleString()+" has been added to your Available Balance.");
+ }catch(error){
+  console.error("Affiliate bonus claim failed:",error);
+  toast(error.message||"Unable to claim this bonus. Please try again.");
+  button.disabled=false;button.textContent="Claim Bonus";
+ }
+}
+
 async function loadDashboardBalances(userId,currency){
  const [{data:wallets,error:walletError},{data:transactions,error:transactionError}]=await Promise.all([
   supabase.from("wallet_accounts").select("wallet_type,balance,currency").eq("user_id",userId),
@@ -2891,6 +2969,7 @@ async function loadDashboard(){
   }
 
   await Promise.all([loadNewMembers(user.id),loadDashboardBalances(user.id,profile.currency)]);
+  await loadAffiliateBonusStatus();
   $("loading").hidden=true;
   $("app").hidden=false;
  }catch(error){
