@@ -32,7 +32,9 @@ begin
 end;
 $function$;
 
-create or replace function public.admin_save_country_task_reward_rule(
+drop function if exists public.admin_save_country_task_reward_rule(text,text,text,numeric,boolean);
+
+create function public.admin_save_country_task_reward_rule(
   p_country text,
   p_currency text,
   p_task_key text,
