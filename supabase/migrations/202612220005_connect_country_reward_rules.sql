@@ -157,6 +157,7 @@ set search_path = ''
 as $$
 declare
   v_submission public.app_review_submissions%rowtype;
+  v_country text;
   v_amount numeric(12,2);
   v_currency text;
   v_words integer;
@@ -727,4 +728,44 @@ begin
     );
 end;
 $function$;
+
+
+
+-- Admin: add a country and seed all nine task reward rows as disabled.
+create or replace function public.admin_add_country_task_reward_rules(
+    p_country text,
+    p_currency text
+)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+    v_task_key text;
+begin
+    if not public.is_novahub_admin() then
+        raise exception 'Admin access required';
+    end if;
+
+    if trim(coalesce(p_country,'')) = ''
+       or trim(coalesce(p_currency,'')) = '' then
+        raise exception 'Country and currency are required';
+    end if;
+
+    foreach v_task_key in array array[
+        'chatting','teaching','surveys','tiktok','youtube',
+        'hotel_reviews','app_reviews','writing_blogging','ai_training'
+    ] loop
+        insert into public.country_task_reward_rules
+            (country,currency,task_key,reward_amount,is_enabled,updated_at,updated_by)
+        values
+            (trim(p_country),upper(trim(p_currency)),v_task_key,0,false,now(),auth.uid())
+        on conflict (country,task_key) do nothing;
+    end loop;
+end;
+$$;
+
+grant execute on function public.admin_add_country_task_reward_rules(text,text)
+to authenticated;
 
