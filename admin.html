@@ -80,6 +80,12 @@ h1{font-size:clamp(24px,4vw,34px);margin:0 0 8px}.intro{color:var(--muted);font-
 .withdrawal-country-row-save{white-space:nowrap}
 @media(max-width:600px){.withdrawal-country-panel{padding:13px}.withdrawal-country-add{grid-template-columns:1fr 1fr}.withdrawal-country-add button{grid-column:1/-1}}
 
+
+.referral-country-picker{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 20px}
+.referral-country-button{min-width:112px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.referral-country-button span{font-size:12px;opacity:.78}
+#referral-country-editor[hidden]{display:none}
+#referral-country-editor h3{margin:12px 0;font-size:17px}
 </style>
 </head>
 <body>
@@ -124,21 +130,26 @@ h1{font-size:clamp(24px,4vw,34px);margin:0 0 8px}.intro{color:var(--muted);font-
 
 <section class="withdrawal-country-panel" id="country-referral-commission-settings">
  <h2>Affiliate Commissions by Earner Country</h2>
- <p>Choose the country of the person who will receive the affiliate commission. Each country has its own commission table and currency. The invited member's country selects the row; Level 1, Level 2 and Level 3 are independently editable. Commissions are always credited in the earner's country currency.</p>
+ <p>Select the country of the person earning the commission. Each country opens its own table, with separate Level 1, Level 2 and Level 3 values for every invited-member country. All amounts are in the earner's currency.</p>
  <form class="withdrawal-country-add" id="referral-sponsor-add-form">
-  <input id="referral-sponsor-country-name" type="text" placeholder="Earner country e.g. Uganda" required>
-  <input id="referral-sponsor-country-currency" type="text" maxlength="3" placeholder="Earner currency e.g. UGX" required>
-  <button class="btn primary" type="submit">Add country table</button>
+  <input id="referral-sponsor-country-name" type="text" placeholder="New earner country e.g. Cameroon" required>
+  <input id="referral-sponsor-country-currency" type="text" maxlength="5" placeholder="Currency e.g. XAF" required>
+  <button class="btn primary" type="submit">Add country</button>
  </form>
- <div class="withdrawal-country-add">
-  <select id="referral-sponsor-country-select" aria-label="Earner country"></select>
-  <input id="referral-invited-country-name" type="text" placeholder="Invited member country" required>
-  <button class="btn primary" id="referral-invited-country-add" type="button">Add invited country</button>
+ <div class="referral-country-picker" id="referral-sponsor-country-buttons" aria-label="Choose earner country">
+  <p class="footnote">Loading countries…</p>
  </div>
- <div class="withdrawal-country-table"><table><thead><tr>
-  <th>Invited member country</th><th>Level 1</th><th>Level 2</th><th>Level 3</th><th>Enabled</th><th>Save</th>
- </tr></thead><tbody id="country-referral-commission-rows"><tr><td colspan="6" class="empty">Loading referral commissions…</td></tr></tbody></table></div>
- <div id="country-referral-commission-status" class="footnote" role="status">Loading sponsor-country commission table…</div>
+ <div id="referral-country-editor" hidden>
+  <h3 id="referral-country-editor-title">Country commission table</h3>
+  <div class="withdrawal-country-add">
+   <input id="referral-invited-country-name" type="text" placeholder="Add invited member country">
+   <button class="btn primary" id="referral-invited-country-add" type="button">Add invited country</button>
+  </div>
+  <div class="withdrawal-country-table"><table><thead><tr>
+   <th>Invited member country</th><th>Level 1</th><th>Level 2</th><th>Level 3</th><th>Enabled</th><th>Save</th>
+  </tr></thead><tbody id="country-referral-commission-rows"><tr><td colspan="6" class="empty">Choose a country above.</td></tr></tbody></table></div>
+ </div>
+ <div id="country-referral-commission-status" class="footnote" role="status">Choose an earner country to open its commission table.</div>
 </section>
 
 <section class="membership-link-admin" id="membership-group-settings">
@@ -514,19 +525,26 @@ $("country-task-reward-rows").addEventListener("click",async e=>{
 });
 
 let countryReferralCommissionRows=[];
+let referralSponsorCountries=[];
+let selectedReferralSponsorCountry="";
 async function loadReferralSponsorCountries(){
- const {data,error}=await supabase.from("country_referral_commissions").select("sponsor_country,sponsor_currency");
+ const {data,error}=await supabase.from("country_referral_commissions").select("sponsor_country,sponsor_currency").order("sponsor_country");
  if(error)throw error;
  const unique=new Map();
  (data||[]).forEach(r=>unique.set(r.sponsor_country,r.sponsor_currency));
- const select=$("referral-sponsor-country-select"),previous=select.value||"Kenya";
- select.innerHTML=[...unique.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([country,currency])=>'<option value="'+escapeHtml(country)+'">'+escapeHtml(country)+' ('+escapeHtml(currency)+')</option>').join("");
- if(unique.has(previous))select.value=previous;
- else if(unique.has("Kenya"))select.value="Kenya";
+ referralSponsorCountries=[...unique.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
+ const buttons=$("referral-sponsor-country-buttons");
+ if(!referralSponsorCountries.length){
+  buttons.innerHTML='<p class="footnote">No earner countries configured yet. Add a country above to create its commission table.</p>';
+  return;
+ }
+ buttons.innerHTML=referralSponsorCountries.map(([country,currency])=>
+  '<button type="button" class="btn referral-country-button '+(country===selectedReferralSponsorCountry?'primary':'')+'" data-referral-sponsor-country="'+escapeHtml(country)+'">'+escapeHtml(country)+' <span>'+escapeHtml(currency)+'</span></button>'
+ ).join("");
 }
 function renderCountryReferralCommissions(){
  const body=$("country-referral-commission-rows");
- if(!countryReferralCommissionRows.length){body.innerHTML='<tr><td colspan="6" class="empty">No invited countries configured for this sponsor.</td></tr>';return}
+ if(!countryReferralCommissionRows.length){body.innerHTML='<tr><td colspan="6" class="empty">No invited countries configured for this earner country. Add one above.</td></tr>';return}
  body.innerHTML=countryReferralCommissionRows.map(r=>'<tr>'+
   '<td><strong>'+escapeHtml(r.invited_country)+'</strong></td>'+
   '<td><input type="number" min="0" step="0.01" data-referral-country="'+escapeHtml(r.invited_country)+'" data-level="1" value="'+escapeHtml(r.level1_amount)+'"></td>'+
@@ -535,18 +553,28 @@ function renderCountryReferralCommissions(){
   '<td><input type="checkbox" aria-label="Enable '+escapeHtml(r.invited_country)+' commissions" data-referral-enable="'+escapeHtml(r.invited_country)+'" '+(r.is_enabled?'checked':'')+'></td>'+
   '<td><button class="btn primary" type="button" data-save-referral-country="'+escapeHtml(r.invited_country)+'">Save row</button></td></tr>').join("");
 }
-async function loadCountryReferralCommissions(){
+async function loadCountryReferralCommissions(sponsorCountry){
  await loadReferralSponsorCountries();
- const sponsorCountry=$("referral-sponsor-country-select").value;
- if(!sponsorCountry){$("country-referral-commission-status").textContent="Add a sponsor country to begin.";return}
- const {data,error}=await supabase.rpc("get_admin_country_referral_commissions",{p_sponsor_country:sponsorCountry});
+ if(sponsorCountry)selectedReferralSponsorCountry=sponsorCountry;
+ if(!selectedReferralSponsorCountry||!referralSponsorCountries.some(([c])=>c===selectedReferralSponsorCountry)){
+  $("referral-country-editor").hidden=true;
+  $("country-referral-commission-status").textContent="Choose an earner country to open its commission table.";
+  return;
+ }
+ $("referral-country-editor").hidden=false;
+ $("referral-country-editor-title").textContent=selectedReferralSponsorCountry+" affiliate commission table";
+ const {data,error}=await supabase.rpc("get_admin_country_referral_commissions",{p_sponsor_country:selectedReferralSponsorCountry});
  if(error)throw error;
  countryReferralCommissionRows=data||[];
  renderCountryReferralCommissions();
- const currency=countryReferralCommissionRows[0]?.sponsor_currency||"";
- $("country-referral-commission-status").textContent="Editing "+sponsorCountry+" sponsor commissions. All amounts are paid in "+currency+".";
+ const currency=referralSponsorCountries.find(([c])=>c===selectedReferralSponsorCountry)?.[1]||"";
+ $("country-referral-commission-status").textContent="Editing "+selectedReferralSponsorCountry+". All commission amounts are paid in "+currency+".";
+ await loadReferralSponsorCountries();
 }
-$("referral-sponsor-country-select").addEventListener("change",()=>loadCountryReferralCommissions().catch(e=>show(e.message||"Could not load sponsor commissions.","error")));
+$("referral-sponsor-country-buttons").addEventListener("click",e=>{
+ const button=e.target.closest("[data-referral-sponsor-country]");if(!button)return;
+ loadCountryReferralCommissions(button.dataset.referralSponsorCountry).catch(error=>show(error.message||"Could not load this country's commission table.","error"));
+});
 $("referral-sponsor-add-form").addEventListener("submit",async e=>{
  e.preventDefault();
  const country=$("referral-sponsor-country-name").value.trim(),currency=$("referral-sponsor-country-currency").value.trim().toUpperCase();
@@ -555,28 +583,28 @@ $("referral-sponsor-add-form").addEventListener("submit",async e=>{
   const {error}=await supabase.rpc("admin_add_referral_sponsor_country",{p_sponsor_country:country,p_sponsor_currency:currency});
   if(error)throw error;
   $("referral-sponsor-country-name").value="";$("referral-sponsor-country-currency").value="";
-  await loadReferralSponsorCountries();$("referral-sponsor-country-select").value=country;
-  await loadCountryReferralCommissions();
-  show("Sponsor-country commission table added. Add the invited countries and set their three levels.","success");
- }catch(error){show(error.message||"Could not add sponsor country.","error")}
+  selectedReferralSponsorCountry=country;
+  await loadCountryReferralCommissions(country);
+  show(country+" affiliate commission table created. Configure the invited-country rows and save.","success");
+ }catch(error){show(error.message||"Could not add earner country.","error")}
  finally{button.disabled=false}
 });
 $("referral-invited-country-add").addEventListener("click",async()=>{
- const sponsor=$("referral-sponsor-country-select").value,country=$("referral-invited-country-name").value.trim();
+ const sponsor=selectedReferralSponsorCountry,country=$("referral-invited-country-name").value.trim();
  const button=$("referral-invited-country-add");if(!sponsor||!country)return;
  button.disabled=true;
  try{
   const {error}=await supabase.rpc("admin_add_referral_invited_country",{p_sponsor_country:sponsor,p_invited_country:country});
   if(error)throw error;
   $("referral-invited-country-name").value="";
-  await loadCountryReferralCommissions();
-  show("Invited country added to "+sponsor+"'s commission table.","success");
+  await loadCountryReferralCommissions(sponsor);
+  show(country+" added to "+sponsor+"'s affiliate table.","success");
  }catch(error){show(error.message||"Could not add invited country.","error")}
  finally{button.disabled=false}
 });
 $("country-referral-commission-rows").addEventListener("click",async e=>{
  const button=e.target.closest("[data-save-referral-country]");if(!button)return;
- const invited=button.dataset.saveReferralCountry,sponsor=$("referral-sponsor-country-select").value;
+ const invited=button.dataset.saveReferralCountry,sponsor=selectedReferralSponsorCountry;
  const getAmount=level=>Number($("country-referral-commission-rows").querySelector('[data-referral-country="'+CSS.escape(invited)+'"][data-level="'+level+'"]').value);
  const level1=getAmount("1"),level2=getAmount("2"),level3=getAmount("3");
  const enabled=$("country-referral-commission-rows").querySelector('[data-referral-enable="'+CSS.escape(invited)+'"]').checked;
@@ -588,9 +616,9 @@ $("country-referral-commission-rows").addEventListener("click",async e=>{
    p_level1_amount:level1,p_level2_amount:level2,p_level3_amount:level3,p_is_enabled:enabled
   });
   if(error)throw error;
-  await loadCountryReferralCommissions();
-  show("Referral commissions saved for "+sponsor+" inviting "+invited+".","success");
- }catch(error){show(error.message||"Could not save referral commissions.","error")}
+  await loadCountryReferralCommissions(sponsor);
+  show("Affiliate commissions saved for "+sponsor+" inviting "+invited+".","success");
+ }catch(error){show(error.message||"Could not save affiliate commissions.","error")}
  finally{button.disabled=false;button.textContent="Save row"}
 });
 
