@@ -1,7 +1,9 @@
 -- NovaHub: align admin portal RPC names with the country reward tables.
 -- Adds the task reward RPC names used by admin.html and the missing invited-country action.
 
-create or replace function public.get_admin_country_task_reward_rules()
+drop function if exists public.get_admin_country_task_reward_rules();
+
+create function public.get_admin_country_task_reward_rules()
 returns table (
   country text,
   currency text,
