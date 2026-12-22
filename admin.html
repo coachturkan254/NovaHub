@@ -66,6 +66,20 @@ h1{font-size:clamp(24px,4vw,34px);margin:0 0 8px}.intro{color:var(--muted);font-
 @media(max-width:430px){.fixed-admin-form{grid-template-columns:1fr}.fixed-admin-wide,.fixed-admin-actions{grid-column:auto}}
 
 .membership-link-admin{margin:24px 0;padding:18px;border:1px solid var(--border);border-radius:15px;background:var(--surface)}.membership-link-admin h2{font-size:18px;margin:0 0 7px}.membership-link-admin p{font-size:11px;color:var(--muted);line-height:1.6;margin:0 0 14px}.membership-link-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}.membership-link-form label{display:flex;flex-direction:column;gap:7px;color:var(--muted);font-size:10px;font-weight:750}.membership-link-form input{width:100%;min-width:0;padding:12px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);font:inherit;font-size:12px}.membership-link-status{margin-top:10px;font-size:11px;color:var(--muted);overflow-wrap:anywhere}.membership-link-status.success{color:#b9e4c7}.membership-link-status.error{color:#ffc0c0}@media(max-width:600px){.membership-link-form{grid-template-columns:1fr}.membership-link-form .btn{width:100%}}
+
+.withdrawal-country-panel{margin:24px 0;padding:18px;border:1px solid var(--border);border-radius:15px;background:var(--surface)}
+.withdrawal-country-panel h2{font-size:18px;margin:0 0 7px}.withdrawal-country-panel p{font-size:11px;color:var(--muted);line-height:1.6}
+.withdrawal-country-add{display:grid;grid-template-columns:minmax(150px,1fr) 130px auto;gap:9px;margin:14px 0}
+.withdrawal-country-add input,.withdrawal-country-add select{min-width:0;padding:10px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);font-size:12px}
+.withdrawal-country-table{overflow-x:auto;border:1px solid var(--border);border-radius:12px}
+.withdrawal-country-table table{min-width:1150px}
+.withdrawal-country-table input[type=number]{width:100px;padding:7px;border:1px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text)}
+.withdrawal-country-table input[type=checkbox]{width:16px;height:16px;vertical-align:middle;margin-left:5px}
+.withdrawal-country-cell{display:flex;align-items:center;gap:5px}
+.withdrawal-country-cell .off{opacity:.5}
+.withdrawal-country-row-save{white-space:nowrap}
+@media(max-width:600px){.withdrawal-country-panel{padding:13px}.withdrawal-country-add{grid-template-columns:1fr 1fr}.withdrawal-country-add button{grid-column:1/-1}}
+
 </style>
 </head>
 <body>
@@ -77,6 +91,23 @@ h1{font-size:clamp(24px,4vw,34px);margin:0 0 8px}.intro{color:var(--muted);font-
 <h1>Withdrawal requests</h1>
 <p class="intro">Review requests, send M-Pesa manually, then record the transaction code. Only authorized NovaHub administrators can access this page.</p>
 <div id="notice" class="notice" role="status"></div>
+
+<section class="withdrawal-country-panel" id="withdrawal-country-settings">
+ <h2>Country-based withdrawal minimums</h2>
+ <p>Set a separate minimum for each withdrawal wallet in each country. A blank or disabled amount cannot be withdrawn. Kenya's current limits are preloaded; other countries start disabled until configured.</p>
+ <form class="withdrawal-country-add" id="withdrawal-country-add-form">
+  <input id="withdrawal-country-name" maxlength="80" placeholder="Add country (e.g. Zambia)" required>
+  <select id="withdrawal-country-currency" required>
+   <option value="">Currency</option><option>KES</option><option>UGX</option><option>GHS</option><option>XAF</option><option>TZS</option><option>RWF</option><option>MWK</option><option>USD</option><option>NGN</option><option>ZAR</option><option>ETB</option><option>XOF</option><option>BIF</option><option>ZMW</option><option>GBP</option><option>EUR</option>
+  </select>
+  <button class="btn primary" type="submit">Add country</button>
+ </form>
+ <div class="withdrawal-country-table"><table><thead><tr>
+  <th>Country / currency</th><th>Available Balance</th><th>Chatting</th><th>Teaching</th><th>Surveys</th><th>TikTok</th><th>YouTube</th><th>Other Tasks</th><th>Save</th>
+ </tr></thead><tbody id="withdrawal-country-rule-rows"><tr><td colspan="9" class="empty">Loading country withdrawal rules…</td></tr></tbody></table></div>
+ <div id="withdrawal-country-status" class="footnote" role="status">Loading saved country minimums…</div>
+</section>
+
 <section class="membership-link-admin" id="membership-group-settings">
  <h2>Membership / Mentorship Group Link</h2>
  <p>Paste the invite URL for your official mentorship group below. Members will see a Join Membership Group button on their dashboard. Saving a new URL replaces the previous link.</p>
@@ -410,6 +441,77 @@ $("membership-upgrade-admin-rows")?.addEventListener("click",async event=>{
  }catch(error){show(error.message||"Unable to review this membership upgrade.","error");button.disabled=false;}
 });
 
+
+const withdrawalWalletOptions=[
+ ["affiliate","Available Balance"],["chatting","Chatting"],["teaching","Teaching"],
+ ["surveys","Surveys"],["tiktok","TikTok"],["youtube","YouTube"],["other_tasks","Other Tasks"]
+];
+let withdrawalCountryRules=[];
+function renderWithdrawalCountryRules(){
+ const grouped=new Map();
+ for(const r of withdrawalCountryRules){
+  if(!grouped.has(r.country))grouped.set(r.country,{currency:r.currency,rules:{}});
+  const item=grouped.get(r.country);item.currency=r.currency;item.rules[r.wallet_option]=r;
+ }
+ const body=$("withdrawal-country-rule-rows");
+ if(!grouped.size){body.innerHTML='<tr><td colspan="9" class="empty">No countries configured yet.</td></tr>';return}
+ body.innerHTML=[...grouped.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([country,item])=>{
+  const cells=withdrawalWalletOptions.map(([wallet])=>{
+   const r=item.rules[wallet],amount=r&&Number(r.minimum_amount)>0?String(r.minimum_amount):"";
+   const active=!!(r&&r.is_enabled&&Number(r.minimum_amount)>0);
+   return '<td><div class="withdrawal-country-cell"><input type="number" min="0" step="0.01" data-withdrawal-country="'+escapeHtml(country)+'" data-wallet="'+wallet+'" value="'+escapeHtml(amount)+'" placeholder="Not set"><input type="checkbox" aria-label="Enable '+wallet+'" data-withdrawal-enable="'+escapeHtml(country)+'" data-wallet="'+wallet+'" '+(active?'checked':'')+'></div></td>';
+  }).join("");
+  return '<tr><td><strong>'+escapeHtml(country)+'</strong><br><span class="muted">'+escapeHtml(item.currency)+'</span></td>'+cells+'<td><button class="btn primary withdrawal-country-row-save" type="button" data-save-withdrawal-country="'+escapeHtml(country)+'">Save row</button></td></tr>';
+ }).join("");
+}
+async function loadWithdrawalCountryRules(){
+ const status=$("withdrawal-country-status");
+ const {data,error}=await supabase.rpc("get_admin_withdrawal_country_rules");
+ if(error)throw error;
+ withdrawalCountryRules=data||[];
+ renderWithdrawalCountryRules();
+ status.textContent="Loaded "+new Set(withdrawalCountryRules.map(r=>r.country)).size+" countries. Enter minimums and tick only the withdrawal options you want enabled.";
+}
+$("withdrawal-country-add-form").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const country=$("withdrawal-country-name").value.trim(),currency=$("withdrawal-country-currency").value;
+ const button=e.submitter;button.disabled=true;
+ try{
+  const {error}=await supabase.rpc("admin_add_withdrawal_country",{p_country:country,p_currency:currency});
+  if(error)throw error;
+  $("withdrawal-country-name").value="";
+  $("withdrawal-country-currency").value="";
+  await loadWithdrawalCountryRules();
+  show("Country added. All its withdrawal minimums are disabled until you configure them.","success");
+ }catch(error){show(error.message||"Could not add country.","error")}
+ finally{button.disabled=false}
+});
+$("withdrawal-country-rule-rows").addEventListener("click",async e=>{
+ const button=e.target.closest("[data-save-withdrawal-country]");if(!button)return;
+ const country=button.dataset.saveWithdrawalCountry;
+ const currency=withdrawalCountryRules.find(r=>r.country===country)?.currency;
+ if(!currency){show("Country currency is missing. Refresh the settings.","error");return}
+ const cells=[...$("withdrawal-country-rule-rows").querySelectorAll('[data-withdrawal-country="'+CSS.escape(country)+'"]')];
+ button.disabled=true;button.textContent="Saving…";
+ try{
+  for(const input of cells){
+   const wallet=input.dataset.wallet;
+   const amount=input.value.trim()===""?0:Number(input.value);
+   const enabled=$("withdrawal-country-rule-rows").querySelector('[data-withdrawal-enable="'+CSS.escape(country)+'"][data-wallet="'+wallet+'"]').checked;
+   if(!Number.isFinite(amount)||amount<0)throw new Error("Enter a valid minimum for "+wallet+".");
+   if(enabled&&amount<=0)throw new Error("Enter a minimum amount before enabling "+wallet+".");
+   const {error}=await supabase.rpc("admin_save_withdrawal_country_rule",{
+    p_country:country,p_currency:currency,p_wallet_option:wallet,
+    p_minimum_amount:amount,p_is_enabled:enabled
+   });
+   if(error)throw error;
+  }
+  await loadWithdrawalCountryRules();
+  show("Withdrawal minimums saved for "+country+".","success");
+ }catch(error){show(error.message||"Could not save withdrawal minimums.","error")}
+ finally{button.disabled=false;button.textContent="Save row"}
+});
+
 async function load(){
  $("requests").innerHTML='<tr><td colspan="8" class="empty">Loading withdrawal requests…</td></tr>';
  const {data,error}=await supabase.from("withdrawal_requests").select("*").order("created_at",{ascending:false}).limit(500);
@@ -423,7 +525,7 @@ async function load(){
   for(const p of profiles||[])profileMap[p.id]=p;
  }
  render();
- await Promise.all([loadPracticeRewards(),loadTaskRewards()]);
+ await Promise.all([loadPracticeRewards(),loadTaskRewards(),loadWithdrawalCountryRules()]);
   await loadLoans().catch(error=>show(error.message||'Loan applications could not be loaded.','error'));
   await loadDeposits().catch(error=>show(error.message||'Deposit requests could not be loaded.','error'));
   await loadMembershipUpgradeRequests().catch(error=>show(error.message||"Membership upgrade requests could not be loaded. Apply the membership upgrades SQL migration first.","error"));
