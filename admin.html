@@ -123,15 +123,15 @@ h1{font-size:clamp(24px,4vw,34px);margin:0 0 8px}.intro{color:var(--muted);font-
 </section>
 
 <section class="withdrawal-country-panel" id="country-referral-commission-settings">
- <h2>Referral Commissions by Sponsor Country</h2>
- <p>Each sponsor-country table pays commissions in that sponsor's own currency. The invited member's country selects the row, and Level 1, Level 2 and Level 3 are independently editable.</p>
+ <h2>Affiliate Commissions by Earner Country</h2>
+ <p>Choose the country of the person who will receive the affiliate commission. Each country has its own commission table and currency. The invited member's country selects the row; Level 1, Level 2 and Level 3 are independently editable. Commissions are always credited in the earner's country currency.</p>
  <form class="withdrawal-country-add" id="referral-sponsor-add-form">
-  <input id="referral-sponsor-country-name" type="text" placeholder="Sponsor country e.g. Uganda" required>
-  <input id="referral-sponsor-country-currency" type="text" maxlength="3" placeholder="Sponsor currency e.g. UGX" required>
-  <button class="btn primary" type="submit">Add sponsor table</button>
+  <input id="referral-sponsor-country-name" type="text" placeholder="Earner country e.g. Uganda" required>
+  <input id="referral-sponsor-country-currency" type="text" maxlength="3" placeholder="Earner currency e.g. UGX" required>
+  <button class="btn primary" type="submit">Add country table</button>
  </form>
  <div class="withdrawal-country-add">
-  <select id="referral-sponsor-country-select" aria-label="Sponsor country"></select>
+  <select id="referral-sponsor-country-select" aria-label="Earner country"></select>
   <input id="referral-invited-country-name" type="text" placeholder="Invited member country" required>
   <button class="btn primary" id="referral-invited-country-add" type="button">Add invited country</button>
  </div>
@@ -223,32 +223,6 @@ h1{font-size:clamp(24px,4vw,34px);margin:0 0 8px}.intro{color:var(--muted);font-
  <div class="stat"><small>Pending requests</small><strong id="pending-count">—</strong></div>
  <div class="stat"><small>Pending value</small><strong id="pending-value">—</strong></div>
  <div class="stat"><small>Completed payments</small><strong id="paid-count">—</strong></div>
-</section>
-<section class="reward-panel">
- <h2>Task reward settings</h2>
- <p>Select one task and one country, enter the reward amount, then save. Each task can have a different reward in every country.</p>
- <form class="reward-form" id="task-reward-form">
-  <label>Task<select id="task-reward-task" required><option value="">Loading available tasks…</option></select></label>
-  <label>Country<select id="task-reward-country" required></select></label>
-  <label>Currency<select id="task-reward-currency" required><option>KES</option><option>UGX</option><option>TZS</option><option>RWF</option><option>NGN</option><option>GHS</option><option>USD</option><option>GBP</option><option>EUR</option><option>ZAR</option><option>CAD</option><option>AUD</option><option>INR</option><option>PKR</option><option>PHP</option><option>BDT</option><option>EGP</option><option>MAD</option><option>DZD</option><option>TND</option><option>XOF</option><option>XAF</option><option>BIF</option><option>ZMW</option><option>MWK</option><option>MZN</option><option>NAD</option><option>BWP</option><option>ETB</option><option>SOS</option><option>SSP</option><option>JPY</option><option>CNY</option><option>BRL</option><option>MXN</option><option>CHF</option><option>SEK</option><option>NOK</option><option>DKK</option><option>NZD</option><option>SAR</option><option>AED</option><option>TRY</option><option>RUB</option><option>KRW</option><option>IDR</option><option>MYR</option><option>SGD</option><option>THB</option><option>VND</option><option>ARS</option><option>CLP</option><option>COP</option><option>PEN</option></select></label>
-  <label>Reward amount<input id="task-reward-amount" type="number" min="0" step="0.01" required placeholder="e.g. 100"></label>
-  <label class="active-check"><input id="task-reward-active" type="checkbox" checked> Active</label>
-  <button class="btn primary" type="submit">Save task reward</button>
- </form>
- <div id="task-reward-status" class="footnote" role="status">Choose a task and country to view its saved reward.</div>
-</section>
-<section class="reward-panel">
- <h2>Chatting &amp; Teaching reward settings</h2>
- <p>Set the reward paid after a verified three-minute session. Configure each country and currency separately. Inactive settings cannot be claimed by members.</p>
- <form class="reward-form" id="practice-reward-form">
-  <label>Activity<select id="reward-activity"><option value="chatting">Chatting</option><option value="teaching">Teaching</option></select></label>
-  <label>Country<input id="reward-country" value="Kenya" maxlength="80" required></label>
-  <label>Currency<select id="reward-currency"><option>KES</option><option>UGX</option><option>TZS</option><option>RWF</option><option>NGN</option><option>GHS</option><option>USD</option></select></label>
-  <label>Reward amount<input id="reward-amount" type="number" min="0.01" step="0.01" required placeholder="e.g. 100"></label>
-  <label class="active-check"><input id="reward-active" type="checkbox"> Active</label>
-  <button class="btn primary" type="submit">Save reward</button>
- </form>
- <div class="reward-table"><table><thead><tr><th>Activity</th><th>Country</th><th>Currency</th><th>Reward</th><th>Status</th><th></th></tr></thead><tbody id="practice-reward-rows"><tr><td colspan="6" class="empty">Loading reward settings…</td></tr></tbody></table></div>
 </section>
 <div class="toolbar">
  <select id="status-filter" aria-label="Filter by status"><option value="all">All statuses</option><option value="pending">Pending</option><option value="processing">Processing</option><option value="paid">Paid</option><option value="rejected">Rejected</option></select>
@@ -703,7 +677,6 @@ async function load(){
   for(const p of profiles||[])profileMap[p.id]=p;
  }
  render();
- await Promise.all([loadPracticeRewards(),loadTaskRewards()]);
   await loadWithdrawalCountryRules().catch(error=>{const status=$("withdrawal-country-status");if(status)status.textContent="Country withdrawal settings need the NEW QUERY migration 202612220001_country_withdrawal_minimums.sql: "+(error.message||"Unable to load settings.");});
   await loadCountryTaskRewards().catch(error=>{const status=$("country-task-reward-status");if(status)status.textContent="Task reward settings need the NEW QUERY migration 202612220005_connect_country_reward_rules.sql: "+(error.message||"Unable to load task rewards.");});
   await loadCountryReferralCommissions().catch(error=>{const status=$("country-referral-commission-status");if(status)status.textContent="Referral commission settings need the NEW QUERY migration 202612220005_connect_country_reward_rules.sql: "+(error.message||"Unable to load commissions.");});
@@ -713,75 +686,6 @@ async function load(){
   await loadFixedOddsAdmin().catch(error=>show(error.message||"Fixed Odds fixtures could not be loaded. Apply the Fixed Odds migration first.","error"));
   await loadMembershipGroupSettings().catch(error=>{const status=$("membership-group-link-status");status.className="membership-link-status error";status.textContent=error.message||"Could not load membership group settings. Apply the membership group SQL query first.";});
 }
-const taskCurrencyByCountry={"Kenya":"KES","Uganda":"UGX","Tanzania":"TZS","Rwanda":"RWF","Nigeria":"NGN","Ghana":"GHS","United States":"USD","United Kingdom":"GBP","South Africa":"ZAR","Ethiopia":"ETB","Somalia":"SOS","Burundi":"BIF","South Sudan":"SSP","Zambia":"ZMW","Zimbabwe":"USD","Malawi":"MWK","Cameroon":"XAF","Senegal":"XOF","India":"INR","Philippines":"PHP","Pakistan":"PKR"};
-const taskCountries=["Afghanistan","Albania","Algeria","Andorra","Angola","Antigua and Barbuda","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burundi","Cabo Verde","Cambodia","Cameroon","Canada","Central African Republic","Chad","Chile","China","Colombia","Comoros","Costa Rica","Croatia","Cuba","Cyprus","Czechia","DR Congo","Denmark","Djibouti","Dominica","Dominican Republic","Ecuador","Egypt","El Salvador","Equatorial Guinea","Eritrea","Estonia","Eswatini","Ethiopia","Fiji","Finland","France","Gabon","Gambia","Georgia","Germany","Ghana","Greece","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti","Honduras","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Ivory Coast","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kiribati","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Liechtenstein","Lithuania","Luxembourg","Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Marshall Islands","Mauritania","Mauritius","Mexico","Micronesia","Moldova","Monaco","Mongolia","Montenegro","Morocco","Mozambique","Myanmar","Namibia","Nauru","Nepal","Netherlands","New Zealand","Nicaragua","Niger","Nigeria","North Korea","North Macedonia","Norway","Oman","Pakistan","Palau","Palestine","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Republic of the Congo","Romania","Russia","Rwanda","Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines","Samoa","San Marino","Sao Tome and Principe","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Solomon Islands","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand","Timor-Leste","Togo","Tonga","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Tuvalu","Uganda","Ukraine","United Arab Emirates","United Kingdom","United States","Uruguay","Uzbekistan","Vanuatu","Vatican City","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe"];
-let availableTaskRows=[];
-function initTaskCountryOptions(){
- $("task-reward-country").innerHTML=taskCountries.map(country=>'<option value="'+escapeHtml(country)+'">'+escapeHtml(country)+'</option>').join("");
- $("task-reward-country").value="Kenya";
-}
-function syncTaskCurrency(){
- const country=$("task-reward-country").value,currency=taskCurrencyByCountry[country];
- if(currency&&[...$("task-reward-currency").options].some(o=>o.value===currency))$("task-reward-currency").value=currency;
-}
-async function loadTaskRewards(){
- const taskSelect=$("task-reward-task");
- taskSelect.innerHTML='<option value="">Loading available tasks…</option>';
- const {data:tasks,error}=await supabase.from("tasks").select("id,title,category,status").order("title");
- if(error){taskSelect.innerHTML='<option value="">Tasks could not be loaded</option>'; $("task-reward-status").textContent="Could not load available tasks: "+error.message;return}
- availableTaskRows=tasks||[];
- if(!availableTaskRows.length){taskSelect.innerHTML='<option value="">No tasks available</option>';$("task-reward-status").textContent="No task records were found.";return}
- taskSelect.innerHTML='<option value="">Choose a task</option>'+availableTaskRows.map(t=>'<option value="'+escapeHtml(t.id)+'">'+escapeHtml(t.title)+(t.category?" — "+escapeHtml(t.category):"")+'</option>').join("");
- await loadSelectedTaskReward();
-}
-async function loadSelectedTaskReward(){
- const task_id=$("task-reward-task").value,country=$("task-reward-country").value,currency=$("task-reward-currency").value;
- $("task-reward-amount").value="";
- $("task-reward-active").checked=true;
- if(!task_id||!country)return;
- const {data,error}=await supabase.from("country_task_rewards").select("reward_amount,is_active").eq("task_id",task_id).ilike("country",country).eq("currency",currency).maybeSingle();
- if(error){$("task-reward-status").textContent="Could not load this saved reward: "+error.message;return}
- if(data){$("task-reward-amount").value=data.reward_amount;$("task-reward-active").checked=!!data.is_active;$("task-reward-status").textContent="Existing reward loaded for "+country+" ("+currency+")."}
- else $("task-reward-status").textContent="No reward saved for this task in "+country+" yet. Enter an amount and save.";
-}
-initTaskCountryOptions();
-$("task-reward-country").addEventListener("change",()=>{syncTaskCurrency();loadSelectedTaskReward()});
-$("task-reward-currency").addEventListener("change",loadSelectedTaskReward);
-$("task-reward-task").addEventListener("change",loadSelectedTaskReward);
-$("task-reward-form").addEventListener("submit",async e=>{
- e.preventDefault();
- const task_id=$("task-reward-task").value,country=$("task-reward-country").value,currency=$("task-reward-currency").value,reward_amount=Number($("task-reward-amount").value),is_active=$("task-reward-active").checked;
- if(!task_id||!country||!Number.isFinite(reward_amount)||reward_amount<0){show("Choose a task and country, then enter a valid reward amount.","error");return}
- const button=e.submitter;button.disabled=true;button.textContent="Saving…";
- try{
-  const {error}=await supabase.from("country_task_rewards").upsert({task_id,country,currency,reward_amount,is_active},{onConflict:"task_id,country"});
-  if(error)throw error;
-  $("task-reward-status").textContent="Saved: "+(availableTaskRows.find(t=>t.id===task_id)?.title||"Task")+" — "+country+" — "+currency+" "+reward_amount+(is_active?" (Active)":" (Inactive)")+".";
-  show("Task reward saved successfully.","success");
- }catch(error){show(error.message||"Could not save task reward.","error");}
- finally{button.disabled=false;button.textContent="Save task reward";}
-});
-async function loadPracticeRewards(){
- const body=$("practice-reward-rows");
- const {data,error}=await supabase.from("practice_session_rewards").select("*").order("country").order("activity_type");
- if(error){body.innerHTML='<tr><td colspan="6" class="empty">Reward settings are not available yet. Apply the practice-session SQL first.</td></tr>';return}
- if(!data?.length){body.innerHTML='<tr><td colspan="6" class="empty">No reward settings configured yet.</td></tr>';return}
- body.innerHTML=data.map(r=>'<tr><td>'+escapeHtml(r.activity_type)+'</td><td>'+escapeHtml(r.country)+'</td><td>'+escapeHtml(r.currency)+'</td><td class="amount">'+escapeHtml(money(r.reward_amount,r.currency))+'</td><td><span class="status '+(r.is_active?'paid':'rejected')+'">'+(r.is_active?'Active':'Inactive')+'</span></td><td><button class="btn" type="button" data-edit-reward="1" data-activity="'+escapeHtml(r.activity_type)+'" data-country="'+escapeHtml(r.country)+'" data-currency="'+escapeHtml(r.currency)+'" data-amount="'+escapeHtml(r.reward_amount)+'" data-active="'+String(r.is_active)+'">Edit</button></td></tr>').join("");
-}
-$("practice-reward-form").addEventListener("submit",async e=>{
- e.preventDefault();const activity_type=$("reward-activity").value,country=$("reward-country").value.trim(),currency=$("reward-currency").value,reward_amount=Number($("reward-amount").value),is_active=$("reward-active").checked;
- if(!country||!Number.isFinite(reward_amount)||reward_amount<=0){show("Enter a valid country and reward amount.","error");return}
- const button=e.submitter;button.disabled=true;
- try{const {error}=await supabase.from("practice_session_rewards").upsert({activity_type,country,currency,reward_amount,is_active},{onConflict:"activity_type,country,currency"});if(error)throw error;show("Practice reward setting saved.","success");await loadPracticeRewards();}
- catch(error){show(error.message||"Could not save reward setting.","error")}
- finally{button.disabled=false}
-});
-$("practice-reward-rows").addEventListener("click",e=>{
- const b=e.target.closest("[data-edit-reward]");if(!b)return;
- $("reward-activity").value=b.dataset.activity;$("reward-country").value=b.dataset.country;$("reward-currency").value=b.dataset.currency;$("reward-amount").value=b.dataset.amount;$("reward-active").checked=b.dataset.active==="true";
- $("reward-amount").focus();
-});
-
 async function loadLoans(){
  const body=$("loan-admin-rows");
  if(!body)return;
