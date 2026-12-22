@@ -525,7 +525,8 @@ async function load(){
   for(const p of profiles||[])profileMap[p.id]=p;
  }
  render();
- await Promise.all([loadPracticeRewards(),loadTaskRewards(),loadWithdrawalCountryRules()]);
+ await Promise.all([loadPracticeRewards(),loadTaskRewards()]);
+  await loadWithdrawalCountryRules().catch(error=>{const status=$("withdrawal-country-status");if(status)status.textContent="Country withdrawal settings need the NEW QUERY migration 202612220001_country_withdrawal_minimums.sql: "+(error.message||"Unable to load settings.");});
   await loadLoans().catch(error=>show(error.message||'Loan applications could not be loaded.','error'));
   await loadDeposits().catch(error=>show(error.message||'Deposit requests could not be loaded.','error'));
   await loadMembershipUpgradeRequests().catch(error=>show(error.message||"Membership upgrade requests could not be loaded. Apply the membership upgrades SQL migration first.","error"));
