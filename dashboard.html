@@ -1228,7 +1228,7 @@ html,body{
     <a class="quick-action primary" href="./withdraw-request.html"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10" /></svg></span><strong>Withdraw</strong></a>
     <button class="quick-action" id="quick-deposit" type="button"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg></span><strong>Deposit</strong></button>
     <a class="quick-action" href="./wallet.html"><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" /><path d="M2.5 9h19m-5 5h2" /></svg></span><strong>My Wallet</strong></a>
-    <button class="quick-action" type="button" data-view="transactions"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l3 2" /></svg></span><strong>Transactions</strong></button>
+    <a class="quick-action" id="quick-transactions" href="./dashboard.html?view=transactions"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l3 2" /></svg></span><strong>Transactions</strong></a>
    </div>
    <div class="section-heading"><h3>Earnings Overview</h3></div>
    <div class="panel graph-panel">
@@ -2760,6 +2760,8 @@ function showView(name){
  if(name==="upgrade")loadMembershipUpgrade().catch(error=>{const m=$("upgrade-payment-message");if(m){m.className="upgrade-message error";m.textContent=error.message||"Unable to load membership packages."}});
 }
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
+const requestedDashboardView=new URLSearchParams(window.location.search).get("view");
+if(requestedDashboardView==="transactions")showView("transactions");
 
 
 const membershipBasePrices={silver:500,gold:750,platinum:1000};
