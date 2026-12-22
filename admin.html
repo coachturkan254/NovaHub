@@ -108,6 +108,15 @@ h1{font-size:clamp(24px,4vw,34px);margin:0 0 8px}.intro{color:var(--muted);font-
  <div id="withdrawal-country-status" class="footnote" role="status">Loading saved country minimums…</div>
 </section>
 
+<section class="withdrawal-country-panel" id="country-task-reward-settings">
+ <h2>Country-based task & referral rewards</h2>
+ <p>Edit every reward by country. Referral commissions are configured in the sponsor's own currency; task rewards use the earning member's country currency. Chatting and Teaching values are base rewards before membership bonuses.</p>
+ <div class="withdrawal-country-table"><table><thead><tr>
+  <th>Country / currency</th><th>Affiliate L1</th><th>Affiliate L2</th><th>Affiliate L3</th><th>Chatting</th><th>Teaching</th><th>Surveys / correct</th><th>TikTok</th><th>YouTube</th><th>Hotel Reviews</th><th>App Reviews</th><th>Blogging</th><th>AI Training</th><th>Save</th>
+ </tr></thead><tbody id="country-task-reward-rows"><tr><td colspan="14" class="empty">Loading country rewards…</td></tr></tbody></table></div>
+ <div id="country-task-reward-status" class="footnote" role="status">Loading saved country rewards…</div>
+</section>
+
 <section class="membership-link-admin" id="membership-group-settings">
  <h2>Membership / Mentorship Group Link</h2>
  <p>Paste the invite URL for your official mentorship group below. Members will see a Join Membership Group button on their dashboard. Saving a new URL replaces the previous link.</p>
@@ -442,6 +451,58 @@ $("membership-upgrade-admin-rows")?.addEventListener("click",async event=>{
 });
 
 
+const countryRewardColumns=[
+ ["affiliate_l1","Affiliate L1"],["affiliate_l2","Affiliate L2"],["affiliate_l3","Affiliate L3"],
+ ["chatting","Chatting"],["teaching","Teaching"],["surveys","Surveys / correct"],
+ ["tiktok","TikTok"],["youtube","YouTube"],["hotel_reviews","Hotel Reviews"],
+ ["app_reviews","App Reviews"],["writing_blogging","Blogging"],["ai_training","AI Training"]
+];
+let countryRewardRows=[];
+function renderCountryRewardMatrix(){
+ const grouped=new Map();
+ for(const r of countryRewardRows){
+  if(!grouped.has(r.country))grouped.set(r.country,{currency:r.currency,rules:{}});
+  const item=grouped.get(r.country);item.currency=r.currency;item.rules[r.reward_key]=r;
+ }
+ const body=$("country-task-reward-rows");
+ if(!grouped.size){body.innerHTML='<tr><td colspan="14" class="empty">No country rewards configured.</td></tr>';return}
+ body.innerHTML=[...grouped.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([country,item])=>{
+  const cells=countryRewardColumns.map(([key])=>{
+   const r=item.rules[key],amount=r?String(r.reward_amount):"0";
+   const enabled=r?!!r.is_enabled:false;
+   return '<td><div class="withdrawal-country-cell"><input type="number" min="0" step="0.01" data-reward-country="'+escapeHtml(country)+'" data-reward-key="'+key+'" value="'+escapeHtml(amount)+'"><input type="checkbox" aria-label="Enable '+key+'" data-reward-enable="'+escapeHtml(country)+'" data-reward-key="'+key+'" '+(enabled?'checked':'')+'></div></td>';
+  }).join("");
+  return '<tr><td><strong>'+escapeHtml(country)+'</strong><br><span class="muted">'+escapeHtml(item.currency)+'</span></td>'+cells+'<td><button class="btn primary" type="button" data-save-country-rewards="'+escapeHtml(country)+'">Save row</button></td></tr>';
+ }).join("");
+}
+async function loadCountryRewardMatrix(){
+ const {data,error}=await supabase.rpc("get_admin_country_reward_matrix");
+ if(error)throw error;
+ countryRewardRows=data||[];
+ renderCountryRewardMatrix();
+ $("country-task-reward-status").textContent="Loaded "+new Set(countryRewardRows.map(r=>r.country)).size+" countries. Edit amounts and enable/disable individual rewards, then save the country row.";
+}
+$("country-task-reward-rows").addEventListener("click",async e=>{
+ const button=e.target.closest("[data-save-country-rewards]");if(!button)return;
+ const country=button.dataset.saveCountryRewards;
+ const currency=countryRewardRows.find(r=>r.country===country)?.currency;
+ if(!currency){show("Country currency is missing. Refresh the settings.","error");return}
+ const inputs=[...$("country-task-reward-rows").querySelectorAll('[data-reward-country="'+CSS.escape(country)+'"]')];
+ button.disabled=true;button.textContent="Saving…";
+ try{
+  for(const input of inputs){
+   const key=input.dataset.rewardKey,amount=Number(input.value);
+   const enabled=$("country-task-reward-rows").querySelector('[data-reward-enable="'+CSS.escape(country)+'"][data-reward-key="'+key+'"]').checked;
+   if(!Number.isFinite(amount)||amount<0)throw new Error("Enter a valid amount for "+key+".");
+   const {error}=await supabase.rpc("admin_save_country_reward",{p_country:country,p_currency:currency,p_reward_key:key,p_reward_amount:amount,p_is_enabled:enabled});
+   if(error)throw error;
+  }
+  await loadCountryRewardMatrix();
+  show("Country task and referral rewards saved for "+country+".","success");
+ }catch(error){show(error.message||"Could not save country rewards.","error")}
+ finally{button.disabled=false;button.textContent="Save row"}
+});
+
 const withdrawalWalletOptions=[
  ["affiliate","Available Balance"],["chatting","Chatting"],["teaching","Teaching"],
  ["surveys","Surveys"],["tiktok","TikTok"],["youtube","YouTube"],["other_tasks","Other Tasks"]
@@ -527,6 +588,7 @@ async function load(){
  render();
  await Promise.all([loadPracticeRewards(),loadTaskRewards()]);
   await loadWithdrawalCountryRules().catch(error=>{const status=$("withdrawal-country-status");if(status)status.textContent="Country withdrawal settings need the NEW QUERY migration 202612220001_country_withdrawal_minimums.sql: "+(error.message||"Unable to load settings.");});
+  await loadCountryRewardMatrix().catch(error=>{const status=$("country-task-reward-status");if(status)status.textContent="Country reward matrix needs the NEW QUERY migration 202612220002_country_reward_matrix.sql: "+(error.message||"Unable to load rewards.");});
   await loadLoans().catch(error=>show(error.message||'Loan applications could not be loaded.','error'));
   await loadDeposits().catch(error=>show(error.message||'Deposit requests could not be loaded.','error'));
   await loadMembershipUpgradeRequests().catch(error=>show(error.message||"Membership upgrade requests could not be loaded. Apply the membership upgrades SQL migration first.","error"));
