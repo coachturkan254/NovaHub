@@ -83,6 +83,8 @@ function render() {
     const canProcess = r.status === "pending" || r.status === "processing";
     const wallet = readable(r.wallet_option);
     const details = [
+      ["Username", r.client_username || "Unavailable"],
+      ["Country", r.client_country || "Unavailable"],
       ["Registered phone", r.payment_phone],
       ["Requested", date(r.created_at)],
       ["Request ID", r.id],
@@ -138,6 +140,23 @@ async function loadRequests() {
     return;
   }
   requests = data || [];
+  const userIds = [...new Set(requests.map(r => r.user_id).filter(Boolean))];
+  if (userIds.length) {
+    const {data: profiles, error: profileError} = await supabase
+      .from("profiles")
+      .select("id,username,country")
+      .in("id", userIds);
+    if (profileError) {
+      requests = requests.map(r => ({...r, client_username:"Unavailable", client_country:"Unavailable"}));
+      notice("Withdrawal requests loaded, but client usernames and countries could not be loaded: " + profileError.message, "error");
+    } else {
+      const profileById = new Map((profiles || []).map(p => [p.id, p]));
+      requests = requests.map(r => {
+        const profile = profileById.get(r.user_id);
+        return {...r, client_username:profile?.username || "Unavailable", client_country:profile?.country || "Unavailable"};
+      });
+    }
+  }
   render();
 }
 async function markPaid(id,button) {
