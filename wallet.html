@@ -17,7 +17,7 @@
 <main class="wrap">
   <header class="top">
     <div class="brand"><div class="orbit"></div><div>NOVA<span>HUB</span></div></div>
-    <div class="top-actions"><button class="btn" id="dashboardBtn">← Dashboard</button><button class="btn" id="logoutBtn">Log out</button></div>
+    <div class="top-actions"><button class="btn" id="tasksMenuBtn">← Tasks Menu</button></div>
   </header>
   <h1 class="heading">My Wallet</h1>
   <p class="sub">View your earnings and balances by service.</p>
@@ -86,8 +86,7 @@ async function init(){
   if(error||!session){window.location.href="./index.html";return;}
   try{await loadAll(session.user);}catch(e){showNotice(e.message);$("walletGrid").innerHTML='<div class="empty">Wallet information could not be loaded.</div>';}
 }
-$("dashboardBtn").addEventListener("click",()=>window.location.href="./dashboard.html");
-$("logoutBtn").addEventListener("click",async()=>{await supabase.auth.signOut();window.location.href="./index.html";});
+$("tasksMenuBtn").addEventListener("click",()=>window.location.href="./dashboard.html?openMenu=1");
 init();
 </script>
 </body>
