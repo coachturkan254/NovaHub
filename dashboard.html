@@ -52,6 +52,8 @@ input{font:inherit}
 .sidebar{
  position:fixed;inset:70px auto 0 0;z-index:90;
  width:min(76vw,330px);height:calc(100dvh - 70px);overflow-y:auto;
+}
+body.menu-open .sidebar{inset:0 auto 0 0;height:100dvh;
  display:flex;flex-direction:column;padding:20px 14px 16px;
  background:var(--surface);border-right:1px solid var(--border);
  box-shadow:15px 0 45px #0003;
@@ -117,6 +119,7 @@ input{font:inherit}
 
 .main{max-width:1700px;margin:auto;padding:24px 34px 65px}
 .topbar{position:sticky;top:0;z-index:75;display:flex;align-items:center;justify-content:space-between;gap:12px;margin: -24px 0 25px;padding:16px 0 12px;background:inherit;border-bottom:1px solid var(--border)}
+body.menu-open .topbar{display:none}
 .top-left{display:flex;align-items:center;gap:13px}
 .menu-button,.top-action{
  border:1px solid var(--border);background:var(--surface);color:var(--text);
@@ -1959,8 +1962,8 @@ function memberTaskRewardAmount(amount){
  return Math.round((Number(amount||0)*(1+percent/100)+Number.EPSILON)*100)/100;
 }
 
-function openMenu(){sidebar.classList.add("open");backdrop.classList.add("open")}
-function closeMenu(){sidebar.classList.remove("open");backdrop.classList.remove("open")}
+function openMenu(){sidebar.classList.add("open");backdrop.classList.add("open");document.body.classList.add("menu-open")}
+function closeMenu(){sidebar.classList.remove("open");backdrop.classList.remove("open");document.body.classList.remove("menu-open")}
 if(new URLSearchParams(window.location.search).get("openMenu")==="1")openMenu();
 $("menu-button").addEventListener("click",openMenu);
 backdrop.addEventListener("click",closeMenu);
