@@ -1843,7 +1843,7 @@ function toast(message){
 }
 function animateWalletValue(node,amount,currency){
  if(!node)return;
- const target=Number(amount)||0,duration=850,start=performance.now();
+ const target=Number(amount)||0,duration=2200,start=performance.now();
  node.classList.remove("wallet-count-pop");void node.offsetWidth;node.classList.add("wallet-count-pop");
  const frame=now=>{const p=Math.min(1,(now-start)/duration),ease=1-Math.pow(1-p,3);node.textContent=formatDashboardMoney(target*ease,currency);if(p<1)requestAnimationFrame(frame);};
  requestAnimationFrame(frame);
