@@ -1106,6 +1106,30 @@ html,body{
   #view-support .support-contact-panel{padding:20px 16px;gap:12px}
   #view-support .support-contact-number{font-size:clamp(19px,6vw,24px);padding:12px 14px;letter-spacing:.02em}
 }
+
+/* NOVAHUB PREMIUM MOTION PACK */
+@keyframes novaEnter{from{opacity:0;transform:translateY(18px) scale(.985);filter:blur(3px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+#app.nova-enter .welcome,#app.nova-enter .wallet-card,#app.nova-enter .panel,#app.nova-enter .task-card{animation:novaEnter .65s cubic-bezier(.2,.75,.25,1) both}
+#app.nova-enter .welcome{animation-delay:.06s}
+#app.nova-enter .wallet-card:nth-child(1){animation-delay:.12s}
+#app.nova-enter .wallet-card:nth-child(2){animation-delay:.2s}
+#app.nova-enter .wallet-card:nth-child(3){animation-delay:.28s}
+.orbit{animation:novaOrbitFloat 4s ease-in-out infinite}
+.orbit:after{animation:novaOrbitSpin 7s linear infinite}
+@keyframes novaOrbitFloat{0%,100%{transform:translateY(0);filter:drop-shadow(0 0 3px #39d7f4)}50%{transform:translateY(-3px);filter:drop-shadow(0 0 9px #39d7f4)}}
+@keyframes novaOrbitSpin{to{transform:rotate(325deg)}}
+#toast{transform:translateY(18px) scale(.97);opacity:0;transition:opacity .28s ease,transform .32s cubic-bezier(.2,.8,.2,1);will-change:transform,opacity}
+#toast.show{transform:translateY(0) scale(1);opacity:1}
+.reward-burst i{width:9px;height:15px;box-shadow:0 0 9px var(--burst-color)}
+.reward-burst:after{content:"✦  ✧  ✦";position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-size:clamp(28px,7vw,54px);font-weight:900;letter-spacing:12px;color:#f5d47c;text-shadow:0 0 18px #f5c85c;animation:rewardSpark 1s ease-out forwards}
+@keyframes rewardSpark{0%{opacity:0;transform:translate(-50%,-35%) scale(.55)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%) scale(1.2)}}
+.spin-wheel{transform-origin:50% 50%;will-change:transform}
+.spin-stage.spin-reveal{animation:spinReveal .8s ease}
+@keyframes spinReveal{0%{box-shadow:0 0 0 rgba(245,200,92,0)}45%{box-shadow:0 0 34px rgba(245,200,92,.5)}100%{box-shadow:0 0 0 rgba(245,200,92,0)}}
+.spin-hub{transition:box-shadow .3s ease,transform .3s ease}
+.spin-stage.spin-reveal .spin-hub{box-shadow:0 0 0 8px #d9c28a22,0 0 28px #d9c28a;transform:translate(-50%,-50%) scale(1.08)}
+@media(prefers-reduced-motion:reduce){#app.nova-enter .welcome,#app.nova-enter .wallet-card,#app.nova-enter .panel,#app.nova-enter .task-card,.orbit,.orbit:after,#toast,.spin-stage.spin-reveal,.spin-stage.spin-reveal .spin-hub{animation:none!important;transition:none!important;transform:none!important;filter:none!important}}
+
 </style>
 </head>
 
@@ -2361,6 +2385,8 @@ $("spin-button")?.addEventListener("click",()=>{
  $("spin-result").textContent="The wheel is spinning…";
  window.setTimeout(()=>{
   $("spin-result").innerHTML="<strong>Preview result: "+spinMoney(prize)+"</strong><br>No money was deducted or paid. This was only a demonstration.";
+  const stage=$("spin-wheel")?.closest(".spin-stage");if(stage){stage.classList.remove("spin-reveal");void stage.offsetWidth;stage.classList.add("spin-reveal");window.setTimeout(()=>stage.classList.remove("spin-reveal"),900);}
+  celebrateReward("Spin preview reveal");
   spinBusy=false;updateSpinControls();
  },5100);
 });
@@ -3900,6 +3926,7 @@ async function loadDashboard(){
   await loadAffiliateBonusStatus();
   $("loading").hidden=true;
   $("app").hidden=false;
+  $("app").classList.remove("nova-enter");void $("app").offsetWidth;$("app").classList.add("nova-enter");
  }catch(error){
   console.error(error);
   $("loading").innerHTML=`<div style="text-align:center;padding:25px"><p style="color:#ff9baa;margin-bottom:15px">${String(error.message||"Unable to load dashboard.").replace(/[<>]/g,"")}</p><button id="retry" style="padding:12px 20px;border:0;border-radius:10px;background:#247bfa;color:white">Try again</button></div>`;
