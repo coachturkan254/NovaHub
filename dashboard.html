@@ -132,6 +132,10 @@ body.menu-open .topbar{display:none}
 .membership-indicator.silver{color:#dce5ee;border-color:#b9c8d955;background:#b9c8d914}.membership-indicator.gold{color:#f4cf75;border-color:#e8b84e66;background:#e8b84e18}.membership-indicator.platinum{color:#d8e6ff;border-color:#a9c8ff88;background:linear-gradient(110deg,#6f85a933,#b7c9e522)}
 @media(max-width:430px){.membership-indicator{padding:7px 8px;font-size:9px;gap:5px}.membership-indicator .membership-crown{font-size:12px}}
 .country-flag{font-size:26px;line-height:1}
+.theme-icon{display:block;font-size:23px;line-height:1;filter:drop-shadow(0 2px 5px rgba(255,205,85,.35))}
+.profile-button{background:linear-gradient(145deg,#176fc7,#19b8b2 55%,#8065d9)}
+.profile-placeholder-icon{width:25px;height:25px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 4px #073b6677)}
+.profile-button img{display:block}
 .profile-button{width:47px;height:47px;border:2px solid #39d7f480;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,var(--blue),var(--cyan));color:white;display:grid;place-items:center;font-size:17px}
 .profile-button img{width:100%;height:100%;object-fit:cover}
 .photo-input{display:none}
@@ -1318,9 +1322,9 @@ body.light #nova-cosmic-bg .cosmic-orbit{border-color:rgba(53,108,170,.07)}
     <div><div class="page-eyebrow">NOVAHUB WORKSPACE</div><h1 class="page-title" id="page-title">Dashboard</h1></div>
    </div>
    <div class="top-actions">
-    <button class="top-action" id="theme-toggle" aria-label="Switch theme" title="Switch dark or light mode">☼</button>
     <span class="country-flag" id="country-flag" title="Your country">🌍</span>
-    <button class="profile-button" id="profile-button" aria-label="Open profile" title="Your profile"><span id="top-avatar-letter">N</span></button>
+    <button class="top-action" id="theme-toggle" aria-label="Switch theme" title="Switch dark or light mode"><span class="theme-icon" aria-hidden="true">☀️</span></button>
+    <button class="profile-button" id="profile-button" aria-label="Open profile" title="Your profile"><svg class="profile-placeholder-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 21a7.5 7.5 0 0 1 15 0"></path></svg></button>
     <input class="photo-input" id="photo-input" type="file" accept="image/*">
    </div>
   </header>
@@ -3620,7 +3624,7 @@ withdrawToggle.addEventListener("click",()=>{
 
 function applyTheme(theme){
  document.body.classList.toggle("light",theme==="light");
- $("theme-toggle").textContent=theme==="light"?"☾":"☼";
+ $("theme-toggle").innerHTML=theme==="light"?'<span class="theme-icon" aria-hidden="true">🌙</span>':'<span class="theme-icon" aria-hidden="true">☀️</span>';
  $("theme-toggle").title=theme==="light"?"Switch to dark mode":"Switch to light mode";
  try{localStorage.setItem("novahub-theme",theme)}catch{}
 }
@@ -3639,7 +3643,7 @@ const countryFlags={
 
 let pendingProfilePhoto=null;
 function setProfilePhoto(src){
- $("profile-button").innerHTML=src?`<img src="${src}" alt="Profile photo">`:`<span>${($("side-username").textContent||"N").charAt(0).toUpperCase()}</span>`;
+ $("profile-button").innerHTML=src?`<img src="${src}" alt="Profile photo">`:'<svg class="profile-placeholder-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 21a7.5 7.5 0 0 1 15 0"></path></svg>';
  $("side-avatar").innerHTML=src?`<img src="${src}" alt="Profile photo">`:($("side-username").textContent||"N").charAt(0).toUpperCase();
  const preview=$("profile-photo-preview"),placeholder=$("profile-photo-placeholder");
  if(preview&&placeholder){if(src){preview.src=src;preview.hidden=false;placeholder.hidden=true;}else{preview.removeAttribute("src");preview.hidden=true;placeholder.hidden=false;placeholder.textContent=($("side-username").textContent||"N").charAt(0).toUpperCase();}}
