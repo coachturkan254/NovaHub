@@ -2062,9 +2062,14 @@ async function renderPeople(){
   if(teach)teach.innerHTML='<div class="schedule-locked-message">'+taskEscape(error.message||"Could not load your Teaching timetable.")+'</div>';
  }
 }
+// Assign one fixed, distinct portrait to every directory profile.
+// The numeric Pravatar image IDs prevent different names from receiving
+// the same randomly selected face, and the same profile stays consistent
+// in its card and conversation modal.
+const profilePortraitIds=new Map([...chattingPeople,...teachingPeople].map((person,index)=>[person[0],index+1]));
 function personImageUrl(person){
- const stableName=String(person?.[0]||"novahub-member").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-");
- return "https://i.pravatar.cc/600?u=novahub-"+encodeURIComponent(stableName);
+ const portraitId=profilePortraitIds.get(String(person?.[0]||""))||1;
+ return "https://i.pravatar.cc/600?img="+portraitId;
 }
 function personCard(p,i,kind){
  const image=personImageUrl(p);
