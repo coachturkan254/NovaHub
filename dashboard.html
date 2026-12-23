@@ -3484,7 +3484,8 @@ async function loadChattingTasks(){
  const list=$("chatting-task-list");
  if(!list)return;
  list.innerHTML='<div class="task-empty">Loading available chatting tasks…</div>';
- $("chatting-task-status").textContent="";
+ const chattingTaskStatus=$("chatting-task-status");
+ if(chattingTaskStatus)chattingTaskStatus.textContent="";
  try{
   if(!currentMemberProfile){
    const {data:{session},error:sessionError}=await supabase.auth.getSession();
@@ -3967,7 +3968,8 @@ async function loadDashboard(){
   $("side-country").textContent=country||"NovaHub member";
   $("page-title").textContent="Dashboard";
   $("country-flag").textContent=countryFlags[country]||"🌍";
-  $("top-avatar-letter").textContent=username.charAt(0).toUpperCase();
+  const topAvatarLetter=$("top-avatar-letter");
+  if(topAvatarLetter)topAvatarLetter.textContent=username.charAt(0).toUpperCase();
   $("side-avatar").textContent=username.charAt(0).toUpperCase();
 
   $("profile-username").textContent=profile.username||"—";
