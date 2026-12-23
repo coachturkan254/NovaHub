@@ -1054,6 +1054,25 @@ html,body{
  box-sizing:border-box;
 }
 
+
+/* NOVAHUB MOTION POLISH: orbit, wallet counters, rewards, cards and task navigation */
+.orbit{transform-origin:center;animation:novaOrbitPulse 3.8s ease-in-out infinite}
+.orbit:after{animation:novaOrbitSpin 7s linear infinite}
+@keyframes novaOrbitSpin{to{transform:rotate(325deg)}}
+@keyframes novaOrbitPulse{0%,100%{filter:drop-shadow(0 0 3px rgba(57,215,244,.22));}50%{filter:drop-shadow(0 0 10px rgba(57,215,244,.55));}}
+.wallet-card{transform:translateZ(0);transition:transform .28s ease,box-shadow .28s ease,filter .28s ease}
+.wallet-card:hover{transform:translateY(-4px);box-shadow:0 16px 32px #0003;filter:saturate(1.08)}
+.task-card{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.task-card:hover{transform:translateY(-3px);box-shadow:0 9px 20px #0002;border-color:rgba(217,194,138,.38)}
+.nav-item{transition:background .2s ease,color .2s ease,transform .2s ease}
+.nav-item .nav-ico{display:inline-grid;place-items:center;transform-origin:center;transition:transform .24s ease,filter .24s ease}
+.nav-item.active .nav-ico{transform:scale(1.16) rotate(-5deg);filter:drop-shadow(0 0 5px currentColor)}
+.nav-item:active .nav-ico{transform:scale(.88)}
+.reward-burst{position:fixed;inset:0;z-index:140;overflow:hidden;pointer-events:none}
+.reward-burst i{position:absolute;top:48%;left:50%;width:8px;height:13px;border-radius:3px;background:var(--burst-color,#d9c28a);opacity:0;animation:rewardBurst 950ms cubic-bezier(.12,.7,.25,1) forwards}
+@keyframes rewardBurst{0%{opacity:0;transform:translate(-50%,-50%) rotate(0) scale(.4)}12%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--spin)) scale(.8)}}
+@media(prefers-reduced-motion:reduce){.orbit,.orbit:after,.wallet-card,.task-card,.nav-item,.nav-item .nav-ico{animation:none!important;transition:none!important}.wallet-card:hover,.task-card:hover{transform:none}}
+
 </style>
 <style id="novahub-support-contact-layout">
 /* Keep the official WhatsApp contact readable on narrow phones and desktop. */
@@ -1809,11 +1828,25 @@ let toastTimer=null;
 let currentMemberProfile=null;
 let chattingTasksLoaded=false;
 
+function celebrateReward(message){
+ const host=document.createElement("div");host.className="reward-burst";host.setAttribute("aria-hidden","true");
+ const colors=["#d9c28a","#39d7f4","#8ed3a9","#ffffff","#8b9dff"];
+ for(let i=0;i<24;i++){const bit=document.createElement("i");bit.style.setProperty("--dx",((Math.random()-.5)*300)+"px");bit.style.setProperty("--dy",((Math.random()-.5)*260)+"px");bit.style.setProperty("--spin",(Math.random()*600-300)+"deg");bit.style.setProperty("--burst-color",colors[i%colors.length]);bit.style.animationDelay=(Math.random()*90)+"ms";host.appendChild(bit);}
+ document.body.appendChild(host);setTimeout(()=>host.remove(),1200);
+}
 function toast(message){
  $("toast").textContent=message;
  $("toast").classList.add("show");
+ if(/reward|credited|earned|commission|bonus claimed|added to your/i.test(String(message)))celebrateReward(message);
  clearTimeout(toastTimer);
  toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2500);
+}
+function animateWalletValue(node,amount,currency){
+ if(!node)return;
+ const target=Number(amount)||0,duration=850,start=performance.now();
+ node.classList.remove("wallet-count-pop");void node.offsetWidth;node.classList.add("wallet-count-pop");
+ const frame=now=>{const p=Math.min(1,(now-start)/duration),ease=1-Math.pow(1-p,3);node.textContent=formatDashboardMoney(target*ease,currency);if(p<1)requestAnimationFrame(frame);};
+ requestAnimationFrame(frame);
 }
 
 function updateCountryTeachingLabel(profile){
@@ -3784,11 +3817,11 @@ async function loadDashboardBalances(userId,currency){
  if(withdrawalError)throw withdrawalError;
  const withdrawn=(withdrawals||[]).filter(w=>!["rejected","cancelled","canceled"].includes(String(w.status||"").toLowerCase())&&String(w.currency||currencyCode).toUpperCase()===currencyCode).reduce((sum,w)=>sum+Number(w.amount||0),0);
  renderEarningsCharts(earned,currencyCode);
- $("available-balance").textContent=formatDashboardMoney(available,currencyCode);
+ animateWalletValue($("available-balance"),available,currencyCode);
   setSpinAvailableBalance(available,currencyCode);
- $("total-earnings").textContent=formatDashboardMoney(total,currencyCode);
- $("weekly-earnings").textContent=formatDashboardMoney(weekly,currencyCode);
- $("withdrawn-total").textContent=formatDashboardMoney(withdrawn,currencyCode);
+ animateWalletValue($("total-earnings"),total,currencyCode);
+ animateWalletValue($("weekly-earnings"),weekly,currencyCode);
+ animateWalletValue($("withdrawn-total"),withdrawn,currencyCode);
  $("task-balance-affiliate").textContent=formatDashboardMoney(balanceByType.affiliate||0,currencyCode);
  ["chatting","teaching","surveys","app_reviews","hotel_reviews","youtube","tiktok","writing_blogging","ai_training"].forEach(type=>{
   const node=$("task-balance-"+type);
