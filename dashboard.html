@@ -1073,6 +1073,19 @@ html,body{
 @keyframes rewardBurst{0%{opacity:0;transform:translate(-50%,-50%) rotate(0) scale(.4)}12%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--spin)) scale(.8)}}
 @media(prefers-reduced-motion:reduce){.orbit,.orbit:after,.wallet-card,.task-card,.nav-item,.nav-item .nav-ico{animation:none!important;transition:none!important}.wallet-card:hover,.task-card:hover{transform:none}}
 
+
+
+/* Chatting + Teaching profiles: stack vertically, never side-by-side */
+#chatting-profiles.people-grid,
+#teaching-profiles.people-grid{
+  grid-template-columns:minmax(0,1fr) !important;
+}
+#chatting-profiles .person-card,
+#teaching-profiles .person-card{
+  width:100%;
+  max-width:100%;
+}
+
 </style>
 <style id="novahub-support-contact-layout">
 /* Keep the official WhatsApp contact readable on narrow phones and desktop. */
@@ -4001,15 +4014,3 @@ if (installButton) installButton.addEventListener("click", async () => {
 </script>
 </body>
 </html>
-
-
-/* Chatting + Teaching profiles: stack vertically, never side-by-side */
-#chatting-profiles.people-grid,
-#teaching-profiles.people-grid{
-  grid-template-columns:minmax(0,1fr) !important;
-}
-#chatting-profiles .person-card,
-#teaching-profiles .person-card{
-  width:100%;
-  max-width:100%;
-}
