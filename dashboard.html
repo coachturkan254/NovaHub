@@ -52,13 +52,12 @@ input{font:inherit}
 .sidebar{
  position:fixed;inset:70px auto 0 0;z-index:90;
  width:min(76vw,330px);height:calc(100dvh - 70px);overflow-y:auto;
-}
-body.menu-open .sidebar{inset:0 auto 0 0;height:100dvh;
  display:flex;flex-direction:column;padding:20px 14px 16px;
  background:var(--surface);border-right:1px solid var(--border);
  box-shadow:15px 0 45px #0003;
  transform:translateX(-105%);transition:transform .28s ease;
 }
+body.menu-open .sidebar{inset:0 auto 0 0;height:100dvh;}
 .sidebar.open{transform:translateX(0)}
 .brand{display:flex;align-items:center;gap:12px;padding:8px 10px 24px}
 .orbit{width:37px;height:37px;flex:none;border:2px solid #39d7f4;border-radius:50%;position:relative;display:grid;place-items:center;box-shadow:0 0 0 3px rgba(57,215,244,.13),0 0 14px rgba(57,215,244,.28)}
