@@ -3974,3 +3974,15 @@ if (installButton) installButton.addEventListener("click", async () => {
 </script>
 </body>
 </html>
+
+
+/* Chatting + Teaching profiles: stack vertically, never side-by-side */
+#chatting-profiles.people-grid,
+#teaching-profiles.people-grid{
+  grid-template-columns:minmax(0,1fr) !important;
+}
+#chatting-profiles .person-card,
+#teaching-profiles .person-card{
+  width:100%;
+  max-width:100%;
+}
