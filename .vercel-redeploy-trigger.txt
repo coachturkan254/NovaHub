@@ -1,0 +1,3 @@
+NovaHub deployment trigger.
+
+This file has no runtime effect. It exists only to create a fresh commit and request a new Vercel deployment of the current main branch.
