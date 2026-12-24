@@ -47,7 +47,11 @@ Deno.serve(async (req) => {
     // production C2B shortcode is the Store Number or the Till number.
     const allowed = (Deno.env.get("C2B_ALLOWED_SHORTCODES") || "")
       .split(",").map((v) => v.trim()).filter(Boolean);
-    if (allowed.length && !allowed.includes(shortcode)) {
+    if (!allowed.length) {
+      console.error("C2B_ALLOWED_SHORTCODES is not configured");
+      return json({ ResultCode: 1, ResultDesc: "Payment receiver not configured" }, 503);
+    }
+    if (!allowed.includes(shortcode)) {
       console.warn("Ignored C2B notification for unexpected shortcode", shortcode);
       return json({ ResultCode: 1, ResultDesc: "Unexpected shortcode" }, 400);
     }
