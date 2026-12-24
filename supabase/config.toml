@@ -1,0 +1,2 @@
+[functions.payment-hook]
+verify_jwt = false
