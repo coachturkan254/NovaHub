@@ -13,9 +13,18 @@ Deno.serve(async (req) => {
     // Safaricom callbacks do not use Supabase user JWTs. Protect this public
     // endpoint with a long random path token stored only as a Supabase secret.
     const token = Deno.env.get("C2B_CALLBACK_TOKEN");
-    const expectedPath = token ? `/payment-hook/${token}` : "";
-    if (!token || new URL(req.url).pathname !== expectedPath) {
+    const requestPath = new URL(req.url).pathname;
+    const confirmationPath = token ? `/payment-hook/${token}` : "";
+    const validationPath = token ? `/payment-hook/${token}/validation` : "";
+    if (!token || (requestPath !== confirmationPath && requestPath !== validationPath)) {
       return json({ ResultCode: 1, ResultDesc: "Not found" }, 404);
+    }
+
+    // Safaricom only calls ValidationURL when external validation is enabled
+    // on the shortcode. We leave it disabled by default; if enabled later,
+    // review the merchant's validation policy before accepting payments.
+    if (requestPath === validationPath) {
+      return json({ ResultCode: 0, ResultDesc: "Accepted" });
     }
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
